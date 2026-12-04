@@ -6,11 +6,10 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 8.0.x
-      - run: dotnet restore Plot3D.sln
-      - run: dotnet build Plot3D.sln --configuration Release --no-restore
+      - uses: microsoft/setup-msbuild@v2
+      - uses: NuGet/setup-nuget@v2
+      - run: nuget restore Plot3D.sln
+      - run: msbuild Plot3D.sln /p:Configuration=Release /m /v:minimal
