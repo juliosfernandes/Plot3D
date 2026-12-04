@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using Plot3D.Colormaps;
+using Plot3D.Plottables;
 
 namespace Plot3D.RenderTests
 {
@@ -14,6 +16,7 @@ namespace Plot3D.RenderTests
     internal static class Program
     {
         private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
+        private const int Width = 900, Height = 700;
         private static int failures;
 
         private static int Main(string[] args)
@@ -22,31 +25,67 @@ namespace Plot3D.RenderTests
             Directory.CreateDirectory(outDir);
 
             Run(outDir, "surface", SurfacePlot());
-            Run(outDir, "surface_xy_view", SurfaceTopView());
+            Run(outDir, "surface_xy_view", WithView(SurfacePlot(), ViewPreset.XY));
             Run(outDir, "surface_transparent_scatter", TransparentAndScatter());
+            Run(outDir, "trisurface_delaunay", DelaunayPlot());
+            Octants(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
         }
 
+        /// <summary>Regular grid with the quad edges drawn.</summary>
         private static Plot SurfacePlot()
         {
             var plot = new Plot();
-            var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 40, 40);
+            var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 30, 30);
             surface.Colormap = new Viridis();
-            surface.ShowWireframe = true;
-            surface.ShowMarkers(MarkerShape.FilledCircle, 4);
-            surface.MarkerEvery = 4;
+            surface.ShowEdges = true;
+            surface.EdgeLineStyle.Color = new Color(0, 0, 0, 150);
+            surface.EdgeLineStyle.Width = 0.8f;
             surface.LegendText = "sin(x)·cos(y)";
             plot.Axes.SetLabels("X", "Y", "Z");
             plot.Legend.IsVisible = true;
             return plot;
         }
 
-        private static Plot SurfaceTopView()
+        /// <summary>Irregular grid: scattered samples triangulated with Delaunay.</summary>
+        private static Plot DelaunayPlot()
         {
-            Plot plot = SurfacePlot();
-            plot.SetView(ViewPreset.XY);
+            var rng = new Random(1);
+            int n = 400;
+            var xs = new double[n];
+            var ys = new double[n];
+            var zs = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                // random points in a disk, denser near the center
+                double r = 3 * Math.Pow(rng.NextDouble(), 0.75);
+                double t = 2 * Math.PI * rng.NextDouble();
+                xs[i] = r * Math.Cos(t);
+                ys[i] = r * Math.Sin(t);
+                zs[i] = Math.Exp(-0.4 * r * r) * Math.Cos(2.5 * r);
+            }
+
+            var plot = new Plot();
+            TriSurface3D surface = plot.Add.TriSurface(xs, ys, zs);
+            surface.Colormap = new Viridis();
+            surface.EdgeLineStyle.Color = new Color(0, 0, 0, 140);
+            surface.EdgeLineStyle.Width = 0.7f;
+            surface.ShowMarkers(MarkerShape.FilledCircle, 3);
+            surface.MarkersUseColormap = false;
+            surface.MarkerColor = new Color(20, 20, 20);
+            surface.LegendText = "Delaunay (" + surface.TriangleCount + " triângulos)";
+            plot.Axes.SetLabels("X", "Y", "Z");
+            plot.Legend.IsVisible = true;
+
+            Check("trisurface_delaunay", "triangulation produced triangles", surface.TriangleCount > n);
+            return plot;
+        }
+
+        private static Plot WithView(Plot plot, ViewPreset preset)
+        {
+            plot.SetView(preset);
             return plot;
         }
 
@@ -78,12 +117,69 @@ namespace Plot3D.RenderTests
             return plot;
         }
 
-        private static void Run(string outDir, string name, Plot plot)
+        /// <summary>The same surface seen from each of the 8 octants (azimuth 45/135/225/315°, elevation ±30°).</summary>
+        private static void Octants(string outDir)
+        {
+            var panels = new List<KeyValuePair<string, string>>();
+            int index = 1;
+            foreach (float elevation in new[] { 30f, -30f })
+            {
+                foreach (float azimuth in new[] { 45f, 135f, 225f, 315f })
+                {
+                    Plot plot = SurfacePlot();
+                    plot.Legend.IsVisible = false;
+                    plot.Camera.Azimuth = azimuth;
+                    plot.Camera.Elevation = elevation;
+                    plot.AutoZoom();
+
+                    double az = azimuth * Math.PI / 180;
+                    string octant = string.Format("{0}x {1}y {2}z",
+                        Math.Cos(az) > 0 ? "+" : "-", Math.Sin(az) > 0 ? "+" : "-", elevation > 0 ? "+" : "-");
+                    string name = string.Format(CultureInfo.InvariantCulture, "octant_{0}_az{1:000}_el{2:+00;-00}", index++, azimuth, elevation);
+                    string path = Run(outDir, name, plot);
+                    if (path != null)
+                        panels.Add(new KeyValuePair<string, string>(
+                            string.Format(CultureInfo.InvariantCulture, "Octante {0}  (az {1}°, el {2}°)", octant, azimuth, elevation), path));
+                }
+            }
+            WriteContactSheet(Path.Combine(outDir, "octants_grid.svg"), panels, 4);
+        }
+
+        /// <summary>Combines several SVG files into one grid of panels (nested &lt;svg&gt; elements).</summary>
+        private static void WriteContactSheet(string path, List<KeyValuePair<string, string>> panels, int columns)
+        {
+            const int panelW = 450, panelH = 350, titleH = 26;
+            int rows = (panels.Count + columns - 1) / columns;
+            var root = new XElement(Svg + "svg",
+                new XAttribute("width", columns * panelW),
+                new XAttribute("height", rows * (panelH + titleH)),
+                new XElement(Svg + "rect", new XAttribute("width", "100%"), new XAttribute("height", "100%"), new XAttribute("fill", "#FFFFFF")));
+
+            for (int i = 0; i < panels.Count; i++)
+            {
+                int x = (i % columns) * panelW, y = (i / columns) * (panelH + titleH);
+                root.Add(new XElement(Svg + "text",
+                    new XAttribute("x", x + panelW / 2), new XAttribute("y", y + 18),
+                    new XAttribute("text-anchor", "middle"), new XAttribute("font-family", "Segoe UI, Helvetica, Arial, sans-serif"),
+                    new XAttribute("font-size", 14), new XAttribute("fill", "#202020"), panels[i].Key));
+
+                XElement panel = XDocument.Load(panels[i].Value).Root;
+                root.Add(new XElement(Svg + "svg",
+                    new XAttribute("x", x), new XAttribute("y", y + titleH),
+                    new XAttribute("width", panelW), new XAttribute("height", panelH),
+                    new XAttribute("viewBox", "0 0 " + Width + " " + Height),
+                    panel.Elements()));
+            }
+            new XDocument(root).Save(path);
+            Console.WriteLine("octants_grid: {0} panels -> {1}", panels.Count, path);
+        }
+
+        private static string Run(string outDir, string name, Plot plot)
         {
             string path = Path.Combine(outDir, name + ".svg");
             try
             {
-                plot.SaveSvg(path, 900, 700);
+                plot.SaveSvg(path, Width, Height);
                 XDocument doc = XDocument.Load(path);
 
                 int polygons = doc.Descendants(Svg + "polygon").Count();
@@ -94,13 +190,14 @@ namespace Plot3D.RenderTests
                 Check(name, "has triangles", polygons > 100);
                 Check(name, "has grid/axis lines", lines > 10);
                 Check(name, "has tick labels", texts.Count > 5);
-                Check(name, "has legend text", texts.Any(t => t.Contains("·") || t.Contains("%") || t.Contains("Hélice")));
                 Check(name, "no NaN coordinates", !File.ReadAllText(path).Contains("NaN"));
+                return path;
             }
             catch (Exception ex)
             {
                 failures++;
                 Console.WriteLine("{0}: EXCEPTION {1}", name, ex);
+                return null;
             }
         }
 

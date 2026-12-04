@@ -50,7 +50,8 @@ namespace Plot3D.Demo
                 return r < 1e-9 ? 1.0 : Math.Sin(r) / r;
             }, -10, 10, -10, 10, 60, 60);
             surface.Colormap = new Viridis();
-            surface.ShowWireframe = true;
+            surface.ShowEdges = true;
+            surface.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
             surface.ShowMarkers(MarkerShape.FilledCircle, 4);
             surface.MarkerEvery = 3;
             surface.LegendText = "sin(r)/r";
