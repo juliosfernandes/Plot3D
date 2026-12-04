@@ -5,7 +5,7 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(8, "text", "Textos", "Título, anotações em coordenadas de tela, rótulos presos a pontos 3D e textos deitados em planos.")]
+    [CookbookCategory(9, "text", "Textos", "Título, anotações em coordenadas de tela, rótulos presos a pontos 3D e textos deitados em planos.")]
     public static class TextRecipes
     {
         [Recipe("Título e anotações nos cantos", "plot.Title e plot.Add.Annotation: posição em pixels, alinhada a um canto ou borda.")]
@@ -37,7 +37,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(9, "legend-colorbar", "Legenda e colorbar", "Legenda com os plottables que têm LegendText; colorbar estilo MATLAB para qualquer IHasColorAxis.")]
+    [CookbookCategory(10, "legend-colorbar", "Legenda e colorbar", "Legenda com os plottables que têm LegendText; colorbar estilo MATLAB para qualquer IHasColorAxis.")]
     public static class LegendAndColorbar
     {
         [Recipe("Legenda", "Legend.IsVisible e Legend.Alignment; os itens vêm de LegendText.")]
@@ -74,7 +74,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(10, "custom", "Plottables customizados", "Como criar um plottable novo herdando de Plottable3DBase. O código completo do Quiver3D está em examples/Plot3D.Examples/Quiver3D.cs.")]
+    [CookbookCategory(11, "custom", "Plottables customizados", "Como criar um plottable novo herdando de Plottable3DBase. O código completo do Quiver3D está em examples/Plot3D.Examples/Quiver3D.cs.")]
     public static class CustomPlottables
     {
         [Recipe("Quiver3D: campo de velocidade de um vórtice", "Plottable do usuário (setas coloridas por |u|) com hit test, hover e colorbar, adicionado com plot.Add.Plottable.")]
@@ -111,7 +111,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(11, "cfd", "CFD e geometria", "Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.")]
+    [CookbookCategory(12, "cfd", "CFD e geometria", "Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.")]
     public static class Cfd
     {
         [Recipe("Asa NACA 0012 com Cp", "Grade (corda × envergadura, as duas semiasas) com ColorValues = Cp; o Cp é ilustrativo (aerofólio fino × carga elíptica).")]
