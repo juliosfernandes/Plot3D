@@ -789,15 +789,25 @@ namespace Plot3D.RenderTests
                 var dir = new OpenTK.Vector3(w.X / s.X, w.Y / s.Y, w.Z / s.Z); // towards the camera, in data units
                 dir.Normalize();
 
-                Func<Coordinates3D, bool> hidden = c =>
+                // largest amount the ray to the camera passes below the analytic surface
+                Func<Coordinates3D, double> depthBelow = c =>
                 {
-                    for (double t = 0.05; t < 20; t += 0.02)
+                    double worst = 0;
+                    for (double t = 0.05; t < 20; t += 0.01)
                     {
                         double x = c.X + dir.X * t, y = c.Y + dir.Y * t, z = c.Z + dir.Z * t;
-                        if (Math.Abs(x) > 3 || Math.Abs(y) > 3) return false;
-                        if (z < f(x, y) - 1e-3) return true;
+                        if (Math.Abs(x) > 3 || Math.Abs(y) > 3) break;
+                        worst = Math.Max(worst, f(x, y) - z);
                     }
-                    return false;
+                    return worst;
+                };
+                // the mesh is linear between nodes 0.2 apart: it can sit up to ~h^2/8 * |f''| = 0.04 below f
+                const double meshTolerance = 0.05;
+                Func<Coordinates3D, bool> hidden = c =>
+                {
+                    double below = depthBelow(c);
+                    if (pass == 0 && below > 1e-3) Console.WriteLine("{0}: grazing pick {1}, ray below the analytic surface by {2:0.0000}", name, c, below);
+                    return below > meshTolerance;
                 };
 
                 for (int py = 0; py < Height; py += 6)
