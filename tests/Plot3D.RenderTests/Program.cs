@@ -196,7 +196,7 @@ namespace Plot3D.RenderTests
             plot.RenderManager.Backend = new SvgBackend();
             plot.Render(Width, Height);
 
-            var pick = new Pixel(Width * 0.47f, Height * 0.40f);
+            var pick = new Pixel(Width * 0.455f, Height * 0.56f);
             List<HitTestResult> allFaces = sphere.HitTestAllFaces(pick);
             HitTestResult hit = plot.SelectAt(pick, false);
 
@@ -278,12 +278,12 @@ namespace Plot3D.RenderTests
         {
             var prim = rp.Primitives;
             var mvp = PrimitiveRenderer.PixelProjection(rp.Size);
-            const float r = 14, gap = 4;
+            const float r = 16, gap = 0;
             prim.Line(pixel.X - r, pixel.Y, 0, pixel.X - gap, pixel.Y, 0);
             prim.Line(pixel.X + gap, pixel.Y, 0, pixel.X + r, pixel.Y, 0);
             prim.Line(pixel.X, pixel.Y - r, 0, pixel.X, pixel.Y - gap, 0);
             prim.Line(pixel.X, pixel.Y + gap, 0, pixel.X, pixel.Y + r, 0);
-            prim.DrawLines(rp, mvp, new LineStyle { Color = new Color(220, 0, 0), Width = 2f }, DepthMode.Disabled);
+            prim.DrawLines(rp, mvp, new LineStyle { Color = new Color(220, 0, 0), Width = 1.5f }, DepthMode.Disabled);
             rp.DrawText(string.Format("pixel ({0:0}, {1:0})", pixel.X, pixel.Y), new Pixel(pixel.X + r + 4, pixel.Y - r),
                 13f, new Color(220, 0, 0), Alignment.LowerLeft);
         }
