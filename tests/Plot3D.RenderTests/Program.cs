@@ -8,6 +8,7 @@ using Plot3D.Colormaps;
 using Plot3D.Plottables;
 using Plot3D.Rendering;
 using Plot3D.Rendering.Svg;
+using Plot3D.Skia;
 
 namespace Plot3D.RenderTests
 {
@@ -33,6 +34,7 @@ namespace Plot3D.RenderTests
             Octants(outDir);
             SphereHitTest(outDir);
             HoverTests(outDir);
+            SmoothColorTests(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -321,6 +323,49 @@ namespace Plot3D.RenderTests
                 plot.Add.Plottable(new PixelMarker(offHelix));
                 Run(outDir, name, plot);
             }
+        }
+
+        /// <summary>
+        /// Smooth (Gouraud) colors in SVG and PNG: one triangle with red/green/blue vertices, a quad with four colors,
+        /// and the lit surface exported to PNG with Skia.
+        /// </summary>
+        private static void SmoothColorTests(string outDir)
+        {
+            // RGB triangle + 4-color quad, seen from above
+            var plot = new Plot();
+            var triangle = plot.Add.TriSurface(
+                new[] { 0.0, 2.0, 1.0 }, new[] { 0.0, 0.0, 1.7 }, new[] { 0.0, 0.0, 0.0 }, new[] { 0, 1, 2 });
+            triangle.VertexColors = new[] { new Color(255, 0, 0), new Color(0, 200, 0), new Color(0, 0, 255) };
+            triangle.Ambient = 1f; // unlit: show the pure vertex colors
+
+            var quad = plot.Add.TriSurface(
+                new[] { 2.6, 4.6, 4.6, 2.6 }, new[] { 0.0, 0.0, 1.7, 1.7 }, new[] { 0.0, 0.0, 0.0, 0.0 }, new[] { 0, 1, 2, 0, 2, 3 });
+            quad.VertexColors = new[] { new Color(255, 0, 0), new Color(255, 220, 0), new Color(0, 0, 255), new Color(0, 200, 0) };
+            quad.Ambient = 1f;
+
+            triangle.ShowEdges = false;
+            quad.ShowEdges = false;
+            plot.Axes.SetLimitsZ(-1, 1);
+            plot.SetView(ViewPreset.XY);
+
+            string svgPath = Path.Combine(outDir, "smooth_vertex_colors.svg");
+            plot.SaveSvg(svgPath, Width, Height);
+            int gradients = XDocument.Load(svgPath).Descendants(Svg + "linearGradient").Count();
+            Console.WriteLine("smooth_vertex_colors: {0} gradient-filled triangles -> {1}", gradients, svgPath);
+            Check("smooth_vertex_colors", "each colored triangle uses a gradient", gradients >= 3);
+            plot.SavePng(Path.Combine(outDir, "smooth_vertex_colors.png"), Width, Height);
+
+            // the lit surface, flat vs smooth, in PNG (Skia) and SVG
+            Plot surface = SurfacePlot();
+            surface.SavePng(Path.Combine(outDir, "surface_smooth.png"), Width, Height);
+            string smoothSvg = Run(outDir, "surface_smooth", surface);
+            if (smoothSvg != null)
+                Check("surface_smooth", "lit surface triangles use gradients",
+                    XDocument.Load(smoothSvg).Descendants(Svg + "linearGradient").Count() > 100);
+
+            Check("png", "PNG files written", File.Exists(Path.Combine(outDir, "surface_smooth.png"))
+                && new FileInfo(Path.Combine(outDir, "surface_smooth.png")).Length > 10000);
+            Console.WriteLine("png: surface_smooth.png {0} bytes", new FileInfo(Path.Combine(outDir, "surface_smooth.png")).Length);
         }
 
         private static string Run(string outDir, string name, Plot plot)

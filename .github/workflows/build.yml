@@ -30,7 +30,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          Compress-Archive -Path render-output/* -DestinationPath render-output.zip -Force
+          Compress-Archive -Path render-output/* -DestinationPath render-output.zip -Force -CompressionLevel Optimal
           $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("render-output.zip"))
           Write-Output "RENDER-ZIP-BEGIN"
           for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("RZ:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
