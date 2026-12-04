@@ -87,6 +87,12 @@ desenhados *dentro* dos eixos, em unidades de dados, via `Axes.DataToClip`.
 e **quais arestas ficam na frente** (eixos com rótulos), como no mplot3d. Qualquer renderable pode usar
 `rp.Camera.IsFacing(...)`, `DirectionToViewer(...)` ou as flags `IsCameraAbove`/`IsCameraOnPositiveX`.
 
+### Projeção
+
+A câmera é **ortográfica por padrão** (`Camera.Orthographic = true`): distâncias e paralelas são preservadas,
+como em gráficos técnicos. As vistas predefinidas só mudam a orientação, e o autozoom enquadra a caixa projetada.
+Para perspectiva: `plot.Camera.Orthographic = false` (ou a tecla **P**).
+
 ### Coordenadas
 
 dados → (`Axes3D.DataToWorld`: translação + escala por eixo) → caixa normalizada `[-BoxAspect, +BoxAspect]` →
@@ -163,7 +169,7 @@ chame `rp.Graphics.Draw(mesh, kind, Axes.DataToClip, style)`. O mesmo código se
 | **F** | autozoom (reenquadra a câmera, mantém a rotação) |
 | **R** / Home | reset da vista |
 | **0 / 1 / 2 / 3** | isométrica / XY / XZ / YZ |
-| **P** | perspectiva ↔ ortográfica |
+| **P** | alterna ortográfica (padrão) ↔ perspectiva |
 | Clique | seleciona o ponto mais próximo (Ctrl = adiciona); **Esc** limpa |
 
 ## Pendências conhecidas
