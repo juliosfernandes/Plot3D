@@ -2,7 +2,8 @@
 
 Biblioteca C# de plots 3D interativos com **OpenTK (OpenGL)**, com arquitetura e abstrações espelhadas no **ScottPlot 5**.
 
-- C# 7.3 · .NET Framework 4.7.2 · Visual Studio 2017 (15.8+) ou mais novo
+- C# 7.3 · .NET Framework 4.6.1 · Visual Studio 2017 (15.8+) ou mais novo
+- SkiaSharp 2.88.9 (no 4.6.1 usa o assembly `lib\netstandard2.0`; o pacote não tem build específico para 4.6.1)
 - OpenTK 3.3.3 + OpenTK.GLControl 3.3.3 (NuGet, `packages.config`)
 - Backends plugáveis: **OpenGL** (interativo), **SVG** (sem dependências) e **Skia** (PNG/JPEG/PDF, opcional)
 - Host WinForms (`FormsPlot3D`); OpenGL 3.3
