@@ -63,7 +63,7 @@ plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 | | |
 |---|---|
 | [**Primeiros passos**](docs/getting-started.md) | requisitos, projetos, controle WinForms, primeiro gráfico, salvar arquivos |
-| [**Cookbook**](docs/cookbook/README.md) | 47 receitas com código e figura, em 11 categorias |
+| [**Cookbook**](docs/cookbook/README.md) | 54 receitas com código e figura, em 12 categorias |
 | [Arquitetura](docs/architecture.md) | correspondência com o ScottPlot 5, pipeline, `RenderPack`, câmera, coordenadas, cache de geometria |
 | [Plottables](docs/plottables.md) | catálogo dos plottables prontos |
 | [Eixos](docs/axes.md) | estilos, ticks, grades, limites, proporções, legenda, colorbar |
@@ -92,7 +92,7 @@ plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 <td align="center"><a href="docs/cookbook/legend-colorbar.md"><img src="docs/images/cookbook/legend-colorbar-colorbar.png" width="200"><br>Legenda e colorbar</a></td>
 <td align="center"><a href="docs/cookbook/custom.md"><img src="docs/images/cookbook/custom-vortex-quiver.png" width="200"><br>Plottables customizados</a></td>
 <td align="center"><a href="docs/cookbook/cfd.md"><img src="docs/images/cookbook/cfd-panel-body.png" width="200"><br>CFD e geometria</a></td>
-<td></td>
+<td align="center"><a href="docs/cookbook/lighting.md"><img src="docs/images/cookbook/lighting-fixed-in-scene.png" width="200"><br>Iluminação</a></td>
 </tr>
 </table>
 
