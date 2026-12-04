@@ -29,6 +29,7 @@ pacote Skia, em **PNG, JPEG e PDF**.
 | [Arquitetura](architecture.md) | Correspondência com o ScottPlot 5, pipeline de render actions, `RenderPack`, câmera, coordenadas, cache de geometria |
 | [Plottables](plottables.md) | Catálogo dos plottables prontos e de suas propriedades |
 | [Eixos](axes.md) | Estilos MATLAB/matplotlib, ticks, grades, box, limites, autoscale, escala igual, preencher a janela, colorbar, legenda |
+| [Iluminação](lighting.md) | Luz presa à câmera ou fixa na cena, luz ambiente, superfícies sem luz, modelo de sombreado por backend |
 | [Interação](interaction.md) | Mouse e teclado, pan e zoom exatos, hit test com oclusão, seleção, hover, respostas customizadas |
 | [Renderização e exportação](rendering.md) | Backends (OpenGL, SVG, Skia), PNG/PDF, antialiasing, transparência, marcadores, textos, desempenho |
 | [Plottables customizados](custom-plottables.md) | Passo a passo para criar um plottable (exemplo completo: `Quiver3D`) |

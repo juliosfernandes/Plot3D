@@ -11,6 +11,7 @@ namespace Plot3D.Examples.Recipes
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
             surface.SolidColor = new Color(0, 114, 189);
+            plot.Camera.Elevation = 20;
         }
 
         [Recipe("Farol (headlight)", "AzimuthOffset = ElevationOffset = 0: luz na direção da câmera; faces de frente ficam todas claras.")]
@@ -20,16 +21,17 @@ namespace Plot3D.Examples.Recipes
             surface.SolidColor = new Color(0, 114, 189);
             plot.Lighting.AzimuthOffset = 0;
             plot.Lighting.ElevationOffset = 0;
+            plot.Camera.Elevation = 20;
         }
 
         [Recipe("Luz rasante", "Ângulos grandes realçam o relevo (útil para superfícies quase planas).")]
         public static void Grazing(Plot plot)
         {
-            var surface = plot.Add.Function((x, y) => 0.15 * Math.Sin(3 * x) * Math.Cos(2 * y) + 0.05 * Math.Sin(9 * x + 4 * y), -3, 3, -3, 3, 120, 120);
+            var surface = plot.Add.Function((x, y) => 0.12 * Math.Sin(2 * x) * Math.Cos(1.5 * y) + 0.04 * Math.Sin(3 * x + 2 * y), -3, 3, -3, 3, 90, 90);
             surface.SolidColor = new Color(200, 170, 120);
             surface.Ambient = 0.2f;
-            plot.Lighting.AzimuthOffset = 70;
-            plot.Lighting.ElevationOffset = 10;
+            plot.Lighting.AzimuthOffset = 60;
+            plot.Lighting.ElevationOffset = 15;
             plot.Camera.Elevation = 45;
         }
 
@@ -64,7 +66,6 @@ namespace Plot3D.Examples.Recipes
             soft.Ambient = 0.8f;
             soft.LegendText = "Ambient = 0.8";
             plot.Legend.IsVisible = true;
-            plot.Axes.EqualScale = true;
         }
 
         [Recipe("Sem iluminação", "IsLit = false desenha as cores do colormap sem sombreado: a cor de cada ponto bate exatamente com a colorbar.")]
@@ -87,7 +88,6 @@ namespace Plot3D.Examples.Recipes
             unlit.IsLit = false;
             unlit.LegendText = "IsLit = false";
             plot.Legend.IsVisible = true;
-            plot.Axes.EqualScale = true;
         }
     }
 }

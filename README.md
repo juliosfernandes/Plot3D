@@ -31,6 +31,7 @@ desenha na tela e exporta para **SVG**, **PNG**, **JPEG** e **PDF**.
 - **Eixos como no MATLAB**: ticks para dentro/fora/ambos, comprimento normalizado, ticks e grades menores,
   linhas tracejadas, box, rótulos posicionados pela câmera, colorbar; estilo matplotlib também.
 - **Preencher a janela** (stretch-to-fill) ou **caixa cúbica**, **escala igual** e **sem eixos** para geometria e CFD.
+- **Iluminação** configurável: luz presa à câmera (camlight) ou fixa na cena, ambiente e `IsLit` por superfície.
 - **Interação**: girar, pan 1:1 e zoom no cursor exatos, autoscale, vistas, seleção, hover e hit test com oclusão.
 - **Backends plugáveis**: OpenGL (VAO/VBO em cache: girar não refaz geometria), SVG (sem dependências) e
   Skia (PNG/JPEG/PDF). Cores suaves por vértice, transparência ordenada, marcadores em pixels de tela.
@@ -66,6 +67,7 @@ plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 | [Arquitetura](docs/architecture.md) | correspondência com o ScottPlot 5, pipeline, `RenderPack`, câmera, coordenadas, cache de geometria |
 | [Plottables](docs/plottables.md) | catálogo dos plottables prontos |
 | [Eixos](docs/axes.md) | estilos, ticks, grades, limites, proporções, legenda, colorbar |
+| [Iluminação](docs/lighting.md) | luz presa à câmera ou fixa na cena, ambiente, superfícies sem luz |
 | [Interação](docs/interaction.md) | mouse/teclado, pan e zoom exatos, hit test, seleção, hover |
 | [Renderização e exportação](docs/rendering.md) | backends, SVG/PNG/PDF, antialiasing, transparência, marcadores, textos |
 | [Plottables customizados](docs/custom-plottables.md) | passo a passo com o exemplo `Quiver3D` |

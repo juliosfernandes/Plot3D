@@ -70,9 +70,10 @@ varia numa direção só; senão o triângulo é subdividido).
 
 ## Iluminação
 
-Difusa com luz ambiente, nos dois lados das faces. A luz fica 30° à direita e acima da câmera (como o
-`camlight right` do MATLAB), então faces voltadas para quem olha recebem tons diferentes. `Ambient` (0–1) em
-cada superfície controla o quanto as sombras escurecem.
+Difusa com luz ambiente, nos dois lados das faces, calculada por pixel no OpenGL e por vértice em SVG/Skia/PDF.
+A luz (`plot.Lighting`) acompanha a câmera por padrão, 30° à direita e acima (como o `camlight right` do
+MATLAB), ou fica fixa na cena; `Ambient` e `IsLit` são ajustados por superfície. Detalhes e exemplos em
+[Iluminação](lighting.md).
 
 ## Marcadores
 

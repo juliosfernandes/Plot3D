@@ -24,10 +24,51 @@ DOCS = os.path.join(ROOT, 'docs')
 COOKBOOK = os.path.join(DOCS, 'cookbook')
 IMAGES = os.path.join(DOCS, 'images', 'cookbook')
 
-NAV = ('[Início](../README.md) · [Primeiros passos](../getting-started.md) · **[Cookbook](README.md)** · '
-       '[Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · '
-       '[Interação](../interaction.md) · [Renderização e exportação](../rendering.md) · '
-       '[Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md)')
+# Navigation bar shared by every page (first line of each page is rewritten by this script).
+PAGES = [
+    ('README.md', 'Início'),
+    ('getting-started.md', 'Primeiros passos'),
+    ('cookbook/README.md', 'Cookbook'),
+    ('architecture.md', 'Arquitetura'),
+    ('plottables.md', 'Plottables'),
+    ('axes.md', 'Eixos'),
+    ('lighting.md', 'Iluminação'),
+    ('interaction.md', 'Interação'),
+    ('rendering.md', 'Renderização e exportação'),
+    ('custom-plottables.md', 'Plottables customizados'),
+    ('cfd.md', 'CFD'),
+]
+
+
+def nav(current, from_dir=''):
+    """Navigation line for a page `current` (path relative to docs/), links relative to `from_dir`."""
+    parts = []
+    for path, title in PAGES:
+        rel = os.path.relpath(path, from_dir or '.').replace('\\', '/')
+        if path == current:
+            parts.append('**%s**' % title)
+        elif current.startswith('cookbook/') and path == 'cookbook/README.md':
+            parts.append('**[%s](%s)**' % (title, rel))
+        else:
+            parts.append('[%s](%s)' % (title, rel))
+    return ' · '.join(parts)
+
+
+NAV = nav('cookbook/page', 'cookbook')
+
+
+def update_page_navs():
+    for path, _ in PAGES:
+        if path.startswith('cookbook/'):
+            continue
+        full = os.path.join(DOCS, path)
+        if not os.path.exists(full):
+            print('page missing:', path)
+            continue
+        lines = open(full, encoding='utf-8').read().split('\n')
+        lines[0] = nav(path)
+        open(full, 'w', encoding='utf-8').write('\n'.join(lines))
+
 
 CATEGORY = re.compile(r'\[CookbookCategory\(\s*(\d+)\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)\]\s*public static class (\w+)')
 RECIPE = re.compile(r'\[Recipe\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"([^\]]*)\)\]\s*public static void (\w+)\(Plot plot\)\s*\{')
@@ -137,7 +178,7 @@ def write_category(c, categories):
 
 def write_index(categories):
     total = sum(len(c['recipes']) for c in categories)
-    lines = [NAV, '', '# Cookbook', '',
+    lines = [nav('cookbook/README.md', 'cookbook'), '', '# Cookbook', '',
              '%d receitas em %d categorias. Cada figura foi gerada pelo próprio código mostrado na página '
              '(os testes de render executam todas as receitas a cada commit; `tools/make_docs.py` monta as páginas).'
              % (total, len(categories)), '']
@@ -168,6 +209,7 @@ def main():
     for c in categories:
         write_category(c, categories)
     write_index(categories)
+    update_page_navs()
     missing = [r['slug'] for c in categories for r in c['recipes'] if not os.path.exists(os.path.join(IMAGES, r['slug'] + '.png'))]
     print('%d categories, %d recipes; missing figures: %s' % (len(categories), sum(len(c['recipes']) for c in categories), missing or 'none'))
 

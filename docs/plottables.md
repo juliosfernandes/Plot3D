@@ -25,7 +25,7 @@ Grade regular em X e Y (espaçamento pode ser não uniforme). NaN deixa buracos.
 | `Colormap`, `ColormapRange` | cor pela altura; faixa fixa opcional |
 | `SolidColor` | cor única (ignora o colormap) |
 | `Opacity` | < 1 ativa a ordenação de transparência |
-| `Ambient` | luz ambiente (0–1) |
+| `Ambient`, `IsLit` | luz ambiente (0–1) e iluminação ligada/desligada (ver [Iluminação](lighting.md)) |
 | `ShowEdges`, `EdgeLineStyle` | arestas dos quadriláteros (largura em pixels) |
 | `ShowMarkers(shape, size)`, `MarkerEvery`, `MarkersUseColormap` | marcadores nos nós (tamanho em pixels) |
 | `LegendText`, `IsHighlightEnabled`, `HighlightTarget`, `HighlightColor` | legenda e hover |
