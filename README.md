@@ -64,6 +64,7 @@ AutoScaleUnsetAxes
 ExecutePlottableAxisManagers     IManagesAxisLimits
 ApplyAxisRules                   IAxisRule
 CalculateScene                   rp.Camera, rp.Scene, rp.AxesLayout; atribui Scene aos Axes
+PrepareGpuResources              IPreparable: sobe geometria só se os dados mudaram
 RegenerateTicks
 RenderGridsBelowPlottables       IGrid3D (painéis de fundo + grade)
 RenderPlottables                 opacos, depois transparentes (de trás para frente)
@@ -89,6 +90,23 @@ e **quais arestas ficam na frente** (eixos com rótulos), como no mplot3d. Qualq
 dados → (`Axes3D.DataToWorld`: translação + escala por eixo) → caixa normalizada `[-BoxAspect, +BoxAspect]` →
 view/projection da câmera → clip → pixel. Como `DataToWorld` é diagonal, as normais vão para o mundo
 multiplicadas por `Axes.NormalScale`.
+
+## Desempenho: geometria "compilada" na GPU
+
+Display lists (`glNewList`) não existem no core profile; o equivalente moderno é VAO/VBO, e a biblioteca
+usa isso de forma sistemática:
+
+- **Plottables** implementam `IPreparable`. A action `PrepareGpuResources` chama `Prepare(rp)` só quando os
+  dados mudaram (`Invalidate()`), e o `Plottable3DBase` sobe os vértices em `UploadGeometry`, **em unidades de
+  dados**. Mudar a câmera ou os limites dos eixos só muda o uniform `uMvp = DataToWorld · View · Projection`.
+  Pan, rotação e zoom não fazem nenhuma conta por vértice na CPU.
+- **Grade e painéis** (`DefaultGrid3D`) ficam em `CachedMesh` com uma `GeometryKey` (limites, ticks e octante da
+  câmera); só são reconstruídos quando o ponto de vista troca de lado da caixa ou os ticks mudam.
+- **Textos** viram texturas em cache (`LabelRenderer`); por frame, só as posições de ~30 rótulos são projetadas.
+- **Render sob demanda**: o controle só redesenha quando uma interação pede (`ResponseInfo.RefreshNeeded`).
+
+Para plottables próprios: herde de `Plottable3DBase`, monte os buffers em `UploadGeometry` e, em `Render`,
+apenas `shader.Set("uMvp", Axes.DataToClip)` + `mesh.Draw(...)`.
 
 ## Interação padrão (`UserInputProcessor.DefaultResponses`)
 
