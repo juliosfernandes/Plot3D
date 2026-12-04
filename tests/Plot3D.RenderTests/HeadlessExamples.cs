@@ -27,22 +27,16 @@ namespace Plot3D.RenderTests
             plot.SavePdf(Path.Combine(folder, "peaks.pdf"), 1000, 750);   // Plot3D.Skia
         }
 
-        /// <summary>Turntable: the same plot from 12 azimuths (frames for a video or GIF).</summary>
+        /// <summary>Turntable: the teacup recipe from 72 azimuths, 5 degrees apart (frames for a video or GIF).</summary>
         public static void Turntable(string folder)
         {
             var plot = new Plot();
-            var torus = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
-                (2 + 0.7 * Math.Cos(v)) * Math.Cos(u), (2 + 0.7 * Math.Cos(v)) * Math.Sin(u), 0.7 * Math.Sin(v)),
-                0, 2 * Math.PI, 0, 2 * Math.PI, 60, 30);
-            torus.EdgeLineStyle.Color = new Color(0, 0, 0, 50);
-            plot.Axes.EqualScale = true;
-            plot.Axes.FillMode = AxesFillMode.Cube;   // same framing in every frame
+            Plot3D.Examples.Recipes.Parametric.Teacup(plot);   // cookbook recipe: frameless, equal scale, cube box
             plot.AutoZoom();
-            plot.Camera.Elevation = 30;
 
-            for (int frame = 0; frame < 12; frame++)
+            for (int frame = 0; frame < 72; frame++)
             {
-                plot.Camera.Azimuth = 15 + 30 * frame;
+                plot.Camera.Azimuth = -60 + 5 * frame;
                 plot.SavePng(Path.Combine(folder, string.Format("turntable_{0:00}.png", frame)), 480, 360);
             }
         }

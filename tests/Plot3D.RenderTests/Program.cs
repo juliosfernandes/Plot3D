@@ -880,7 +880,7 @@ namespace Plot3D.RenderTests
                 byte[] png;
                 HeadlessExamples.InMemory(out svg, out png);
 
-                foreach (string f in new[] { "peaks.svg", "peaks.png", "peaks.pdf", "turntable_00.png", "turntable_11.png", "sweep_k2.0.png" })
+                foreach (string f in new[] { "peaks.svg", "peaks.png", "peaks.pdf", "turntable_00.png", "turntable_71.png", "sweep_k2.0.png" })
                     Check("headless", f + " written", File.Exists(Path.Combine(dir, f)) && new FileInfo(Path.Combine(dir, f)).Length > 1000);
                 Check("headless", "SVG in memory", svg.Contains("<svg"));
                 Check("headless", "PNG in memory", png.Length > 8 && png[0] == 0x89 && png[1] == (byte)'P' && png[2] == (byte)'N' && png[3] == (byte)'G');

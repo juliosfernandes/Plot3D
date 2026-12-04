@@ -53,29 +53,25 @@ espessuras de linha são em pixels desse tamanho.
 
 ## Quadros para vídeo (turntable)
 
-Mudar a câmera e salvar de novo não refaz a geometria: só a projeção muda.
+Mudar a câmera e salvar de novo não refaz a geometria: só a projeção muda. Aqui, a
+[xícara do cookbook](cookbook/parametric.md#parametric-teacup) em 72 quadros, um a cada 5°:
 
 ```csharp
 var plot = new Plot();
-var torus = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
-    (2 + 0.7 * Math.Cos(v)) * Math.Cos(u), (2 + 0.7 * Math.Cos(v)) * Math.Sin(u), 0.7 * Math.Sin(v)),
-    0, 2 * Math.PI, 0, 2 * Math.PI, 60, 30);
-torus.EdgeLineStyle.Color = new Color(0, 0, 0, 50);
-plot.Axes.EqualScale = true;
-plot.Axes.FillMode = AxesFillMode.Cube;   // mesmo enquadramento em todos os quadros
+Parametric.Teacup(plot);   // receita do cookbook: sem eixos, escala igual, caixa cúbica
 plot.AutoZoom();
-plot.Camera.Elevation = 30;
 
-for (int frame = 0; frame < 12; frame++)
+for (int frame = 0; frame < 72; frame++)
 {
-    plot.Camera.Azimuth = 15 + 30 * frame;
+    plot.Camera.Azimuth = -60 + 5 * frame;
     plot.SavePng(string.Format("turntable_{0:00}.png", frame), 480, 360);
 }
 ```
 
-<img src="images/headless/turntable.gif" width="360"> <img src="images/headless/turntable.png" width="760">
+<img src="images/headless/teacup.gif" width="480">
 
-Com os quadros, um `ffmpeg -framerate 12 -i turntable_%02d.png turntable.mp4` monta o vídeo.
+Com os quadros, `ffmpeg -framerate 24 -i turntable_%02d.png -pix_fmt yuv420p teacup.mp4` monta o vídeo. Em
+cena com eixos, use `plot.Axes.FillMode = AxesFillMode.Cube` para o enquadramento não variar entre quadros.
 
 ## Varredura de parâmetros (lote)
 
