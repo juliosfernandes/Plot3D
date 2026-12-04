@@ -1,0 +1,176 @@
+"""
+Generates the cookbook pages of the documentation from the recipe source code.
+
+    python tools/make_docs.py [render-output-dir]
+
+- Reads every [CookbookCategory]/[Recipe] in examples/Plot3D.Examples/Cookbook/*.cs and copies each recipe
+  body verbatim into docs/cookbook/<category>.md, next to its figure.
+- Copies the figures rendered by the render tests (render-output/cookbook/*.png|svg, produced by
+  tests/Plot3D.RenderTests) to docs/images/cookbook/.
+- Writes docs/cookbook/README.md: gallery of all recipes, by category.
+
+Recipe slugs follow Recipe.cs: "<category>-<method name in kebab-case>".
+"""
+import glob
+import os
+import re
+import shutil
+import sys
+import textwrap
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SOURCES = os.path.join(ROOT, 'examples', 'Plot3D.Examples', 'Cookbook')
+DOCS = os.path.join(ROOT, 'docs')
+COOKBOOK = os.path.join(DOCS, 'cookbook')
+IMAGES = os.path.join(DOCS, 'images', 'cookbook')
+
+NAV = ('[Início](../README.md) · [Primeiros passos](../getting-started.md) · **[Cookbook](README.md)** · '
+       '[Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · '
+       '[Interação](../interaction.md) · [Renderização e exportação](../rendering.md) · '
+       '[Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md)')
+
+CATEGORY = re.compile(r'\[CookbookCategory\(\s*(\d+)\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)\]\s*public static class (\w+)')
+RECIPE = re.compile(r'\[Recipe\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"([^\]]*)\)\]\s*public static void (\w+)\(Plot plot\)\s*\{')
+
+
+def kebab(name):
+    return re.sub(r'(?<=[a-z0-9])([A-Z])', r'-\1', name).lower()
+
+
+def body_after(text, start):
+    """Text between the brace that ends at `start` and its matching closing brace."""
+    depth, i = 1, start
+    while depth:
+        c = text[i]
+        if c == '{':
+            depth += 1
+        elif c == '}':
+            depth -= 1
+        elif c == '"':                      # skip strings (braces inside them)
+            i += 1
+            while text[i] != '"':
+                i += 2 if text[i] == '\\' else 1
+        i += 1
+    return text[start:i - 1]
+
+
+def parse():
+    categories = []
+    for path in sorted(glob.glob(os.path.join(SOURCES, '*.cs'))):
+        text = open(path, encoding='utf-8').read()
+        matches = list(CATEGORY.finditer(text))
+        for k, m in enumerate(matches):
+            end = matches[k + 1].start() if k + 1 < len(matches) else len(text)
+            order, slug, title, description, cls = m.groups()
+            recipes = []
+            for r in RECIPE.finditer(text, m.end(), end):
+                rtitle, rdesc, extra, method = r.groups()
+                code = textwrap.dedent(body_after(text, r.end()).strip('\n')).rstrip()
+                recipes.append(dict(title=rtitle, description=rdesc, method=method, code=code,
+                                    slug=slug + '-' + kebab(method), file=os.path.relpath(path, ROOT).replace('\\', '/')))
+            categories.append(dict(order=int(order), slug=slug, title=title, description=description, cls=cls, recipes=recipes))
+    categories.sort(key=lambda c: c['order'])
+    return categories
+
+
+def copy_images(render_dir):
+    os.makedirs(IMAGES, exist_ok=True)
+    source = os.path.join(render_dir, 'cookbook')
+    if not os.path.isdir(source):
+        print('no figures in', source, '(keeping the existing ones)')
+        return
+    for f in glob.glob(os.path.join(source, '*')):
+        if f.endswith(('.png', '.svg')):
+            shutil.copy(f, IMAGES)
+
+
+def figure(recipe, width=None):
+    png = 'images/cookbook/%s.png' % recipe['slug']
+    attr = ' width="%d"' % width if width else ''
+    return '<img src="../%s" alt="%s"%s>' % (png, recipe['title'], attr)
+
+
+def write_category(c, categories):
+    index = categories.index(c)
+    prev_c = categories[index - 1] if index > 0 else None
+    next_c = categories[index + 1] if index + 1 < len(categories) else None
+    lines = [NAV, '', '# %s' % c['title'], '', c['description'], '']
+    lines.append('Receitas desta página:')
+    lines.append('')
+    for r in c['recipes']:
+        lines.append('- [%s](#%s)' % (r['title'], r['slug']))
+    lines.append('')
+    lines.append('Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois '
+                 '`plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).')
+    lines.append('')
+    for r in c['recipes']:
+        lines.append('<a id="%s"></a>' % r['slug'])
+        lines.append('')
+        lines.append('## %s' % r['title'])
+        lines.append('')
+        lines.append(r['description'])
+        lines.append('')
+        lines.append(figure(r))
+        svg = os.path.join(IMAGES, r['slug'] + '.svg')
+        formats = '[PNG](../images/cookbook/%s.png)' % r['slug']
+        if os.path.exists(svg):
+            formats += ' · [SVG](../images/cookbook/%s.svg)' % r['slug']
+        lines.append('')
+        lines.append('<sub>%s · fonte: [`%s`](../../%s) → `%s.%s`</sub>' % (formats, os.path.basename(r['file']), r['file'], c['cls'], r['method']))
+        lines.append('')
+        lines.append('```cs')
+        lines.append(r['code'])
+        lines.append('```')
+        lines.append('')
+    pager = []
+    if prev_c:
+        pager.append('← [%s](%s.md)' % (prev_c['title'], prev_c['slug']))
+    pager.append('[Índice do cookbook](README.md)')
+    if next_c:
+        pager.append('[%s](%s.md) →' % (next_c['title'], next_c['slug']))
+    lines.append('---')
+    lines.append('')
+    lines.append(' · '.join(pager))
+    lines.append('')
+    open(os.path.join(COOKBOOK, c['slug'] + '.md'), 'w', encoding='utf-8').write('\n'.join(lines))
+
+
+def write_index(categories):
+    total = sum(len(c['recipes']) for c in categories)
+    lines = [NAV, '', '# Cookbook', '',
+             '%d receitas em %d categorias. Cada figura foi gerada pelo próprio código mostrado na página '
+             '(os testes de render executam todas as receitas a cada commit; `tools/make_docs.py` monta as páginas).'
+             % (total, len(categories)), '']
+    for c in categories:
+        lines.append('- [%s](%s.md) — %s' % (c['title'], c['slug'], c['description']))
+    lines.append('')
+    for c in categories:
+        lines.append('## [%s](%s.md)' % (c['title'], c['slug']))
+        lines.append('')
+        cells = []
+        for r in c['recipes']:
+            cells.append('<a href="%s.md#%s"><img src="../images/cookbook/%s.png" width="250" alt="%s"><br><sub>%s</sub></a>'
+                         % (c['slug'], r['slug'], r['slug'], r['title'], r['title']))
+        rows = [cells[i:i + 3] for i in range(0, len(cells), 3)]
+        lines.append('<table>')
+        for row in rows:
+            lines.append('<tr>' + ''.join('<td align="center" valign="top">%s</td>' % cell for cell in row) + '</tr>')
+        lines.append('</table>')
+        lines.append('')
+    open(os.path.join(COOKBOOK, 'README.md'), 'w', encoding='utf-8').write('\n'.join(lines))
+
+
+def main():
+    render_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'render-output')
+    os.makedirs(COOKBOOK, exist_ok=True)
+    copy_images(render_dir)
+    categories = parse()
+    for c in categories:
+        write_category(c, categories)
+    write_index(categories)
+    missing = [r['slug'] for c in categories for r in c['recipes'] if not os.path.exists(os.path.join(IMAGES, r['slug'] + '.png'))]
+    print('%d categories, %d recipes; missing figures: %s' % (len(categories), sum(len(c['recipes']) for c in categories), missing or 'none'))
+
+
+if __name__ == '__main__':
+    main()

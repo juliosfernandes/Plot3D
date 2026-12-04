@@ -114,11 +114,11 @@ namespace Plot3D.Examples.Recipes
     [CookbookCategory(11, "cfd", "CFD e geometria", "Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.")]
     public static class Cfd
     {
-        [Recipe("Asa NACA 0012 com Cp", "Grade (corda × envergadura) com ColorValues = Cp; o Cp é ilustrativo (aerofólio fino × carga elíptica).")]
+        [Recipe("Asa NACA 0012 com Cp", "Grade (corda × envergadura, as duas semiasas) com ColorValues = Cp; o Cp é ilustrativo (aerofólio fino × carga elíptica).")]
         public static void WingPressure(Plot plot)
         {
             const double span = 3, alpha = 6 * Math.PI / 180;
-            const int nu = 81, nv = 41;
+            const int nu = 81, nv = 81;
             var xs = new double[nu, nv];
             var ys = new double[nu, nv];
             var zs = new double[nu, nv];
@@ -131,11 +131,11 @@ namespace Plot3D.Examples.Recipes
                 double yt = 0.6 * (0.2969 * Math.Sqrt(x) - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x);
                 for (int j = 0; j < nv; j++)
                 {
-                    double eta = (double)j / (nv - 1);
+                    double s = 2.0 * j / (nv - 1) - 1, eta = Math.Abs(s);   // -1 (left tip) .. 1 (right tip)
                     double chord = 1 - 0.45 * eta, sweep = 0.35 * eta;
                     double tip = Math.Sqrt(Math.Max(0, 1 - Math.Pow(eta, 8)));   // closes the tip
                     xs[i, j] = sweep + chord * x;
-                    ys[i, j] = span * eta;
+                    ys[i, j] = span * s;
                     zs[i, j] = (upper ? 1 : -1) * yt * chord * tip;
 
                     double xc = Math.Max(x, 2e-3);
@@ -155,8 +155,8 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.Frameless();
             plot.Axes.EqualScale = true;
             plot.Axes.FillMode = AxesFillMode.Cube;
-            plot.Camera.Azimuth = -130;
-            plot.Camera.Elevation = 35;
+            plot.Camera.Azimuth = -140;
+            plot.Camera.Elevation = 28;
         }
 
         [Recipe("Corpo com malha de painéis", "Elipsoide 4 × 1 × 0.5 com as arestas dos painéis e uma esfera de referência: a escala é preservada.")]

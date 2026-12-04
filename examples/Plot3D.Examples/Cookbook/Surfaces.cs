@@ -76,7 +76,7 @@ namespace Plot3D.Examples.Recipes
         }
 
         [Recipe("Buracos com NaN", "Nós com NaN não geram faces: recortes arbitrários na grade.")]
-        public static void NaNHoles(Plot plot)
+        public static void Holes(Plot plot)
         {
             var surface = plot.Add.Function((x, y) =>
             {
