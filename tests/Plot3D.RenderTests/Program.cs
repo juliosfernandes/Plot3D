@@ -6,6 +6,8 @@ using System.Linq;
 using System.Xml.Linq;
 using Plot3D.Colormaps;
 using Plot3D.Plottables;
+using Plot3D.Rendering;
+using Plot3D.Rendering.Svg;
 
 namespace Plot3D.RenderTests
 {
@@ -29,6 +31,7 @@ namespace Plot3D.RenderTests
             Run(outDir, "surface_transparent_scatter", TransparentAndScatter());
             Run(outDir, "trisurface_delaunay", DelaunayPlot());
             Octants(outDir);
+            SphereHitTest(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -174,6 +177,55 @@ namespace Plot3D.RenderTests
             Console.WriteLine("octants_grid: {0} panels -> {1}", panels.Count, path);
         }
 
+        /// <summary>
+        /// Sphere + face hit test: picks a pixel where the front and the back of the sphere overlap and checks that
+        /// the selected quad is the one nearest to the camera. The SVG shows the pixel and the highlighted quad.
+        /// </summary>
+        private static void SphereHitTest(string outDir)
+        {
+            const string name = "sphere_hit_test";
+            var plot = new Plot();
+            plot.Axes.EqualScale = true;
+            ParametricSurface3D sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1.0, 24, 16);
+            sphere.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
+            sphere.LegendText = "Esfera (24 × 16 quads)";
+            plot.Axes.SetLabels("X", "Y", "Z");
+            plot.Legend.IsVisible = true;
+
+            // "screen" render: registers the scene (camera + viewport) used by hit testing
+            plot.RenderManager.Backend = new SvgBackend();
+            plot.Render(Width, Height);
+
+            var pick = new Pixel(Width * 0.47f, Height * 0.40f);
+            List<HitTestResult> allFaces = sphere.HitTestAllFaces(pick);
+            HitTestResult hit = plot.SelectAt(pick, false);
+
+            Check(name, "hit found", hit != null);
+            if (hit != null)
+            {
+                var info = hit.Tag as QuadHitInfo;
+                Console.WriteLine("{0}: pixel ({1}, {2}) -> {3} faces under the pixel; selected {4} ({5}), depth {6:F4}",
+                    name, pick.X, pick.Y, allFaces.Count, hit, info, hit.Depth);
+                foreach (HitTestResult h in allFaces)
+                    Console.WriteLine("    candidate quad #{0} depth {1:F4} at {2}", h.Index, h.Depth, h.Coordinates);
+
+                Check(name, "hit is a face", hit.Kind == HitElementKind.Face);
+                Check(name, "front and back of the sphere are under the pixel", allFaces.Count >= 2);
+                Check(name, "selected quad is the nearest one", allFaces.Count > 0 && hit.Index == allFaces[0].Index);
+                Check(name, "nearest depth is the minimum", allFaces.All(h => hit.Depth <= h.Depth + 1e-9));
+                Check(name, "tag carries quad details", info != null);
+
+                // the hit point must be on the hemisphere facing the camera
+                var eye = plot.LastRender.Camera.Position;
+                Coordinates3D p = hit.Coordinates;
+                Check(name, "hit point faces the camera", p.X * eye.X + p.Y * eye.Y + p.Z * eye.Z > 0);
+                Check(name, "only one quad selected", sphere.SelectedIndices.Count == 1);
+            }
+
+            plot.Add.Plottable(new PixelMarker(pick));
+            Run(outDir, name, plot);
+        }
+
         private static string Run(string outDir, string name, Plot plot)
         {
             string path = Path.Combine(outDir, name + ".svg");
@@ -206,6 +258,34 @@ namespace Plot3D.RenderTests
             if (ok) return;
             failures++;
             Console.WriteLine("  FAIL [{0}] {1}", name, what);
+        }
+    }
+
+    /// <summary>Test helper: crosshair at a fixed pixel, drawn on top (IRenderLast).</summary>
+    internal sealed class PixelMarker : IPlottable3D, IRenderLast
+    {
+        private readonly Pixel pixel;
+
+        public PixelMarker(Pixel pixel) { this.pixel = pixel; }
+
+        public bool IsVisible { get; set; } = true;
+        public IAxes3D Axes { get; set; } = new Axes3D();
+        public IEnumerable<LegendItem> LegendItems { get { return Enumerable.Empty<LegendItem>(); } }
+        public AxisLimits3D GetAxisLimits() { return AxisLimits3D.NoLimits; }
+        public void Render(RenderPack rp) { }
+
+        public void RenderLast(RenderPack rp)
+        {
+            var prim = rp.Primitives;
+            var mvp = PrimitiveRenderer.PixelProjection(rp.Size);
+            const float r = 14, gap = 4;
+            prim.Line(pixel.X - r, pixel.Y, 0, pixel.X - gap, pixel.Y, 0);
+            prim.Line(pixel.X + gap, pixel.Y, 0, pixel.X + r, pixel.Y, 0);
+            prim.Line(pixel.X, pixel.Y - r, 0, pixel.X, pixel.Y - gap, 0);
+            prim.Line(pixel.X, pixel.Y + gap, 0, pixel.X, pixel.Y + r, 0);
+            prim.DrawLines(rp, mvp, new LineStyle { Color = new Color(220, 0, 0), Width = 2f }, DepthMode.Disabled);
+            rp.DrawText(string.Format("pixel ({0:0}, {1:0})", pixel.X, pixel.Y), new Pixel(pixel.X + r + 4, pixel.Y - r),
+                13f, new Color(220, 0, 0), Alignment.LowerLeft);
         }
     }
 }
