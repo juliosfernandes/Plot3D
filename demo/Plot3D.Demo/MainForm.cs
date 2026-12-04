@@ -28,7 +28,7 @@ namespace Plot3D.Demo
 
             var status = new StatusStrip();
             statusLabel = new ToolStripStatusLabel(
-                "Esq: girar | Dir ou Shift+Esq: pan | Roda/meio: zoom | Duplo clique ou A: autoscale | F: autozoom | " +
+                "Esq: girar | Meio ou Shift+Esq: pan | Roda: zoom no cursor | Dir: zoom | Duplo clique ou A: autoscale | F: autozoom | " +
                 "R: reset | 0-3: vistas | P: orto/persp | Clique: selecionar (Ctrl = adicionar) | Esc: limpar");
             status.Items.Add(statusLabel);
 

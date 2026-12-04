@@ -42,6 +42,7 @@ namespace Plot3D.RenderTests
             PeaksVariants(outDir);
             GridTicksGallery(outDir);
             CfdFrameless(outDir);
+            PanZoomAnchoring();
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -704,6 +705,59 @@ namespace Plot3D.RenderTests
                 failures++;
                 Console.WriteLine("{0}: EXCEPTION {1}", name, ex);
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// Pan must move every point exactly by the mouse delta, and wheel zoom must keep the point under the cursor
+        /// fixed, in stretch-to-fill and cube modes (checked with the projection the next frame will use).
+        /// </summary>
+        private static void PanZoomAnchoring()
+        {
+            foreach (AxesFillMode mode in new[] { AxesFillMode.StretchToFill, AxesFillMode.Cube })
+            {
+                string name = "pan_zoom_" + mode;
+                var plot = new Plot();
+                plot.Add.Function(Peaks, -3, 3, -3, 3, 20, 20);
+                plot.Axes.FillMode = mode;
+                plot.Camera.Azimuth = -37.5f;
+                plot.Camera.Elevation = 30f;
+                plot.AutoZoom();
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+
+                var probes = new[] { new OpenTK.Vector3(0.7f, -0.4f, 0.3f), new OpenTK.Vector3(-0.9f, 0.8f, -0.6f) };
+                Func<OpenTK.Vector3, Pixel> project = w =>
+                {
+                    Pixel p;
+                    Plot3D.RenderActions.CalculateScene.ComputeScene(plot, new PixelSize(Width, Height)).TryGetPixelFromWorld(w, out p);
+                    return p;
+                };
+
+                // pan: every probe moves by exactly the mouse delta
+                Pixel[] before = probes.Select(project).ToArray();
+                plot.PanBy(37f, -21f);
+                for (int i = 0; i < probes.Length; i++)
+                {
+                    Pixel after = project(probes[i]);
+                    float ex = after.X - before[i].X - 37f, ey = after.Y - before[i].Y + 21f;
+                    Console.WriteLine("{0}: pan error probe {1} = ({2:0.0000}, {3:0.0000}) px", name, i, ex, ey);
+                    Check(name, "pan is one-to-one", Math.Abs(ex) < 0.01 && Math.Abs(ey) < 0.01);
+                }
+
+                // zoom at the pixel of probe 0: probe 0 stays put, probe 1 moves
+                Pixel cursor = project(probes[0]);
+                Pixel other = project(probes[1]);
+                plot.ZoomAt(cursor, 1f / 1.15f);
+                plot.ZoomAt(cursor, 1f / 1.15f);
+                plot.ZoomAt(cursor, 1.15f);
+                Pixel fixedAfter = project(probes[0]);
+                Pixel otherAfter = project(probes[1]);
+                float zx = fixedAfter.X - cursor.X, zy = fixedAfter.Y - cursor.Y;
+                Console.WriteLine("{0}: zoom anchor drift = ({1:0.0000}, {2:0.0000}) px, other point moved {3:0.0} px",
+                    name, zx, zy, otherAfter.DistanceTo(other));
+                Check(name, "zoom keeps the pixel under the cursor", Math.Abs(zx) < 0.01 && Math.Abs(zy) < 0.01);
+                Check(name, "zoom changes the scale", otherAfter.DistanceTo(other) > 5);
             }
         }
 

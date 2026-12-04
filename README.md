@@ -184,8 +184,9 @@ chame `rp.Graphics.Draw(mesh, kind, Axes.DataToClip, style)`. O mesmo código se
 | Entrada | Ação |
 |---|---|
 | Arrastar com o botão esquerdo | girar (azimute/elevação) |
-| Arrastar com o botão direito, ou Shift + esquerdo | pan |
-| Roda / arrastar com o botão do meio | zoom |
+| Arrastar com o botão do meio, ou Shift + esquerdo | pan 1:1 (o ponto agarrado fica sob o cursor) |
+| Roda do mouse | zoom mantendo fixo o ponto sob o cursor |
+| Arrastar com o botão direito | zoom contínuo em torno do ponto clicado |
 | Duplo clique, ou tecla **A** | autoscale (limites a partir dos dados) + autozoom |
 | **F** | autozoom (reenquadra a câmera, mantém a rotação) |
 | **R** / Home | reset da vista |
