@@ -45,6 +45,7 @@ namespace Plot3D.RenderTests
             PanZoomAnchoring();
             HitTestOcclusion();
             CookbookFigures(outDir);
+            Headless(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -862,6 +863,33 @@ namespace Plot3D.RenderTests
                     failures++;
                     Console.WriteLine("cookbook {0}: EXCEPTION {1}", recipe.Slug, ex);
                 }
+            }
+        }
+
+        /// <summary>Runs the headless examples (docs/headless.md) and checks what they produce.</summary>
+        private static void Headless(string outDir)
+        {
+            string dir = Path.Combine(outDir, "headless");
+            Directory.CreateDirectory(dir);
+            try
+            {
+                HeadlessExamples.SaveFigure(dir);
+                HeadlessExamples.Turntable(dir);
+                HeadlessExamples.ParameterSweep(dir);
+                string svg;
+                byte[] png;
+                HeadlessExamples.InMemory(out svg, out png);
+
+                foreach (string f in new[] { "peaks.svg", "peaks.png", "peaks.pdf", "turntable_00.png", "turntable_11.png", "sweep_k2.0.png" })
+                    Check("headless", f + " written", File.Exists(Path.Combine(dir, f)) && new FileInfo(Path.Combine(dir, f)).Length > 1000);
+                Check("headless", "SVG in memory", svg.Contains("<svg"));
+                Check("headless", "PNG in memory", png.Length > 8 && png[0] == 0x89 && png[1] == (byte)'P' && png[2] == (byte)'N' && png[3] == (byte)'G');
+                Console.WriteLine("headless: {0} files, in-memory SVG {1} chars, PNG {2} bytes", Directory.GetFiles(dir).Length, svg.Length, png.Length);
+            }
+            catch (Exception ex)
+            {
+                failures++;
+                Console.WriteLine("headless: EXCEPTION {0}", ex);
             }
         }
 
