@@ -36,6 +36,7 @@ namespace Plot3D.RenderTests
             HoverTests(outDir);
             SmoothColorTests(outDir);
             TextTests(outDir);
+            MatlabStyle(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -409,6 +410,41 @@ namespace Plot3D.RenderTests
                 Run(outDir, name, plot);
                 plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
             }
+        }
+
+        /// <summary>MATLAB-like "peaks" surface: stretch-to-fill (default) vs cube fill mode.</summary>
+        private static void MatlabStyle(string outDir)
+        {
+            foreach (AxesFillMode mode in new[] { AxesFillMode.StretchToFill, AxesFillMode.Cube })
+            {
+                var plot = new Plot();
+                plot.Axes.FillMode = mode;
+                var surface = plot.Add.Function(Peaks, -3, 3, -3, 3, 40, 40);
+                surface.Colormap = new Viridis();
+                surface.ShowEdges = true;
+                surface.EdgeLineStyle.Color = new Color(0, 0, 0, 160);
+                surface.EdgeLineStyle.Width = 0.6f;
+                plot.Axes.SetLabels("x", "y", "Intensity");
+                var title = plot.Add.Annotation("Peaks", Alignment.UpperCenter);
+                title.FontSize = 16;
+                title.BackgroundColor = Colors.Transparent;
+                title.BorderStyle.IsVisible = false;
+
+                plot.Camera.Azimuth = -37.5f; // MATLAB's default 3-D view
+                plot.Camera.Elevation = 30f;
+                plot.AutoZoom();
+
+                string name = mode == AxesFillMode.StretchToFill ? "matlab_peaks_stretch" : "matlab_peaks_cube";
+                Run(outDir, name, plot);
+                plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
+            }
+        }
+
+        private static double Peaks(double x, double y)
+        {
+            return 3 * (1 - x) * (1 - x) * Math.Exp(-x * x - (y + 1) * (y + 1))
+                 - 10 * (x / 5 - x * x * x - Math.Pow(y, 5)) * Math.Exp(-x * x - y * y)
+                 - Math.Exp(-(x + 1) * (x + 1) - y * y) / 3;
         }
 
         private static string Run(string outDir, string name, Plot plot)
