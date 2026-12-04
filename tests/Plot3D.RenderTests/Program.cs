@@ -37,6 +37,8 @@ namespace Plot3D.RenderTests
             SmoothColorTests(outDir);
             TextTests(outDir);
             MatlabStyle(outDir);
+            MatlabReplica(outDir);
+            AxesOptionsGallery(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -438,6 +440,89 @@ namespace Plot3D.RenderTests
                 Run(outDir, name, plot);
                 plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
             }
+        }
+
+        /// <summary>Replica of the MATLAB example: peaks on a disk, title, labels and a colorbar.</summary>
+        private static void MatlabReplica(string outDir)
+        {
+            var plot = new Plot();
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+            var disk = plot.Add.ParametricSurface((theta, r) =>
+            {
+                double x = r * Math.Cos(theta), y = r * Math.Sin(theta);
+                return new Coordinates3D(x, y, Peaks(x * 0.75, y * 0.75));
+            }, 0, 2 * Math.PI, 0, 4, 90, 40);
+            disk.ShowEdges = false;
+            disk.Colormap = new Viridis();
+            plot.Axes.SetLimitsZ(-10, 10);
+            plot.Axes.SetLabels("Radius", "", "Intensity");
+            plot.Add.Colorbar(disk, "Lux");
+            var title = plot.Add.Annotation("Peaks", Alignment.UpperCenter);
+            title.FontSize = 15;
+            title.BackgroundColor = Colors.Transparent;
+            title.BorderStyle.IsVisible = false;
+            plot.Camera.Azimuth = -37.5f;
+            plot.Camera.Elevation = 30f;
+            plot.AutoZoom();
+
+            Run(outDir, "matlab_replica", plot);
+            plot.SavePng(Path.Combine(outDir, "matlab_replica.png"), Width, Height);
+        }
+
+        /// <summary>Tick directions, tick lengths, minor ticks, major/minor grids, line patterns and box styles.</summary>
+        private static void AxesOptionsGallery(string outDir)
+        {
+            var panels = new List<KeyValuePair<string, string>>();
+            for (int variant = 0; variant < 4; variant++)
+            {
+                var plot = new Plot();
+                var surface = plot.Add.Function(Peaks, -3, 3, -3, 3, 30, 30);
+                surface.ShowEdges = true;
+                surface.EdgeLineStyle.Color = new Color(0, 0, 0, 90);
+                var grid = plot.Axes.DefaultGrid;
+                IAxis3D[] axes = { plot.Axes.XAxis, plot.Axes.YAxis, plot.Axes.ZAxis };
+                string caption;
+
+                switch (variant)
+                {
+                    case 0:
+                        plot.Axes.ApplyStyle(AxesStyle.Matlab);
+                        foreach (var a in axes) a.ShowMinorTicks = true;
+                        grid.SetMinor(true);
+                        caption = "MATLAB: ticks 'out' + minor ticks + minor grid ':'";
+                        break;
+                    case 1:
+                        plot.Axes.ApplyStyle(AxesStyle.Matlab);
+                        foreach (var a in axes) { a.TickDirection = TickDirection.In; a.TickLength = 0.04f; }
+                        grid.MajorLineStyle.Pattern = LinePattern.Dashed;
+                        grid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
+                        caption = "ticks 'in' (0.04) + major grid '--'";
+                        break;
+                    case 2:
+                        plot.Axes.ApplyStyle(AxesStyle.Matlab);
+                        foreach (var a in axes) { a.TickDirection = TickDirection.Both; a.ShowMinorTicks = true; }
+                        grid.BoxStyle = BoxStyle.Full;
+                        grid.MajorLineStyle.Pattern = LinePattern.DashDot;
+                        grid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
+                        caption = "ticks 'both' + BoxStyle 'full' + grid '-.'";
+                        break;
+                    default:
+                        plot.Axes.ApplyStyle(AxesStyle.Matplotlib);
+                        foreach (var a in axes) a.TickLength = 0.05f;
+                        grid.ZMajor = false;
+                        grid.XMinor = grid.YMinor = true;
+                        caption = "matplotlib: panes, ticks 0.05, no Z grid, XY minor grid";
+                        break;
+                }
+
+                plot.Camera.Azimuth = -37.5f;
+                plot.Camera.Elevation = 30f;
+                plot.AutoZoom();
+                string name = "axes_options_" + variant;
+                string path = Run(outDir, name, plot);
+                if (path != null) panels.Add(new KeyValuePair<string, string>(caption, path));
+            }
+            WriteContactSheet(Path.Combine(outDir, "axes_options_grid.svg"), panels, 2);
         }
 
         private static double Peaks(double x, double y)
