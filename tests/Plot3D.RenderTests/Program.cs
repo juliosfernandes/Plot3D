@@ -43,6 +43,7 @@ namespace Plot3D.RenderTests
             GridTicksGallery(outDir);
             CfdFrameless(outDir);
             PanZoomAnchoring();
+            HitTestOcclusion();
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -760,6 +761,59 @@ namespace Plot3D.RenderTests
                 Check(name, "zoom keeps the pixel under the cursor", Math.Abs(zx) < 0.01 && Math.Abs(zy) < 0.01);
                 Check(name, "zoom changes the scale", otherAfter.DistanceTo(other) > 5);
             }
+        }
+
+        /// <summary>
+        /// Hit tests must not return vertices hidden behind the surface itself. Reference: a vertex of a height field
+        /// is hidden if the ray from it to the (orthographic) camera passes below the surface somewhere.
+        /// </summary>
+        private static void HitTestOcclusion()
+        {
+            const string name = "hit_occlusion";
+            Func<double, double, double> f = (x, y) => 4 * Math.Exp(-(x * x + y * y));
+            int[] hiddenHits = new int[2];
+            int totalHits = 0;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var plot = new Plot();
+                plot.Add.Function(f, -3, 3, -3, 3, 31, 31);
+                plot.HitTestOcclusion = pass == 0;
+                plot.Camera.Azimuth = -37.5f;
+                plot.Camera.Elevation = 12f;
+                plot.AutoZoom();
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+
+                OpenTK.Vector3 s = plot.Axes.Primary.DataScale;
+                OpenTK.Vector3 w = OpenTK.Vector3.Normalize(plot.Camera.Eye - plot.Camera.Target);
+                var dir = new OpenTK.Vector3(w.X / s.X, w.Y / s.Y, w.Z / s.Z); // towards the camera, in data units
+                dir.Normalize();
+
+                Func<Coordinates3D, bool> hidden = c =>
+                {
+                    for (double t = 0.05; t < 20; t += 0.02)
+                    {
+                        double x = c.X + dir.X * t, y = c.Y + dir.Y * t, z = c.Z + dir.Z * t;
+                        if (Math.Abs(x) > 3 || Math.Abs(y) > 3) return false;
+                        if (z < f(x, y) - 1e-3) return true;
+                    }
+                    return false;
+                };
+
+                for (int py = 0; py < Height; py += 6)
+                {
+                    for (int px = 0; px < Width; px += 6)
+                    {
+                        var hit = plot.HitTest(new Pixel(px, py), 6f);
+                        if (hit == null) continue;
+                        if (pass == 0) totalHits++;
+                        if (hidden(hit.Coordinates)) hiddenHits[pass]++;
+                    }
+                }
+            }
+            Console.WriteLine("{0}: hits {1}, hidden vertices returned with occlusion {2}, without {3}", name, totalHits, hiddenHits[0], hiddenHits[1]);
+            Check(name, "the reference finds hidden picks when occlusion is off", hiddenHits[1] > 0);
+            Check(name, "no hidden vertex is picked", hiddenHits[0] == 0);
         }
 
         private static void Check(string name, string what, bool ok)
