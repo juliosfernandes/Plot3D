@@ -43,7 +43,7 @@ namespace Plot3D.RenderTests
             for (int frame = 0; frame < 72; frame++)
             {
                 plot.Camera.Azimuth = -60 + 5 * frame;
-                plot.SavePng(Path.Combine(folder, string.Format("turntable_{0:00}.png", frame)), 480, 360);
+                plot.SavePng(Path.Combine(folder, string.Format("turntable_{0:00}.png", frame)), 800, 600);
             }
         }
 
