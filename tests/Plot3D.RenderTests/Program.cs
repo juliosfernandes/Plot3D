@@ -39,6 +39,8 @@ namespace Plot3D.RenderTests
             MatlabStyle(outDir);
             MatlabReplica(outDir);
             AxesOptionsGallery(outDir);
+            PeaksVariants(outDir);
+            GridTicksGallery(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -523,6 +525,124 @@ namespace Plot3D.RenderTests
                 if (path != null) panels.Add(new KeyValuePair<string, string>(caption, path));
             }
             WriteContactSheet(Path.Combine(outDir, "axes_options_grid.svg"), panels, 2);
+        }
+
+        private static string RunBoth(string outDir, string name, Plot plot)
+        {
+            string svg = Run(outDir, name, plot);
+            plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
+            return svg;
+        }
+
+        private static Surface3D PeaksPlot(Plot plot, int n = 40)
+        {
+            var surface = plot.Add.Function(Peaks, -3, 3, -3, 3, n, n);
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+            plot.Axes.SetLabels("x", "y", "z");
+            plot.Camera.Azimuth = -37.5f;
+            plot.Camera.Elevation = 30f;
+            return surface;
+        }
+
+        private static void AddTitle(Plot plot, string text)
+        {
+            var title = plot.Add.Annotation(text, Alignment.UpperCenter);
+            title.FontSize = 15;
+            title.BackgroundColor = Colors.Transparent;
+            title.BorderStyle.IsVisible = false;
+        }
+
+        /// <summary>Peaks: colormap + transparency + edges, solid color + transparency + edges, colormap without edges.</summary>
+        private static void PeaksVariants(string outDir)
+        {
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot);
+                s.Opacity = 0.6f;
+                s.ShowEdges = true;
+                s.EdgeLineStyle.Color = new Color(0, 0, 0, 110);
+                plot.Add.Colorbar(s);
+                AddTitle(plot, "Colormap, opacity 0.6, edges");
+                plot.AutoZoom();
+                RunBoth(outDir, "peaks_1_colormap_transparent_edges", plot);
+            }
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot);
+                s.SolidColor = new Color(0, 114, 189);
+                s.Opacity = 0.45f;
+                s.ShowEdges = true;
+                s.EdgeLineStyle.Color = new Color(0, 40, 90, 150);
+                AddTitle(plot, "Solid color, opacity 0.45, edges");
+                plot.AutoZoom();
+                RunBoth(outDir, "peaks_2_solid_transparent_edges", plot);
+            }
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot, 80);
+                s.ShowEdges = false;
+                s.Colormap = new Viridis();
+                plot.Add.Colorbar(s, "z");
+                AddTitle(plot, "Colormap, no edges");
+                plot.AutoZoom();
+                RunBoth(outDir, "peaks_3_colormap_no_edges", plot);
+            }
+        }
+
+        /// <summary>Grid and tick configurations, each saved as SVG and PNG.</summary>
+        private static void GridTicksGallery(string outDir)
+        {
+            var panels = new List<KeyValuePair<string, string>>();
+            for (int variant = 0; variant < 6; variant++)
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot, 30);
+                s.ShowEdges = true;
+                s.EdgeLineStyle.Color = new Color(0, 0, 0, 80);
+                var grid = plot.Axes.DefaultGrid;
+                IAxis3D[] axes = { plot.Axes.XAxis, plot.Axes.YAxis, plot.Axes.ZAxis };
+                string caption;
+                switch (variant)
+                {
+                    case 0:
+                        caption = "MATLAB default: ticks out, major grid";
+                        break;
+                    case 1:
+                        foreach (var a in axes) a.ShowMinorTicks = true;
+                        grid.SetMinor(true);
+                        caption = "minor ticks + minor grid ':'";
+                        break;
+                    case 2:
+                        foreach (var a in axes) { a.TickDirection = TickDirection.In; a.TickLength = 0.04f; }
+                        grid.MajorLineStyle.Pattern = LinePattern.Dashed;
+                        grid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
+                        caption = "ticks in (0.04) + grid '--'";
+                        break;
+                    case 3:
+                        foreach (var a in axes) { a.TickDirection = TickDirection.Both; a.ShowMinorTicks = true; }
+                        grid.BoxStyle = BoxStyle.Full;
+                        caption = "ticks both + minor ticks + box full";
+                        break;
+                    case 4:
+                        foreach (var a in axes) a.TickDirection = TickDirection.None;
+                        grid.SetMajor(false);
+                        grid.BoxStyle = BoxStyle.None;
+                        caption = "no ticks, no grid, no box";
+                        break;
+                    default:
+                        plot.Axes.ApplyStyle(AxesStyle.Matplotlib);
+                        foreach (var a in axes) a.TickLength = 0.05f;
+                        grid.ZMajor = false;
+                        grid.XMinor = grid.YMinor = true;
+                        caption = "matplotlib panes, no Z grid, XY minor grid";
+                        break;
+                }
+                AddTitle(plot, caption);
+                plot.AutoZoom();
+                string path = RunBoth(outDir, "grid_ticks_" + variant, plot);
+                if (path != null) panels.Add(new KeyValuePair<string, string>(caption, path));
+            }
+            WriteContactSheet(Path.Combine(outDir, "grid_ticks_sheet.svg"), panels, 3);
         }
 
         private static double Peaks(double x, double y)
