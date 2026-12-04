@@ -141,6 +141,26 @@ zoom nem rotação. Formas: `FilledCircle`, `OpenCircle`, `FilledSquare`, `OpenS
 marcadores (`IHasMarker`): `Scatter3D` nos pontos e `Surface3D` nos nós da malha
 (`surface.ShowMarkers(MarkerShape.OpenCircle, 6)`, `MarkerEvery`, `MarkersUseColormap`).
 
+### Hover (destaque sob o mouse)
+
+Não existe interface de destaque: o estado do hover fica no `Plot` e cada plottable decide o que fazer com ele.
+
+- `MouseMoveHover` (resposta padrão, removível): a cada movimento do mouse chama `plot.HoverAt(pixel)`, que faz hit test
+  nos `IHitTestable` aceitos por `Filter` (todos, se `null`) e guarda o resultado em `plot.CurrentHover`. Só pede
+  redesenho quando muda o elemento sob o cursor; botão pressionado ou saída do controle limpam o hover.
+- `plot.HoverChanged` avisa a aplicação (tooltip, status...).
+- No `Render`, o plottable consulta `rp.Plot.CurrentHover` (e o `Tag` que ele mesmo gravou no hit test) e se destaca
+  como quiser. Os plottables prontos fazem isso com `IsHighlightEnabled`, `HighlightTarget` (elemento ou objeto
+  inteiro) e `HighlightColor`.
+
+```csharp
+sphere.IsHighlightEnabled = true;                       // contorna o quadrilátero sob o mouse
+helix.IsHighlightEnabled = true;
+helix.HighlightTarget = HighlightTarget.Plottable;      // destaca a linha inteira
+var hover = formsPlot.UserInputProcessor.UserActionResponses.OfType<MouseMoveHover>().First();
+hover.Filter = p => p is ParametricSurface3D;           // só superfícies participam
+```
+
 ## Desempenho: geometria "compilada" na GPU
 
 Display lists (`glNewList`) não existem no core profile; o equivalente moderno é VAO/VBO, e a biblioteca
@@ -170,7 +190,8 @@ chame `rp.Graphics.Draw(mesh, kind, Axes.DataToClip, style)`. O mesmo código se
 | **R** / Home | reset da vista |
 | **0 / 1 / 2 / 3** | isométrica / XY / XZ / YZ |
 | **P** | alterna ortográfica (padrão) ↔ perspectiva |
-| Clique | seleciona o ponto mais próximo (Ctrl = adiciona); **Esc** limpa |
+| Clique | seleciona o elemento mais próximo (Ctrl = adiciona); **Esc** limpa |
+| Mover o mouse | hover: `plot.CurrentHover` + destaque nos plottables que quiserem |
 
 ## Pendências conhecidas
 

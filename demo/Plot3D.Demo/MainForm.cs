@@ -39,7 +39,7 @@ namespace Plot3D.Demo
 
             BuildPlot(formsPlot.Plot);
             formsPlot.Plot.SelectionChanged += OnSelectionChanged;
-            formsPlot.Plot.HighlightChanged += (s, e) =>
+            formsPlot.Plot.HoverChanged += (s, e) =>
                 statusLabel.Text = e.Current == null ? "" : "Sob o mouse: " + e.Current;
         }
 

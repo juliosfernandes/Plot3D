@@ -246,24 +246,25 @@ namespace Plot3D.RenderTests
 
                 var control = new FakeControl(plot);
                 int changes = 0;
-                plot.HighlightChanged += (s, e) => changes++;
+                plot.HoverChanged += (s, e) => changes++;
 
                 var pixel = new Pixel(Width * 0.52f, Height * 0.47f);
                 control.UserInputProcessor.ProcessMouseMove(pixel);
-                Check(name, "mouse move highlights a face", sphere.Highlight != null && sphere.Highlight.Kind == HitElementKind.Face);
+                HitTestResult hover = plot.CurrentHover;
+                Check(name, "mouse move hovers a face of the sphere", hover != null && hover.Plottable == sphere && hover.Kind == HitElementKind.Face);
                 Check(name, "redraw requested once", control.RefreshCount == 1);
                 List<HitTestResult> faces = sphere.HitTestAllFaces(pixel);
-                Check(name, "highlighted face is the front-most", faces.Count >= 2 && sphere.Highlight.Index == faces[0].Index);
+                Check(name, "hovered face is the front-most", hover != null && faces.Count >= 2 && hover.Index == faces[0].Index);
 
                 control.UserInputProcessor.ProcessMouseMove(new Pixel(pixel.X + 0.5f, pixel.Y));
                 Check(name, "moving inside the same face does not redraw", control.RefreshCount == 1);
 
                 int refreshBeforeLeave = control.RefreshCount;
                 control.UserInputProcessor.ProcessMouseLeave();
-                Check(name, "mouse leave clears the highlight", sphere.Highlight == null && control.RefreshCount == refreshBeforeLeave + 1);
+                Check(name, "mouse leave clears the hover", plot.CurrentHover == null && control.RefreshCount == refreshBeforeLeave + 1);
 
                 control.UserInputProcessor.ProcessMouseMove(pixel); // highlight again for the picture
-                Console.WriteLine("{0}: {1} highlight changes, highlighted {2}", name, changes, sphere.Highlight);
+                Console.WriteLine("{0}: {1} hover changes, hovered {2}", name, changes, plot.CurrentHover);
                 plot.Add.Plottable(new PixelMarker(pixel));
                 Run(outDir, name, plot);
             }
@@ -299,16 +300,24 @@ namespace Plot3D.RenderTests
                 Pixel onHelix;
                 helix.Axes.TryGetPixel(new Coordinates3D(xs[60], ys[60], zs[60]), out onHelix);
                 control.UserInputProcessor.ProcessMouseMove(onHelix);
-                Check(name, "scatter highlighted", helix.Highlight != null);
-                Check(name, "surface not highlighted", surface.Highlight == null);
+                Check(name, "scatter hovered", plot.CurrentHover != null && plot.CurrentHover.Plottable == helix);
 
                 Pixel offHelix;
                 helix.Axes.TryGetPixel(new Coordinates3D(xs[61], ys[61], zs[61]), out offHelix);
                 int before = control.RefreshCount;
                 control.UserInputProcessor.ProcessMouseMove(offHelix);
-                Check(name, "another point of the same scatter does not redraw (whole-object target)", control.RefreshCount == before);
+                Check(name, "hover follows to another point of the same scatter", plot.CurrentHover != null
+                    && plot.CurrentHover.Plottable == helix && plot.CurrentHover.Index == 61 && control.RefreshCount == before + 1);
 
-                Console.WriteLine("{0}: highlighted {1}", name, plot.CurrentHighlight);
+                // filter: only the surface takes part in hovering
+                var hover = control.UserInputProcessor.UserActionResponses.OfType<Interactivity.UserActionResponses.MouseMoveHover>().First();
+                hover.Filter = p => p == surface;
+                control.UserInputProcessor.ProcessMouseMove(new Pixel(offHelix.X + 1, offHelix.Y));
+                Check(name, "filter excludes the scatter", plot.CurrentHover == null || plot.CurrentHover.Plottable == surface);
+                hover.Filter = null;
+                control.UserInputProcessor.ProcessMouseMove(offHelix);
+
+                Console.WriteLine("{0}: hovered {1}", name, plot.CurrentHover);
                 plot.Add.Plottable(new PixelMarker(offHelix));
                 Run(outDir, name, plot);
             }
