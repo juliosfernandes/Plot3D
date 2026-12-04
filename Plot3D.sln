@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Skia", "src\Plot3D.S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Demo", "demo\Plot3D.Demo\Plot3D.Demo.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E03}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.RenderTests", "tests\Plot3D.RenderTests\Plot3D.RenderTests.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +35,10 @@ Global
 		{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E04}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E04}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E04}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
