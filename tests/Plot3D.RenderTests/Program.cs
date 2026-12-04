@@ -533,6 +533,7 @@ namespace Plot3D.RenderTests
         {
             string svg = Run(outDir, name, plot);
             plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
+            plot.SavePdf(Path.Combine(outDir, name + ".pdf"), Width, Height);
             return svg;
         }
 
