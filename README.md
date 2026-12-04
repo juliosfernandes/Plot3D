@@ -1,207 +1,136 @@
 # Plot3D
 
-Biblioteca C# de plots 3D interativos com **OpenTK (OpenGL)**, com arquitetura e abstrações espelhadas no **ScottPlot 5**.
+**Gráficos 3D interativos para C#**, sobre OpenTK (OpenGL), com as abstrações do **ScottPlot 5**: `plot.Add.*`,
+plottables, eixos que não são plottables, render actions, `RenderPack` e `UserInputProcessor`. O mesmo código
+desenha na tela e exporta para **SVG**, **PNG**, **JPEG** e **PDF**.
 
-- C# 7.3 · .NET Framework 4.6.1 · Visual Studio 2017 (15.8+) ou mais novo
-- SkiaSharp 2.88.9 (no 4.6.1 usa o assembly `lib\netstandard2.0`; o pacote não tem build específico para 4.6.1)
-- OpenTK 3.3.3 + OpenTK.GLControl 3.3.3 (NuGet, `packages.config`)
-- Backends plugáveis: **OpenGL** (interativo), **SVG** (sem dependências) e **Skia** (PNG/JPEG/PDF, opcional)
-- Host WinForms (`FormsPlot3D`); OpenGL 3.3
+<table>
+<tr>
+<td><a href="docs/cookbook/axes.md#axes-matlab-style"><img src="docs/images/cookbook/axes-matlab-style.png" width="270"></a></td>
+<td><a href="docs/cookbook/parametric.md#parametric-teacup"><img src="docs/images/cookbook/parametric-teacup.png" width="270"></a></td>
+<td><a href="docs/cookbook/cfd.md#cfd-wing-pressure"><img src="docs/images/cookbook/cfd-wing-pressure.png" width="270"></a></td>
+</tr>
+<tr>
+<td><a href="docs/cookbook/custom.md#custom-vortex-quiver"><img src="docs/images/cookbook/custom-vortex-quiver.png" width="270"></a></td>
+<td><a href="docs/cookbook/scatter.md#scatter-lorenz"><img src="docs/images/cookbook/scatter-lorenz.png" width="270"></a></td>
+<td><a href="docs/cookbook/trisurface.md#trisurface-scattered-measurements"><img src="docs/images/cookbook/trisurface-scattered-measurements.png" width="270"></a></td>
+</tr>
+<tr>
+<td><a href="docs/cookbook/cfd.md#cfd-transparent-layers"><img src="docs/images/cookbook/cfd-transparent-layers.png" width="270"></a></td>
+<td><a href="docs/cookbook/parametric.md#parametric-color-values"><img src="docs/images/cookbook/parametric-color-values.png" width="270"></a></td>
+<td><a href="docs/cookbook/parametric.md#parametric-torus"><img src="docs/images/cookbook/parametric-torus.png" width="270"></a></td>
+</tr>
+</table>
+
+<sub>Cada figura é gerada pelo código da receita correspondente, a cada commit, pelos testes de render. Clique para ver o código.</sub>
+
+## Destaques
+
+- **API no estilo ScottPlot 5**: `plot.Add.Function`, `Surface`, `ParametricSurface`, `Sphere`, `TriSurface`,
+  `Scatter`, `Colorbar`, `Annotation`, `Text`, `PlaneText`; `plot.Axes`, `plot.Legend`, `plot.Title()`.
+- **Eixos como no MATLAB**: ticks para dentro/fora/ambos, comprimento normalizado, ticks e grades menores,
+  linhas tracejadas, box, rótulos posicionados pela câmera, colorbar; estilo matplotlib também.
+- **Preencher a janela** (stretch-to-fill) ou **caixa cúbica**, **escala igual** e **sem eixos** para geometria e CFD.
+- **Interação**: girar, pan 1:1 e zoom no cursor exatos, autoscale, vistas, seleção, hover e hit test com oclusão.
+- **Backends plugáveis**: OpenGL (VAO/VBO em cache: girar não refaz geometria), SVG (sem dependências) e
+  Skia (PNG/JPEG/PDF). Cores suaves por vértice, transparência ordenada, marcadores em pixels de tela.
+- **Plottables customizados** com poucas linhas, herdando de `Plottable3DBase`.
+- C# 7.3 · .NET Framework 4.6.1 · Visual Studio 2017+ · OpenTK 3.3.3 · SkiaSharp 2.88.9 (opcional).
+
+## Exemplo
 
 ```csharp
-var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
+var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };   // controle WinForms
+Controls.Add(formsPlot);
 Plot plot = formsPlot.Plot;
 
-var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -5, 5, -5, 5);
-surface.ShowWireframe = true;
+var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);   // peaks do MATLAB (Plot3D.Examples)
+surface.ShowEdges = true;
+plot.Add.Colorbar(surface, "z");
+plot.Axes.ApplyStyle(AxesStyle.Matlab);
+plot.Axes.SetLabels("x", "y", "z");
+plot.Title("peaks(49)");
 
-var scatter = plot.Add.Scatter(xs, ys, zs);
-scatter.Colormap = new Jet();
-scatter.LegendText = "Trajetória";
-
-plot.Axes.SetLabels("X [m]", "Y [m]", "Z [m]");
-plot.Legend.IsVisible = true;
+plot.SaveSvg("peaks.svg", 1000, 750);
+plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 ```
+
+<img src="docs/images/cookbook/axes-matlab-style.png" width="560">
+
+## Documentação
+
+| | |
+|---|---|
+| [**Primeiros passos**](docs/getting-started.md) | requisitos, projetos, controle WinForms, primeiro gráfico, salvar arquivos |
+| [**Cookbook**](docs/cookbook/README.md) | 47 receitas com código e figura, em 11 categorias |
+| [Arquitetura](docs/architecture.md) | correspondência com o ScottPlot 5, pipeline, `RenderPack`, câmera, coordenadas, cache de geometria |
+| [Plottables](docs/plottables.md) | catálogo dos plottables prontos |
+| [Eixos](docs/axes.md) | estilos, ticks, grades, limites, proporções, legenda, colorbar |
+| [Interação](docs/interaction.md) | mouse/teclado, pan e zoom exatos, hit test, seleção, hover |
+| [Renderização e exportação](docs/rendering.md) | backends, SVG/PNG/PDF, antialiasing, transparência, marcadores, textos |
+| [Plottables customizados](docs/custom-plottables.md) | passo a passo com o exemplo `Quiver3D` |
+| [CFD e geometria](docs/cfd.md) | escala preservada, cor por campo escalar, malhas de painéis |
+
+### Cookbook por categoria
+
+<table>
+<tr>
+<td align="center"><a href="docs/cookbook/quickstart.md"><img src="docs/images/cookbook/quickstart-combined.png" width="200"><br>Primeiros passos</a></td>
+<td align="center"><a href="docs/cookbook/surfaces.md"><img src="docs/images/cookbook/surfaces-jet-with-edges.png" width="200"><br>Superfícies</a></td>
+<td align="center"><a href="docs/cookbook/parametric.md"><img src="docs/images/cookbook/parametric-vase.png" width="200"><br>Paramétricas</a></td>
+<td align="center"><a href="docs/cookbook/trisurface.md"><img src="docs/images/cookbook/trisurface-explicit-triangles.png" width="200"><br>Malhas de triângulos</a></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/cookbook/scatter.md"><img src="docs/images/cookbook/scatter-two-clusters.png" width="200"><br>Pontos e linhas</a></td>
+<td align="center"><a href="docs/cookbook/axes.md"><img src="docs/images/cookbook/axes-minor-ticks-and-grid.png" width="200"><br>Eixos e grades</a></td>
+<td align="center"><a href="docs/cookbook/camera.md"><img src="docs/images/cookbook/camera-top-view.png" width="200"><br>Câmera e vistas</a></td>
+<td align="center"><a href="docs/cookbook/text.md"><img src="docs/images/cookbook/text-plane-text.png" width="200"><br>Textos</a></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/cookbook/legend-colorbar.md"><img src="docs/images/cookbook/legend-colorbar-colorbar.png" width="200"><br>Legenda e colorbar</a></td>
+<td align="center"><a href="docs/cookbook/custom.md"><img src="docs/images/cookbook/custom-vortex-quiver.png" width="200"><br>Plottables customizados</a></td>
+<td align="center"><a href="docs/cookbook/cfd.md"><img src="docs/images/cookbook/cfd-panel-body.png" width="200"><br>CFD e geometria</a></td>
+<td></td>
+</tr>
+</table>
 
 ## Estrutura
 
 ```
-Plot3D.sln
-src/Plot3D            biblioteca (sem dependência de UI); backends OpenGL e SVG
-src/Plot3D.WinForms   FormsPlot3D : GLControl, IPlotControl3D
-src/Plot3D.Skia       SkiaBackend + plot.SavePng/SaveJpeg/SavePdf (SkiaSharp 2.88.9)
-demo/Plot3D.Demo      exemplo WinForms
+src/Plot3D               biblioteca: Plot, plottables, eixos, render actions, backends OpenGL e SVG
+src/Plot3D.WinForms      FormsPlot3D (GLControl)
+src/Plot3D.Skia          PNG/JPEG/PDF com SkiaSharp
+examples/Plot3D.Examples receitas do cookbook + Quiver3D (plottable customizado)
+demo/Plot3D.Demo         aplicativo com todas as receitas no menu Exemplos
+tests/Plot3D.RenderTests testes de render e verificações numéricas (geram as figuras da documentação)
+tools/                   gen_csproj.py, make_docs.py
 ```
 
-## Mapa ScottPlot 5 → Plot3D
-
-| ScottPlot 5 | Plot3D |
-|---|---|
-| `Plot` (`Add`, `Axes`, `Legend`, `RenderManager`, `PlottableList`) | `Plot` (mesmos membros + `Camera`) |
-| `IPlottable { IsVisible, Axes, LegendItems, GetAxisLimits(), Render(rp) }` | `IPlottable3D` (idem, com `AxisLimits3D`) |
-| `IAxes { XAxis, YAxis, DataRect, GetPixel() }` / `Axes` | `IAxes3D { XAxis, YAxis, ZAxis, Scene, DataToClip, TryGetPixel() }` / `Axes3D` |
-| `IAxis : IPanel` (`Range`, `Label`, `TickGenerator`, `FrameLineStyle`) | `IAxis3D : IPanel3D` / `XAxis3D`, `YAxis3D`, `ZAxis3D` |
-| `IPanel.Render(rp, size, offset)` | `IPanel3D.Render(rp, axes, layout)` |
-| `IGrid` / `DefaultGrid` | `IGrid3D` / `DefaultGrid3D` (painéis de fundo + linhas) |
-| `AxisManager` (`AutoScale`, `SetLimits`, `Rules`, `AutoScaler`) | `AxisManager3D` |
-| `IAutoScaler` / `FractionalAutoScaler` | `IAutoScaler` / `FractionalAutoScaler3D` |
-| `IAxisRule`, `IManagesAxisLimits`, `IRenderLast` | idem |
-| `ITickGenerator { Ticks, Regenerate() }` / `NumericAutomatic` | idem (3D) |
-| `IHasLine`, `IHasMarker`, `IHasLegendText`, `LineStyle`, `MarkerStyle` | idem |
-| `LegendItem`, `Legend` | idem |
-| `IRenderAction`, `RenderPack`, `RenderManager` | idem |
-| `IPlotControl` | `IPlotControl3D` |
-| `UserInputProcessor`, `IUserAction`, `IUserActionResponse`, `ResponseInfo`, `KeyboardState` | idem |
-| `IGetNearest` | `IHitTestable` + `ISelectable` |
-| `DataRect` (retângulo de pixels por frame) | `SceneTransform` (câmera + viewport por frame) |
-
-Adições próprias do 3D: `Camera`, `CameraState` (`rp.Camera`), `SceneTransform`, `AxesLayout` (`rp.AxesLayout`),
-`ITransparent`, `IGpuResource` e o gizmo de orientação.
-
-## Pipeline (`RenderManager.RenderActions`)
-
-```
-ClearCanvas
-ReplaceNullAxesWithDefaults      plottables com Axes.XAxis == null recebem os eixos padrão
-AutoScaleUnsetAxes
-ExecutePlottableAxisManagers     IManagesAxisLimits
-ApplyAxisRules                   IAxisRule
-CalculateScene                   rp.Camera, rp.Scene, rp.AxesLayout; atribui Scene aos Axes
-PrepareGpuResources              IPreparable: sobe geometria só se os dados mudaram
-RegenerateTicks
-RenderGridsBelowPlottables       IGrid3D (painéis de fundo + grade)
-RenderPlottables                 opacos, depois transparentes (de trás para frente)
-RenderGridsAbovePlottables
-RenderPanels                     IAxis3D: linha do eixo, ticks e título
-RenderLegends
-RenderPlottablesLast             IRenderLast
-RenderOrientationGizmo
-```
-
-Os eixos não são plottables: são estado (`IAxis3D`) desenhado pela action `RenderPanels`. Os plottables são
-desenhados *dentro* dos eixos, em unidades de dados, via `Axes.DataToClip`.
-
-### Dependência da câmera
-
-`rp.Camera` (`CameraState`) traz posição, alvo, `Forward/Right/Up`, azimute, elevação e projeção do frame.
-`rp.AxesLayout` usa isso para escolher **quais faces ficam atrás** (painéis e grade, nunca escondem os dados)
-e **quais arestas ficam na frente** (eixos com rótulos), como no mplot3d. Qualquer renderable pode usar
-`rp.Camera.IsFacing(...)`, `DirectionToViewer(...)` ou as flags `IsCameraAbove`/`IsCameraOnPositiveX`.
-
-### Projeção
-
-A câmera é **ortográfica por padrão** (`Camera.Orthographic = true`): distâncias e paralelas são preservadas,
-como em gráficos técnicos. As vistas predefinidas só mudam a orientação, e o autozoom enquadra a caixa projetada.
-Para perspectiva: `plot.Camera.Orthographic = false` (ou a tecla **P**).
-
-### Coordenadas
-
-dados → (`Axes3D.DataToWorld`: translação + escala por eixo) → caixa normalizada `[-BoxAspect, +BoxAspect]` →
-view/projection da câmera → clip → pixel. Como `DataToWorld` é diagonal, as normais vão para o mundo
-multiplicadas por `Axes.NormalScale`.
-
-## Backends de renderização
-
-Nenhum renderable chama OpenGL: tudo passa por `rp.Graphics` (`IRenderBackend`), o papel do `SKCanvas` no ScottPlot.
-
-```
-IRenderBackend   BeginFrame · Clear · Draw(MeshData, PrimitiveKind, toClip, DrawStyle) · DrawText · MeasureText · SetViewport
- ├─ OpenGlBackend              tela; cada MeshData vira VAO/VBO e só é reenviado quando muda de versão
- └─ SoftwareBackendBase        projeção na CPU + iluminação + algoritmo do pintor → Primitive2D
-     ├─ SvgBackend             LINQ to XML (sem dependências)
-     └─ SkiaBackend            Plot3D.Skia: PNG/JPEG (raster) e PDF (vetorial)
-```
-
-- `MeshData`: posições/cores/normais/índices em unidades de dados + `Version`. É o que os plottables produzem.
-- `DrawStyle`: cor uniforme ou por vértice, iluminação, opacidade, `DepthMode` (Normal/ReadOnly/Disabled),
-  `PushBack` (offset de polígono), forma/tamanho de marcador.
+## Criando um plottable
 
 ```csharp
-plot.SaveSvg("plot.svg", 1200, 800);      // núcleo
-plot.SavePng("plot.png", 1200, 800);      // Plot3D.Skia
-plot.SavePdf("plot.pdf", 1200, 800);      // Plot3D.Skia
-plot.Render(new MeuBackend(), 800, 600);  // qualquer IRenderBackend
+public class Quiver3D : Plottable3DBase, IHitTestable, ISelectable, IHasColorAxis
+{
+    public override AxisLimits3D GetAxisLimits() { ... }          // autoscale
+    protected override void BuildGeometry() { ... }               // MeshData em unidades de dados, só quando os dados mudam
+    public override void Render(RenderPack rp)                    // cada quadro: OpenGL, SVG, Skia e PDF
+    {
+        Prepare(rp);
+        rp.Graphics.Draw(arrows, PrimitiveKind.Lines, Axes.DataToClip, new DrawStyle { LineWidth = 1.5f });
+        RenderInteractionOverlays(rp);
+    }
+    public HitTestResult HitTest(Pixel pixel, float tolerancePx) { return HitTestElements(pixel, tolerancePx, origins.Length); }
+    protected override Coordinates3D GetElementCoordinates(int index) { return origins[index]; }
+}
 ```
 
-Exportar não altera `Plot.LastRender`, então a interação na tela continua consistente.
+Guia completo em [Plottables customizados](docs/custom-plottables.md).
 
-### Antialiasing e transparência
+## Gerando a documentação
 
-| | OpenGL | SVG / Skia |
-|---|---|---|
-| Polígonos e linhas | MSAA (`new FormsPlot3D(samples)`, padrão 8); `GL_LINE_SMOOTH` sem MSAA | antialiasing do motor 2D; costuras entre triângulos opacos escondidas (`HideSeams`) |
-| Marcadores | SDF no fragment shader com borda suavizada (`fwidth`/`smoothstep`) | círculos/polígonos/paths vetoriais |
-| Texto | textura com cobertura (System.Drawing AntiAliasGridFit) | texto nativo do SVG / Skia |
-| Transparência | plottables transparentes de trás para frente, sem escrever profundidade, **e triângulos de cada malha reordenados por profundidade a cada frame** (só o índice é reenviado; `SortTransparentTriangles`) | algoritmo do pintor triângulo a triângulo sobre a cena toda |
-
-### Marcadores
-
-Como no ScottPlot, o tamanho dos marcadores e a espessura do contorno são **em pixels de tela**: não mudam com
-zoom nem rotação. Formas: `FilledCircle`, `OpenCircle`, `FilledSquare`, `OpenSquare`, `FilledDiamond`,
-`OpenDiamond`, `FilledTriangleUp`, `OpenTriangleUp`, `Cross`, `Eks`. Qualquer plottable pode desenhar
-marcadores (`IHasMarker`): `Scatter3D` nos pontos e `Surface3D` nos nós da malha
-(`surface.ShowMarkers(MarkerShape.OpenCircle, 6)`, `MarkerEvery`, `MarkersUseColormap`).
-
-### Hover (destaque sob o mouse)
-
-Não existe interface de destaque: o estado do hover fica no `Plot` e cada plottable decide o que fazer com ele.
-
-- `MouseMoveHover` (resposta padrão, removível): a cada movimento do mouse chama `plot.HoverAt(pixel)`, que faz hit test
-  nos `IHitTestable` aceitos por `Filter` (todos, se `null`) e guarda o resultado em `plot.CurrentHover`. Só pede
-  redesenho quando muda o elemento sob o cursor; botão pressionado ou saída do controle limpam o hover.
-- `plot.HoverChanged` avisa a aplicação (tooltip, status...).
-- No `Render`, o plottable consulta `rp.Plot.CurrentHover` (e o `Tag` que ele mesmo gravou no hit test) e se destaca
-  como quiser. Os plottables prontos fazem isso com `IsHighlightEnabled`, `HighlightTarget` (elemento ou objeto
-  inteiro) e `HighlightColor`.
-
-```csharp
-sphere.IsHighlightEnabled = true;                       // contorna o quadrilátero sob o mouse
-helix.IsHighlightEnabled = true;
-helix.HighlightTarget = HighlightTarget.Plottable;      // destaca a linha inteira
-var hover = formsPlot.UserInputProcessor.UserActionResponses.OfType<MouseMoveHover>().First();
-hover.Filter = p => p is ParametricSurface3D;           // só superfícies participam
+```
+tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
+python tools/make_docs.py render-output
 ```
 
-## Desempenho: geometria "compilada" na GPU
-
-Display lists (`glNewList`) não existem no core profile; o equivalente moderno é VAO/VBO, e a biblioteca
-usa isso de forma sistemática:
-
-- **Plottables** implementam `IPreparable`. A action `PrepareGpuResources` chama `Prepare(rp)` só quando os
-  dados mudaram (`Invalidate()`), e o `Plottable3DBase` monta o `MeshData` em `BuildGeometry`, **em unidades de
-  dados**. O `OpenGlBackend` compila cada `MeshData` em VAO/VBO e só reenvia quando a versão muda. Mudar a câmera ou os limites dos eixos só muda o uniform `uMvp = DataToWorld · View · Projection`.
-  Pan, rotação e zoom não fazem nenhuma conta por vértice na CPU.
-- **Grade e painéis** (`DefaultGrid3D`) ficam em `CachedGeometry` com uma `GeometryKey` (limites, ticks e octante da
-  câmera); só são reconstruídos quando o ponto de vista troca de lado da caixa ou os ticks mudam.
-- **Textos** viram texturas em cache (`LabelRenderer`); por frame, só as posições de ~30 rótulos são projetadas.
-- **Render sob demanda**: o controle só redesenha quando uma interação pede (`ResponseInfo.RefreshNeeded`).
-
-Para plottables próprios: herde de `Plottable3DBase`, preencha `MeshData` em `BuildGeometry` e, em `Render`,
-chame `rp.Graphics.Draw(mesh, kind, Axes.DataToClip, style)`. O mesmo código serve para OpenGL, SVG e Skia.
-
-## Interação padrão (`UserInputProcessor.DefaultResponses`)
-
-| Entrada | Ação |
-|---|---|
-| Arrastar com o botão esquerdo | girar (azimute/elevação) |
-| Arrastar com o botão do meio, ou Shift + esquerdo | pan 1:1 (o ponto agarrado fica sob o cursor) |
-| Roda do mouse | zoom mantendo fixo o ponto sob o cursor |
-| Arrastar com o botão direito | zoom contínuo em torno do ponto clicado |
-| Duplo clique, ou tecla **A** | autoscale (limites a partir dos dados) + autozoom |
-| **F** | autozoom (reenquadra a câmera, mantém a rotação) |
-| **R** / Home | reset da vista |
-| **0 / 1 / 2 / 3** | isométrica / XY / XZ / YZ |
-| **P** | alterna ortográfica (padrão) ↔ perspectiva |
-| Clique | seleciona o elemento mais próximo (Ctrl = adiciona); **Esc** limpa |
-| Mover o mouse | hover: `plot.CurrentHover` + destaque nos plottables que quiserem |
-
-## Pendências conhecidas
-
-- OpenGL: linhas com largura > 1 px dependem do driver (core profile); a solução robusta é expandir em quads.
-- OpenGL: point sprites somem quando o centro sai da viewport, e o tamanho máximo depende do driver (`GL_POINT_SIZE_RANGE`).
-- SVG/Skia: o algoritmo do pintor pode errar a ordem de triângulos que se interpenetram (não há z-buffer).
-- Hit test é O(n) em pixels; para nuvens grandes, usar uma grade espacial ou picking na GPU.
-- Os vértices vão para a GPU como `float` em coordenadas de dados; dados com offset grande (ex.: 1e6 ± 1)
-  perdem precisão. A correção é subtrair o centro em `double` antes do upload.
-- Por enquanto só os eixos padrão desenham painéis; eixos secundários funcionam para transformação e autoscale.
-- Controle WPF (via `WindowsFormsHost` ou GLWpfControl).
+O CI (GitHub Actions) compila a solução, roda os testes de render e as verificações numéricas a cada push.
