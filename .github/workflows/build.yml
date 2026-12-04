@@ -12,10 +12,12 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - uses: NuGet/setup-nuget@v2
       - run: nuget restore Plot3D.sln
+      # the hosted runner has no .NET Framework 4.6.1 targeting pack; use the official reference assemblies package
+      - run: nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory refasm
       - name: Show restored native assets
         shell: pwsh
         run: Get-ChildItem packages -Recurse -Include *.targets,libSkiaSharp.dll,SkiaSharp.dll | ForEach-Object { $_.FullName }
-      - run: msbuild Plot3D.sln /p:Configuration=Release /m /v:minimal
+      - run: msbuild Plot3D.sln /p:Configuration=Release /m /v:minimal "/p:TargetFrameworkRootPath=${{ github.workspace }}\\refasm\\Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3\\build"
       - name: Check demo output
         shell: pwsh
         run: Get-ChildItem demo/Plot3D.Demo/bin/Release -Recurse -Include *.dll,*.exe | ForEach-Object { $_.FullName }
