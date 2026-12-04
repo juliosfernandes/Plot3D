@@ -44,6 +44,7 @@ namespace Plot3D.RenderTests
             CfdFrameless(outDir);
             PanZoomAnchoring();
             HitTestOcclusion();
+            CookbookFigures(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -824,6 +825,44 @@ namespace Plot3D.RenderTests
             Console.WriteLine("{0}: hits {1}, hidden vertices returned with occlusion {2}, without {3}", name, totalHits, hiddenHits[0], hiddenHits[1]);
             Check(name, "the reference finds hidden picks when occlusion is off", hiddenHits[1] > 0);
             Check(name, "no hidden vertex is picked", hiddenHits[0] == 0);
+        }
+
+        /// <summary>
+        /// Renders every cookbook recipe (examples/Plot3D.Examples) to render-output/cookbook: PNG always, SVG when
+        /// the recipe asks for it. tools/make_docs.py turns these into docs/images and the docs pages.
+        /// </summary>
+        private static void CookbookFigures(string outDir)
+        {
+            string dir = Path.Combine(outDir, "cookbook");
+            Directory.CreateDirectory(dir);
+            foreach (var recipe in Plot3D.Examples.Cookbook.All)
+            {
+                try
+                {
+                    Plot plot = recipe.CreatePlot();
+                    plot.SavePng(Path.Combine(dir, recipe.Slug + ".png"), 800, 600);
+                    if (recipe.Svg) plot.SaveSvg(Path.Combine(dir, recipe.Slug + ".svg"), 800, 600);
+                    Check("cookbook " + recipe.Slug, "plot has plottables", plot.PlottableList.Count > 0);
+                    Console.WriteLine("cookbook {0}: ok ({1} plottables)", recipe.Slug, plot.PlottableList.Count);
+
+                    if (recipe.Slug == "custom-vortex-quiver")
+                    {
+                        // the user-defined plottable takes part in hit testing like the built-in ones
+                        plot.RenderManager.Backend = new SvgBackend();
+                        plot.Render(800, 600);
+                        Pixel p;
+                        plot.TryGetPixel(new Coordinates3D(2, 2, 2), out p);
+                        var hit = plot.HitTest(p, 6);
+                        Console.WriteLine("cookbook {0}: hit at arrow origin -> {1}", recipe.Slug, hit);
+                        Check("cookbook " + recipe.Slug, "Quiver3D is hit-testable", hit != null && hit.Plottable is Plot3D.Examples.Quiver3D);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failures++;
+                    Console.WriteLine("cookbook {0}: EXCEPTION {1}", recipe.Slug, ex);
+                }
+            }
         }
 
         private static void Check(string name, string what, bool ok)

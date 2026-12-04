@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using Plot3D.Colormaps;
+using Plot3D.Examples;
 using Plot3D.Skia;
 using Plot3D.WinForms;
 
@@ -26,6 +27,23 @@ namespace Plot3D.Demo
             export.DropDownItems.Add("PDF (Skia)...", null, (s, e) => Export("PDF|*.pdf", p => formsPlot.Plot.SavePdf(p, ClientSize.Width, ClientSize.Height)));
             menu.Items.Add(export);
 
+            // every cookbook recipe (the same code shown in docs/cookbook), grouped by category
+            var examples = new ToolStripMenuItem("Exemplos");
+            examples.DropDownItems.Add("Demo interativo (hover, seleção, transparência)", null, (s, e) => Load(CreateInteractiveDemo(), "Demo interativo"));
+            examples.DropDownItems.Add(new ToolStripSeparator());
+            foreach (var category in Cookbook.Categories)
+            {
+                var item = new ToolStripMenuItem(category.Title) { ToolTipText = category.Description };
+                foreach (var recipe in Cookbook.All)
+                {
+                    if (recipe.Category != category) continue;
+                    var r = recipe;
+                    item.DropDownItems.Add(new ToolStripMenuItem(r.Title, null, (s, e) => Load(r.CreatePlot(), r.ToString())) { ToolTipText = r.Description });
+                }
+                examples.DropDownItems.Add(item);
+            }
+            menu.Items.Add(examples);
+
             var status = new StatusStrip();
             statusLabel = new ToolStripStatusLabel(
                 "Esq: girar | Meio ou Shift+Esq: pan | Roda: zoom no cursor | Dir: zoom | Duplo clique ou A: autoscale | F: autozoom | " +
@@ -37,14 +55,22 @@ namespace Plot3D.Demo
             Controls.Add(menu);
             MainMenuStrip = menu;
 
-            BuildPlot(formsPlot.Plot);
-            formsPlot.Plot.SelectionChanged += OnSelectionChanged;
-            formsPlot.Plot.HoverChanged += (s, e) =>
-                statusLabel.Text = e.Current == null ? "" : "Sob o mouse: " + e.Current;
+            Load(CreateInteractiveDemo(), "Demo interativo");
         }
 
-        private static void BuildPlot(Plot plot)
+        /// <summary>Shows a new plot in the control (input state is reset) and hooks the status bar to it.</summary>
+        private void Load(Plot plot, string title)
         {
+            formsPlot.Reset(plot);
+            plot.SelectionChanged += OnSelectionChanged;
+            plot.HoverChanged += (s, e) => statusLabel.Text = e.Current == null ? "" : "Sob o mouse: " + e.Current;
+            Text = "Plot3D demo — " + title;
+            formsPlot.Invalidate();
+        }
+
+        private static Plot CreateInteractiveDemo()
+        {
+            var plot = new Plot();
             // sinc surface with node markers (marker size is in screen pixels)
             var surface = plot.Add.Function((x, y) =>
             {
@@ -90,6 +116,7 @@ namespace Plot3D.Demo
 
             plot.Axes.SetLabels("X [m]", "Y [m]", "Z [-]");
             plot.Legend.IsVisible = true;
+            return plot;
         }
 
         private void Export(string filter, Action<string> save)
