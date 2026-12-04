@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using Plot3D.Colormaps;
+using Plot3D.Skia;
 using Plot3D.WinForms;
 
 namespace Plot3D.Demo
@@ -17,6 +18,14 @@ namespace Plot3D.Demo
             Height = 850;
 
             formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
+
+            var menu = new MenuStrip();
+            var export = new ToolStripMenuItem("Exportar");
+            export.DropDownItems.Add("SVG (vetorial, sem dependências)...", null, (s, e) => Export("SVG|*.svg", p => formsPlot.Plot.SaveSvg(p, ClientSize.Width, ClientSize.Height)));
+            export.DropDownItems.Add("PNG (Skia)...", null, (s, e) => Export("PNG|*.png", p => formsPlot.Plot.SavePng(p, ClientSize.Width, ClientSize.Height)));
+            export.DropDownItems.Add("PDF (Skia)...", null, (s, e) => Export("PDF|*.pdf", p => formsPlot.Plot.SavePdf(p, ClientSize.Width, ClientSize.Height)));
+            menu.Items.Add(export);
+
             var status = new StatusStrip();
             statusLabel = new ToolStripStatusLabel(
                 "Esq: girar | Dir ou Shift+Esq: pan | Roda/meio: zoom | Duplo clique ou A: autoscale | F: autozoom | " +
@@ -25,6 +34,8 @@ namespace Plot3D.Demo
 
             Controls.Add(formsPlot);
             Controls.Add(status);
+            Controls.Add(menu);
+            MainMenuStrip = menu;
 
             BuildPlot(formsPlot.Plot);
             formsPlot.Plot.SelectionChanged += OnSelectionChanged;
@@ -32,18 +43,26 @@ namespace Plot3D.Demo
 
         private static void BuildPlot(Plot plot)
         {
-            // sinc surface
+            // sinc surface with node markers (marker size is in screen pixels)
             var surface = plot.Add.Function((x, y) =>
             {
                 double r = Math.Sqrt(x * x + y * y);
                 return r < 1e-9 ? 1.0 : Math.Sin(r) / r;
-            }, -10, 10, -10, 10, 80, 80);
+            }, -10, 10, -10, 10, 60, 60);
             surface.Colormap = new Viridis();
             surface.ShowWireframe = true;
+            surface.ShowMarkers(MarkerShape.FilledCircle, 4);
+            surface.MarkerEvery = 3;
             surface.LegendText = "sin(r)/r";
 
-            // helix colored by height
-            int n = 400;
+            // translucent paraboloid to exercise transparency sorting
+            var bowl = plot.Add.Function((x, y) => 0.006 * (x * x + y * y) - 0.4, -10, 10, -10, 10, 40, 40);
+            bowl.SolidColor = new Color(214, 39, 40);
+            bowl.Opacity = 0.35f;
+            bowl.LegendText = "Paraboloide (35%)";
+
+            // helix colored by height, with open-diamond markers
+            int n = 300;
             var xs = new double[n];
             var ys = new double[n];
             var zs = new double[n];
@@ -56,12 +75,31 @@ namespace Plot3D.Demo
             }
             var helix = plot.Add.Scatter(xs, ys, zs);
             helix.Colormap = new Jet();
-            helix.MarkerSize = 5;
+            helix.MarkerShape = MarkerShape.OpenDiamond;
+            helix.MarkerSize = 9;
             helix.LineWidth = 2;
             helix.LegendText = "Hélice";
 
             plot.Axes.SetLabels("X [m]", "Y [m]", "Z [-]");
             plot.Legend.IsVisible = true;
+        }
+
+        private void Export(string filter, Action<string> save)
+        {
+            using (var dialog = new SaveFileDialog { Filter = filter })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    save(dialog.FileName);
+                    statusLabel.Text = "Salvo: " + dialog.FileName;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, ex.Message, "Erro ao exportar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            formsPlot.Invalidate();
         }
 
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)

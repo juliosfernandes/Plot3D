@@ -4,6 +4,7 @@ Biblioteca C# de plots 3D interativos com **OpenTK (OpenGL)**, com arquitetura e
 
 - C# 7.3 · .NET Framework 4.7.2 · Visual Studio 2017 (15.8+) ou mais novo
 - OpenTK 3.3.3 + OpenTK.GLControl 3.3.3 (NuGet, `packages.config`)
+- Backends plugáveis: **OpenGL** (interativo), **SVG** (sem dependências) e **Skia** (PNG/JPEG/PDF, opcional)
 - Host WinForms (`FormsPlot3D`); OpenGL 3.3
 
 ```csharp
@@ -25,8 +26,9 @@ plot.Legend.IsVisible = true;
 
 ```
 Plot3D.sln
-src/Plot3D            biblioteca (sem dependência de UI)
+src/Plot3D            biblioteca (sem dependência de UI); backends OpenGL e SVG
 src/Plot3D.WinForms   FormsPlot3D : GLControl, IPlotControl3D
+src/Plot3D.Skia       SkiaBackend + plot.SavePng/SaveJpeg/SavePdf (SkiaSharp 2.88.9)
 demo/Plot3D.Demo      exemplo WinForms
 ```
 
@@ -91,22 +93,64 @@ dados → (`Axes3D.DataToWorld`: translação + escala por eixo) → caixa norma
 view/projection da câmera → clip → pixel. Como `DataToWorld` é diagonal, as normais vão para o mundo
 multiplicadas por `Axes.NormalScale`.
 
+## Backends de renderização
+
+Nenhum renderable chama OpenGL: tudo passa por `rp.Graphics` (`IRenderBackend`), o papel do `SKCanvas` no ScottPlot.
+
+```
+IRenderBackend   BeginFrame · Clear · Draw(MeshData, PrimitiveKind, toClip, DrawStyle) · DrawText · MeasureText · SetViewport
+ ├─ OpenGlBackend              tela; cada MeshData vira VAO/VBO e só é reenviado quando muda de versão
+ └─ SoftwareBackendBase        projeção na CPU + iluminação + algoritmo do pintor → Primitive2D
+     ├─ SvgBackend             LINQ to XML (sem dependências)
+     └─ SkiaBackend            Plot3D.Skia: PNG/JPEG (raster) e PDF (vetorial)
+```
+
+- `MeshData`: posições/cores/normais/índices em unidades de dados + `Version`. É o que os plottables produzem.
+- `DrawStyle`: cor uniforme ou por vértice, iluminação, opacidade, `DepthMode` (Normal/ReadOnly/Disabled),
+  `PushBack` (offset de polígono), forma/tamanho de marcador.
+
+```csharp
+plot.SaveSvg("plot.svg", 1200, 800);      // núcleo
+plot.SavePng("plot.png", 1200, 800);      // Plot3D.Skia
+plot.SavePdf("plot.pdf", 1200, 800);      // Plot3D.Skia
+plot.Render(new MeuBackend(), 800, 600);  // qualquer IRenderBackend
+```
+
+Exportar não altera `Plot.LastRender`, então a interação na tela continua consistente.
+
+### Antialiasing e transparência
+
+| | OpenGL | SVG / Skia |
+|---|---|---|
+| Polígonos e linhas | MSAA (`new FormsPlot3D(samples)`, padrão 8); `GL_LINE_SMOOTH` sem MSAA | antialiasing do motor 2D; costuras entre triângulos opacos escondidas (`HideSeams`) |
+| Marcadores | SDF no fragment shader com borda suavizada (`fwidth`/`smoothstep`) | círculos/polígonos/paths vetoriais |
+| Texto | textura com cobertura (System.Drawing AntiAliasGridFit) | texto nativo do SVG / Skia |
+| Transparência | plottables transparentes de trás para frente, sem escrever profundidade, **e triângulos de cada malha reordenados por profundidade a cada frame** (só o índice é reenviado; `SortTransparentTriangles`) | algoritmo do pintor triângulo a triângulo sobre a cena toda |
+
+### Marcadores
+
+Como no ScottPlot, o tamanho dos marcadores e a espessura do contorno são **em pixels de tela**: não mudam com
+zoom nem rotação. Formas: `FilledCircle`, `OpenCircle`, `FilledSquare`, `OpenSquare`, `FilledDiamond`,
+`OpenDiamond`, `FilledTriangleUp`, `OpenTriangleUp`, `Cross`, `Eks`. Qualquer plottable pode desenhar
+marcadores (`IHasMarker`): `Scatter3D` nos pontos e `Surface3D` nos nós da malha
+(`surface.ShowMarkers(MarkerShape.OpenCircle, 6)`, `MarkerEvery`, `MarkersUseColormap`).
+
 ## Desempenho: geometria "compilada" na GPU
 
 Display lists (`glNewList`) não existem no core profile; o equivalente moderno é VAO/VBO, e a biblioteca
 usa isso de forma sistemática:
 
 - **Plottables** implementam `IPreparable`. A action `PrepareGpuResources` chama `Prepare(rp)` só quando os
-  dados mudaram (`Invalidate()`), e o `Plottable3DBase` sobe os vértices em `UploadGeometry`, **em unidades de
-  dados**. Mudar a câmera ou os limites dos eixos só muda o uniform `uMvp = DataToWorld · View · Projection`.
+  dados mudaram (`Invalidate()`), e o `Plottable3DBase` monta o `MeshData` em `BuildGeometry`, **em unidades de
+  dados**. O `OpenGlBackend` compila cada `MeshData` em VAO/VBO e só reenvia quando a versão muda. Mudar a câmera ou os limites dos eixos só muda o uniform `uMvp = DataToWorld · View · Projection`.
   Pan, rotação e zoom não fazem nenhuma conta por vértice na CPU.
-- **Grade e painéis** (`DefaultGrid3D`) ficam em `CachedMesh` com uma `GeometryKey` (limites, ticks e octante da
+- **Grade e painéis** (`DefaultGrid3D`) ficam em `CachedGeometry` com uma `GeometryKey` (limites, ticks e octante da
   câmera); só são reconstruídos quando o ponto de vista troca de lado da caixa ou os ticks mudam.
 - **Textos** viram texturas em cache (`LabelRenderer`); por frame, só as posições de ~30 rótulos são projetadas.
 - **Render sob demanda**: o controle só redesenha quando uma interação pede (`ResponseInfo.RefreshNeeded`).
 
-Para plottables próprios: herde de `Plottable3DBase`, monte os buffers em `UploadGeometry` e, em `Render`,
-apenas `shader.Set("uMvp", Axes.DataToClip)` + `mesh.Draw(...)`.
+Para plottables próprios: herde de `Plottable3DBase`, preencha `MeshData` em `BuildGeometry` e, em `Render`,
+chame `rp.Graphics.Draw(mesh, kind, Axes.DataToClip, style)`. O mesmo código serve para OpenGL, SVG e Skia.
 
 ## Interação padrão (`UserInputProcessor.DefaultResponses`)
 
@@ -124,7 +168,9 @@ apenas `shader.Set("uMvp", Axes.DataToClip)` + `mesh.Draw(...)`.
 
 ## Pendências conhecidas
 
-- Linhas com largura > 1 px dependem do driver (core profile); a solução robusta é expandir em quads no shader.
+- OpenGL: linhas com largura > 1 px dependem do driver (core profile); a solução robusta é expandir em quads.
+- OpenGL: point sprites somem quando o centro sai da viewport, e o tamanho máximo depende do driver (`GL_POINT_SIZE_RANGE`).
+- SVG/Skia: o algoritmo do pintor pode errar a ordem de triângulos que se interpenetram (não há z-buffer).
 - Hit test é O(n) em pixels; para nuvens grandes, usar uma grade espacial ou picking na GPU.
 - Os vértices vão para a GPU como `float` em coordenadas de dados; dados com offset grande (ex.: 1e6 ± 1)
   perdem precisão. A correção é subtrair o centro em `double` antes do upload.
