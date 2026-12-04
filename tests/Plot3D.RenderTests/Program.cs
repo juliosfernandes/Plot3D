@@ -32,6 +32,7 @@ namespace Plot3D.RenderTests
             Run(outDir, "trisurface_delaunay", DelaunayPlot());
             Octants(outDir);
             SphereHitTest(outDir);
+            HoverTests(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -226,6 +227,93 @@ namespace Plot3D.RenderTests
             Run(outDir, name, plot);
         }
 
+        /// <summary>
+        /// Hover highlighting driven by the real UserInputProcessor (fake control): face hover on a sphere and
+        /// whole-object hover on a scatter next to a surface.
+        /// </summary>
+        private static void HoverTests(string outDir)
+        {
+            // 1) sphere, element (face) highlight through mouse-move events
+            {
+                const string name = "hover_sphere_face";
+                var plot = new Plot();
+                plot.Axes.EqualScale = true;
+                ParametricSurface3D sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1.0, 24, 16);
+                sphere.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
+                sphere.IsHighlightEnabled = true;
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+
+                var control = new FakeControl(plot);
+                int changes = 0;
+                plot.HighlightChanged += (s, e) => changes++;
+
+                var pixel = new Pixel(Width * 0.52f, Height * 0.47f);
+                control.UserInputProcessor.ProcessMouseMove(pixel);
+                Check(name, "mouse move highlights a face", sphere.Highlight != null && sphere.Highlight.Kind == HitElementKind.Face);
+                Check(name, "redraw requested once", control.RefreshCount == 1);
+                List<HitTestResult> faces = sphere.HitTestAllFaces(pixel);
+                Check(name, "highlighted face is the front-most", faces.Count >= 2 && sphere.Highlight.Index == faces[0].Index);
+
+                control.UserInputProcessor.ProcessMouseMove(new Pixel(pixel.X + 0.5f, pixel.Y));
+                Check(name, "moving inside the same face does not redraw", control.RefreshCount == 1);
+
+                int refreshBeforeLeave = control.RefreshCount;
+                control.UserInputProcessor.ProcessMouseLeave();
+                Check(name, "mouse leave clears the highlight", sphere.Highlight == null && control.RefreshCount == refreshBeforeLeave + 1);
+
+                control.UserInputProcessor.ProcessMouseMove(pixel); // highlight again for the picture
+                Console.WriteLine("{0}: {1} highlight changes, highlighted {2}", name, changes, sphere.Highlight);
+                plot.Add.Plottable(new PixelMarker(pixel));
+                Run(outDir, name, plot);
+            }
+
+            // 2) surface + scatter, whole-object highlight on the scatter
+            {
+                const string name = "hover_scatter_whole";
+                var plot = new Plot();
+                var surface = plot.Add.Function((x, y) => 0.3 * Math.Sin(x) * Math.Cos(y), -4, 4, -4, 4, 25, 25);
+                surface.ShowEdges = true;
+                surface.IsHighlightEnabled = true;
+                surface.HighlightTarget = HighlightTarget.Plottable;
+
+                int n = 80;
+                var xs = new double[n];
+                var ys = new double[n];
+                var zs = new double[n];
+                for (int i = 0; i < n; i++)
+                {
+                    double t = i * 4 * Math.PI / (n - 1);
+                    xs[i] = 3 * Math.Cos(t); ys[i] = 3 * Math.Sin(t); zs[i] = 0.5 + 1.0 * i / (n - 1);
+                }
+                var helix = plot.Add.Scatter(xs, ys, zs, new Color(31, 119, 180));
+                helix.IsHighlightEnabled = true;
+                helix.HighlightTarget = HighlightTarget.Plottable;
+                helix.LegendText = "Hélice (hover)";
+                plot.Legend.IsVisible = true;
+
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+                var control = new FakeControl(plot);
+
+                Pixel onHelix;
+                helix.Axes.TryGetPixel(new Coordinates3D(xs[60], ys[60], zs[60]), out onHelix);
+                control.UserInputProcessor.ProcessMouseMove(onHelix);
+                Check(name, "scatter highlighted", helix.Highlight != null);
+                Check(name, "surface not highlighted", surface.Highlight == null);
+
+                Pixel offHelix;
+                helix.Axes.TryGetPixel(new Coordinates3D(xs[61], ys[61], zs[61]), out offHelix);
+                int before = control.RefreshCount;
+                control.UserInputProcessor.ProcessMouseMove(offHelix);
+                Check(name, "another point of the same scatter does not redraw (whole-object target)", control.RefreshCount == before);
+
+                Console.WriteLine("{0}: highlighted {1}", name, plot.CurrentHighlight);
+                plot.Add.Plottable(new PixelMarker(offHelix));
+                Run(outDir, name, plot);
+            }
+        }
+
         private static string Run(string outDir, string name, Plot plot)
         {
             string path = Path.Combine(outDir, name + ".svg");
@@ -287,5 +375,20 @@ namespace Plot3D.RenderTests
             rp.DrawText(string.Format("pixel ({0:0}, {1:0})", pixel.X, pixel.Y), new Pixel(pixel.X + r + 4, pixel.Y - r),
                 13f, new Color(220, 0, 0), Alignment.LowerLeft);
         }
+    }
+
+    /// <summary>Test helper: an IPlotControl3D without a window that counts refresh requests.</summary>
+    internal sealed class FakeControl : IPlotControl3D
+    {
+        public FakeControl(Plot plot)
+        {
+            Plot = plot;
+            UserInputProcessor = new Interactivity.UserInputProcessor(this);
+        }
+
+        public Plot Plot { get; private set; }
+        public Interactivity.UserInputProcessor UserInputProcessor { get; private set; }
+        public int RefreshCount { get; private set; }
+        public void Refresh() { RefreshCount++; }
     }
 }

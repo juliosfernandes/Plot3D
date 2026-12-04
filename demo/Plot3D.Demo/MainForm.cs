@@ -39,6 +39,8 @@ namespace Plot3D.Demo
 
             BuildPlot(formsPlot.Plot);
             formsPlot.Plot.SelectionChanged += OnSelectionChanged;
+            formsPlot.Plot.HighlightChanged += (s, e) =>
+                statusLabel.Text = e.Current == null ? "" : "Sob o mouse: " + e.Current;
         }
 
         private static void BuildPlot(Plot plot)
@@ -55,12 +57,15 @@ namespace Plot3D.Demo
             surface.ShowMarkers(MarkerShape.FilledCircle, 4);
             surface.MarkerEvery = 3;
             surface.LegendText = "sin(r)/r";
+            surface.IsHighlightEnabled = true;                    // hover: ring on the node under the cursor
 
             // translucent paraboloid to exercise transparency sorting
             var bowl = plot.Add.Function((x, y) => 0.006 * (x * x + y * y) - 0.4, -10, 10, -10, 10, 40, 40);
             bowl.SolidColor = new Color(214, 39, 40);
             bowl.Opacity = 0.35f;
             bowl.LegendText = "Paraboloide (35%)";
+            bowl.IsHighlightEnabled = true;
+            bowl.HighlightTarget = HighlightTarget.Plottable;    // hover: whole surface (edges lit)
 
             // helix colored by height, with open-diamond markers
             int n = 300;
@@ -80,6 +85,8 @@ namespace Plot3D.Demo
             helix.MarkerSize = 9;
             helix.LineWidth = 2;
             helix.LegendText = "Hélice";
+            helix.IsHighlightEnabled = true;
+            helix.HighlightTarget = HighlightTarget.Plottable;   // hover: whole line
 
             plot.Axes.SetLabels("X [m]", "Y [m]", "Z [-]");
             plot.Legend.IsVisible = true;
