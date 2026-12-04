@@ -41,6 +41,7 @@ namespace Plot3D.RenderTests
             AxesOptionsGallery(outDir);
             PeaksVariants(outDir);
             GridTicksGallery(outDir);
+            CfdFrameless(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -643,6 +644,33 @@ namespace Plot3D.RenderTests
                 if (path != null) panels.Add(new KeyValuePair<string, string>(caption, path));
             }
             WriteContactSheet(Path.Combine(outDir, "grid_ticks_sheet.svg"), panels, 3);
+        }
+
+        /// <summary>
+        /// CFD-like view: elongated body (ellipsoid 4 x 1 x 0.5) with a pseudo pressure coefficient, a sphere of
+        /// radius 0.5 beside it, no axes, equal scale. The sphere must look round in every mode.
+        /// </summary>
+        private static void CfdFrameless(string outDir)
+        {
+            for (int mode = 0; mode < 2; mode++)
+            {
+                var plot = new Plot();
+                var body = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
+                    4 * Math.Cos(u) * Math.Sin(v), 1 * Math.Sin(u) * Math.Sin(v), 0.5 * Math.Cos(v)),
+                    0, 2 * Math.PI, 0, Math.PI, 96, 48);
+                body.ShowEdges = false;
+                body.Colormap = new Jet();
+                var ball = plot.Add.Sphere(new Coordinates3D(0, 2.5, 0), 0.5, 48, 32);
+                ball.ShowEdges = true;
+                plot.Add.Colorbar(body, "z");
+                plot.Axes.Frameless();
+                plot.Axes.EqualScale = true;
+                plot.Axes.FillMode = mode == 0 ? AxesFillMode.StretchToFill : AxesFillMode.Cube;
+                plot.Camera.Azimuth = -50f;
+                plot.Camera.Elevation = 25f;
+                plot.AutoZoom();
+                RunBoth(outDir, mode == 0 ? "cfd_frameless_stretch" : "cfd_frameless_cube", plot);
+            }
         }
 
         private static double Peaks(double x, double y)
