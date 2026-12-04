@@ -398,9 +398,9 @@ namespace Plot3D.RenderTests
                 hidden.FontColor = new Color(200, 0, 0);
 
                 // text lying in planes (data coordinates, rotates/foreshortens with the camera)
-                var floor = plot.Add.PlaneText("plano z = −1", new Coordinates3D(-2.8, -2.6, -1), new OpenTK.Vector3d(1, 0, 0), new OpenTK.Vector3d(0, 1, 0), 0.6);
+                var floor = plot.Add.PlaneText("plano z = −1,1 (piso)", new Coordinates3D(-2.9, -3.0, -1.09), new OpenTK.Vector3d(1, 0, 0), new OpenTK.Vector3d(0, 1, 0), 0.45);
                 floor.FontColor = new Color(31, 119, 180);
-                var wall = plot.Add.PlaneText("plano x = 3", new Coordinates3D(3, -2.8, 0.2), new OpenTK.Vector3d(0, 1, 0), new OpenTK.Vector3d(0, 0, 1), 0.35);
+                var wall = plot.Add.PlaneText("plano x = −3,3 (parede)", new Coordinates3D(-3.29, -2.6, 0.6), new OpenTK.Vector3d(0, 1, 0), new OpenTK.Vector3d(0, 0, 1), 0.18);
                 wall.FontColor = new Color(214, 39, 40);
 
                 plot.Camera.Azimuth = azimuth;
