@@ -1,8 +1,8 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Interação](../interaction.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md)
+[Início](../README.md) · [Primeiros passos](../getting-started.md) · **Cookbook** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md)
 
 # Cookbook
 
-47 receitas em 11 categorias. Cada figura foi gerada pelo próprio código mostrado na página (os testes de render executam todas as receitas a cada commit; `tools/make_docs.py` monta as páginas).
+54 receitas em 12 categorias. Cada figura foi gerada pelo próprio código mostrado na página (os testes de render executam todas as receitas a cada commit; `tools/make_docs.py` monta as páginas).
 
 - [Primeiros passos](quickstart.md) — Os plots mais simples: uma superfície, uma linha, uma nuvem de pontos e várias coisas juntas.
 - [Superfícies z = f(x, y)](surfaces.md) — Surface3D: grade regular em X e Y, com colormap ou cor sólida, arestas, marcadores, transparência e buracos.
@@ -11,6 +11,7 @@
 - [Pontos e linhas](scatter.md) — Scatter3D: marcadores em pixels de tela (formas do ScottPlot), linhas e cores por colormap.
 - [Eixos, ticks e grades](axes.md) — Estilos MATLAB e matplotlib, direção e comprimento dos ticks, ticks menores, grades maior e menor, box, limites, escala igual e eixos ocultos.
 - [Câmera e vistas](camera.md) — Vistas predefinidas, octantes, projeção ortográfica (padrão) ou perspectiva, preencher a janela ou caixa cúbica.
+- [Iluminação](lighting.md) — Uma luz direcional (plot.Lighting) presa à câmera ou fixa na cena, luz ambiente por superfície e superfícies sem iluminação.
 - [Textos](text.md) — Título, anotações em coordenadas de tela, rótulos presos a pontos 3D e textos deitados em planos.
 - [Legenda e colorbar](legend-colorbar.md) — Legenda com os plottables que têm LegendText; colorbar estilo MATLAB para qualquer IHasColorAxis.
 - [Plottables customizados](custom.md) — Como criar um plottable novo herdando de Plottable3DBase. O código completo do Quiver3D está em examples/Plot3D.Examples/Quiver3D.cs.
@@ -63,6 +64,14 @@
 <table>
 <tr><td align="center" valign="top"><a href="camera.md#camera-top-view"><img src="../images/cookbook/camera-top-view.png" width="250" alt="Vista de cima (XY)"><br><sub>Vista de cima (XY)</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-side-view"><img src="../images/cookbook/camera-side-view.png" width="250" alt="Vista lateral (XZ)"><br><sub>Vista lateral (XZ)</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-from-below"><img src="../images/cookbook/camera-from-below.png" width="250" alt="Octante (azimute e elevação)"><br><sub>Octante (azimute e elevação)</sub></a></td></tr>
 <tr><td align="center" valign="top"><a href="camera.md#camera-perspective"><img src="../images/cookbook/camera-perspective.png" width="250" alt="Perspectiva"><br><sub>Perspectiva</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-cube-box"><img src="../images/cookbook/camera-cube-box.png" width="250" alt="Caixa cúbica"><br><sub>Caixa cúbica</sub></a></td></tr>
+</table>
+
+## [Iluminação](lighting.md)
+
+<table>
+<tr><td align="center" valign="top"><a href="lighting.md#lighting-default"><img src="../images/cookbook/lighting-default.png" width="250" alt="Luz padrão (camlight right)"><br><sub>Luz padrão (camlight right)</sub></a></td><td align="center" valign="top"><a href="lighting.md#lighting-headlight"><img src="../images/cookbook/lighting-headlight.png" width="250" alt="Farol (headlight)"><br><sub>Farol (headlight)</sub></a></td><td align="center" valign="top"><a href="lighting.md#lighting-grazing"><img src="../images/cookbook/lighting-grazing.png" width="250" alt="Luz rasante"><br><sub>Luz rasante</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="lighting.md#lighting-fixed-in-scene"><img src="../images/cookbook/lighting-fixed-in-scene.png" width="250" alt="Luz fixa na cena"><br><sub>Luz fixa na cena</sub></a></td><td align="center" valign="top"><a href="lighting.md#lighting-ambient"><img src="../images/cookbook/lighting-ambient.png" width="250" alt="Luz ambiente"><br><sub>Luz ambiente</sub></a></td><td align="center" valign="top"><a href="lighting.md#lighting-unlit"><img src="../images/cookbook/lighting-unlit.png" width="250" alt="Sem iluminação"><br><sub>Sem iluminação</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="lighting.md#lighting-colormap-lit-vs-unlit"><img src="../images/cookbook/lighting-colormap-lit-vs-unlit.png" width="250" alt="Colormap com e sem luz"><br><sub>Colormap com e sem luz</sub></a></td></tr>
 </table>
 
 ## [Textos](text.md)

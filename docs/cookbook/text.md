@@ -1,4 +1,4 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Interação](../interaction.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md)
+[Início](../README.md) · [Primeiros passos](../getting-started.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md)
 
 # Textos
 
@@ -66,4 +66,4 @@ plot.Add.PlaneText("Plano YZ (x = -3)", new Coordinates3D(-3, -2.5, 3), new Vect
 
 ---
 
-← [Câmera e vistas](camera.md) · [Índice do cookbook](README.md) · [Legenda e colorbar](legend-colorbar.md) →
+← [Iluminação](lighting.md) · [Índice do cookbook](README.md) · [Legenda e colorbar](legend-colorbar.md) →
