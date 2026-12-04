@@ -27,11 +27,17 @@ namespace Plot3D.RenderTests
             plot.SavePdf(Path.Combine(folder, "peaks.pdf"), 1000, 750);   // Plot3D.Skia
         }
 
-        /// <summary>Turntable: the teacup recipe from 72 azimuths, 5 degrees apart (frames for a video or GIF).</summary>
+        /// <summary>Turntable: the MATLAB-style peaks plot from 72 azimuths, 5 degrees apart (frames for a video or GIF).</summary>
         public static void Turntable(string folder)
         {
             var plot = new Plot();
-            Plot3D.Examples.Recipes.Parametric.Teacup(plot);   // cookbook recipe: frameless, equal scale, cube box
+            var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
+            surface.ShowEdges = true;
+            plot.Add.Colorbar(surface, "z");
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+            plot.Axes.SetLabels("x", "y", "z");
+            plot.Axes.FillMode = AxesFillMode.Cube;   // same framing in every frame
+            plot.Camera.Elevation = 30;
             plot.AutoZoom();
 
             for (int frame = 0; frame < 72; frame++)

@@ -41,17 +41,16 @@ plot.SavePng("peaks.png", 1000, 750);                     // Plot3D.Skia
 plot.SavePdf("peaks.pdf", 1000, 750);
 byte[] png = plot.GetPngBytes(800, 600);                  // em memória (ex.: resposta HTTP)
 
-var cup = new Plot();                                     // quadros para vídeo: a xícara do cookbook
-Parametric.Teacup(cup);
-cup.AutoZoom();
+plot.Axes.FillMode = AxesFillMode.Cube;                   // quadros para vídeo, enquadramento fixo
+plot.AutoZoom();
 for (int frame = 0; frame < 72; frame++)
 {
-    cup.Camera.Azimuth = -60 + 5 * frame;
-    cup.SavePng(string.Format("frame_{0:00}.png", frame), 480, 360);
+    plot.Camera.Azimuth = -60 + 5 * frame;
+    plot.SavePng(string.Format("frame_{0:00}.png", frame), 480, 360);
 }
 ```
 
-<img src="docs/images/headless/teacup.gif" width="480">
+<img src="docs/images/headless/peaks.gif" width="480">
 
 Mais em [Figuras sem interface](docs/headless.md): console, varredura de parâmetros, serviço web e testes.
 
