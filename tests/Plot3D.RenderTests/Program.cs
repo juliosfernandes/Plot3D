@@ -35,6 +35,7 @@ namespace Plot3D.RenderTests
             SphereHitTest(outDir);
             HoverTests(outDir);
             SmoothColorTests(outDir);
+            TextTests(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
             return failures == 0 ? 0 : 1;
@@ -366,6 +367,48 @@ namespace Plot3D.RenderTests
             Check("png", "PNG files written", File.Exists(Path.Combine(outDir, "surface_smooth.png"))
                 && new FileInfo(Path.Combine(outDir, "surface_smooth.png")).Length > 10000);
             Console.WriteLine("png: surface_smooth.png {0} bytes", new FileInfo(Path.Combine(outDir, "surface_smooth.png")).Length);
+        }
+
+        /// <summary>
+        /// The three kinds of text: screen annotations (2D), billboards at data points (always facing the screen, one
+        /// occluded by the surface) and text lying in 3D planes (rotating with the camera), from two viewpoints.
+        /// </summary>
+        private static void TextTests(string outDir)
+        {
+            foreach (float azimuth in new[] { -60f, 150f })
+            {
+                Plot plot = SurfacePlot();
+                plot.Legend.IsVisible = false;
+
+                // 2D screen text
+                var title = plot.Add.Annotation("Textos: tela (2D), ponto 3D (billboard) e plano 3D", Alignment.UpperCenter);
+                title.FontSize = 16;
+                var note = plot.Add.Annotation("anotação no canto inferior direito", Alignment.LowerRight);
+                note.FontSize = 12;
+
+                // billboards at data points (pixel-sized, face the screen)
+                var peak = plot.Add.Text("máximo (π/2, 0, 1)", Math.PI / 2, 0, 1);
+                peak.BackgroundColor = new Color(255, 255, 255, 210);
+                peak.BorderStyle.IsVisible = true;
+                var valley = plot.Add.Text("mínimo (−π/2, 0, −1)", -Math.PI / 2, 0, -1);
+                valley.FontColor = new Color(120, 0, 120);
+                var hidden = plot.Add.Text("oculto pela superfície", 0, 2, -0.9);
+                hidden.IsOccludable = true;
+                hidden.FontColor = new Color(200, 0, 0);
+
+                // text lying in planes (data coordinates, rotates/foreshortens with the camera)
+                var floor = plot.Add.PlaneText("plano z = −1", new Coordinates3D(-2.8, -2.6, -1), new OpenTK.Vector3d(1, 0, 0), new OpenTK.Vector3d(0, 1, 0), 0.6);
+                floor.FontColor = new Color(31, 119, 180);
+                var wall = plot.Add.PlaneText("plano x = 3", new Coordinates3D(3, -2.8, 0.2), new OpenTK.Vector3d(0, 1, 0), new OpenTK.Vector3d(0, 0, 1), 0.35);
+                wall.FontColor = new Color(214, 39, 40);
+
+                plot.Camera.Azimuth = azimuth;
+                plot.AutoZoom();
+
+                string name = "text_kinds_az" + ((int)azimuth).ToString("+000;-000");
+                Run(outDir, name, plot);
+                plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
+            }
         }
 
         private static string Run(string outDir, string name, Plot plot)
