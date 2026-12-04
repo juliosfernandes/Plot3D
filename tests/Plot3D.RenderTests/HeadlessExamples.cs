@@ -36,11 +36,13 @@ namespace Plot3D.RenderTests
                 0, 2 * Math.PI, 0, 2 * Math.PI, 60, 30);
             torus.EdgeLineStyle.Color = new Color(0, 0, 0, 50);
             plot.Axes.EqualScale = true;
+            plot.Axes.FillMode = AxesFillMode.Cube;   // same framing in every frame
+            plot.AutoZoom();
             plot.Camera.Elevation = 30;
 
             for (int frame = 0; frame < 12; frame++)
             {
-                plot.Camera.Azimuth = -60 + 30 * frame;
+                plot.Camera.Azimuth = 15 + 30 * frame;
                 plot.SavePng(Path.Combine(folder, string.Format("turntable_{0:00}.png", frame)), 480, 360);
             }
         }

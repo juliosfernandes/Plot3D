@@ -28,6 +28,7 @@ IMAGES = os.path.join(DOCS, 'images', 'cookbook')
 PAGES = [
     ('README.md', 'Início'),
     ('getting-started.md', 'Primeiros passos'),
+    ('headless.md', 'Sem interface'),
     ('cookbook/README.md', 'Cookbook'),
     ('architecture.md', 'Arquitetura'),
     ('plottables.md', 'Plottables'),

@@ -90,7 +90,9 @@ plot.SavePdf("grafico.pdf", 1200, 900);   // vetorial
 string svg = plot.GetSvgXml(800, 600);
 ```
 
-Exportar não mexe na câmera nem no estado da tela. Detalhes em [Renderização e exportação](rendering.md).
+Exportar não mexe na câmera nem no estado da tela. Nada disso precisa de janela: veja
+[Figuras sem interface](headless.md) (console, lote, serviço web, testes) e
+[Renderização e exportação](rendering.md).
 
 ## Mouse e teclado (padrão)
 

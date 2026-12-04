@@ -24,6 +24,36 @@ desenha na tela e exporta para **SVG**, **PNG**, **JPEG** e **PDF**.
 
 <sub>Cada figura é gerada pelo código da receita correspondente, a cada commit, pelos testes de render. Clique para ver o código.</sub>
 
+## Figuras sem Windows Forms
+
+O núcleo não depende de janela nem de OpenGL: um aplicativo de console, um serviço web ou um job em lote monta o
+`Plot` e exporta. É assim que o CI gera todas as figuras desta página.
+
+```csharp
+var plot = new Plot();                                    // nenhum controle, nenhuma janela
+var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
+plot.Add.Colorbar(surface, "z");
+plot.Axes.ApplyStyle(AxesStyle.Matlab);
+plot.Title("peaks(49)");
+
+plot.SaveSvg("peaks.svg", 1000, 750);                     // só Plot3D
+plot.SavePng("peaks.png", 1000, 750);                     // Plot3D.Skia
+plot.SavePdf("peaks.pdf", 1000, 750);
+byte[] png = plot.GetPngBytes(800, 600);                  // em memória (ex.: resposta HTTP)
+
+plot.Axes.FillMode = AxesFillMode.Cube;                   // quadros para vídeo, enquadramento fixo
+plot.AutoZoom();
+for (int frame = 0; frame < 12; frame++)
+{
+    plot.Camera.Azimuth = 15 + 30 * frame;
+    plot.SavePng(string.Format("frame_{0:00}.png", frame), 480, 360);
+}
+```
+
+<img src="docs/images/headless/turntable.gif" width="360">
+
+Mais em [Figuras sem interface](docs/headless.md): console, varredura de parâmetros, serviço web e testes.
+
 ## Destaques
 
 - **API no estilo ScottPlot 5**: `plot.Add.Function`, `Surface`, `ParametricSurface`, `Sphere`, `TriSurface`,
@@ -32,6 +62,7 @@ desenha na tela e exporta para **SVG**, **PNG**, **JPEG** e **PDF**.
   linhas tracejadas, box, rótulos posicionados pela câmera, colorbar; estilo matplotlib também.
 - **Preencher a janela** (stretch-to-fill) ou **caixa cúbica**, **escala igual** e **sem eixos** para geometria e CFD.
 - **Iluminação** configurável: luz presa à câmera (camlight) ou fixa na cena, ambiente e `IsLit` por superfície.
+- **Sem interface**: SVG, PNG, JPEG e PDF num console, serviço ou teste, sem Windows Forms nem OpenGL.
 - **Interação**: girar, pan 1:1 e zoom no cursor exatos, autoscale, vistas, seleção, hover e hit test com oclusão.
 - **Backends plugáveis**: OpenGL (VAO/VBO em cache: girar não refaz geometria), SVG (sem dependências) e
   Skia (PNG/JPEG/PDF). Cores suaves por vértice, transparência ordenada, marcadores em pixels de tela.
@@ -63,6 +94,7 @@ plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 | | |
 |---|---|
 | [**Primeiros passos**](docs/getting-started.md) | requisitos, projetos, controle WinForms, primeiro gráfico, salvar arquivos |
+| [**Figuras sem interface**](docs/headless.md) | console, lote, quadros de vídeo, serviço web e testes, sem Windows Forms |
 | [**Cookbook**](docs/cookbook/README.md) | 54 receitas com código e figura, em 12 categorias |
 | [Arquitetura](docs/architecture.md) | correspondência com o ScottPlot 5, pipeline, `RenderPack`, câmera, coordenadas, cache de geometria |
 | [Plottables](docs/plottables.md) | catálogo dos plottables prontos |

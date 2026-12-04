@@ -25,6 +25,7 @@ pacote Skia, em **PNG, JPEG e PDF**.
 | Página | Conteúdo |
 |---|---|
 | [Primeiros passos](getting-started.md) | Requisitos, projetos da solução, o controle WinForms, o primeiro gráfico, salvar arquivos |
+| [Figuras sem interface](headless.md) | Console, lote, quadros de vídeo, serviço web e testes: SVG/PNG/PDF sem Windows Forms nem OpenGL |
 | [Cookbook](cookbook/README.md) | Receitas com código e figura (superfícies, paramétricas, malhas, pontos, eixos, câmera, textos, legenda, CFD) |
 | [Arquitetura](architecture.md) | Correspondência com o ScottPlot 5, pipeline de render actions, `RenderPack`, câmera, coordenadas, cache de geometria |
 | [Plottables](plottables.md) | Catálogo dos plottables prontos e de suas propriedades |
