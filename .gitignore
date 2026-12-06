@@ -8,3 +8,5 @@ obj/
 *.DotSettings.user
 TestResults/
 packages/
+obj.std/
+bin.std/
