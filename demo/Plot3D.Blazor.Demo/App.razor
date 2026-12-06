@@ -33,9 +33,36 @@
             <span class="stats" title="@statsDetail">@statsText</span>
         </div>
         <p class="description">@current.Description</p>
+        @if (expressionSurface != null)
+        {
+            <section class="expression">
+                <h3>Função z = f(x, y)</h3>
+                <div class="expr-row">
+                    <select @onchange="e => LoadPreset((string)e.Value)">
+                        <option value="">Funções predefinidas…</option>
+                        @foreach (var preset in ExpressionPresets.All)
+                        {
+                            <option value="@preset.Name">@preset.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="expr-row">
+                    <input class="expr-text" type="text" spellcheck="false" autocapitalize="off" @bind="exprText" @bind:event="oninput"
+                           @onkeydown="ExprKeyDown" />
+                </div>
+                <div class="expr-row expr-domain">
+                    <label>x <input type="number" step="any" @bind="exprXMin" /> a <input type="number" step="any" @bind="exprXMax" /></label>
+                    <label>y <input type="number" step="any" @bind="exprYMin" /> a <input type="number" step="any" @bind="exprYMax" /></label>
+                    <label>pontos <input type="number" min="2" max="400" step="10" @bind="exprResolution" /></label>
+                    <button class="apply" @onclick="ApplyExpression">Aplicar</button>
+                </div>
+                @if (exprError != null) { <p class="expr-error">@exprError</p> }
+                <p class="expr-help">Operadores + − * / % ^ · funções sin cos tan asin acos atan sinh cosh tanh sqrt abs exp ln log ceil floor sinc, max(a,b) min(a,b) pow(a,b) atan2(y,x) · constantes pi e</p>
+            </section>
+        }
         <section class="inspector">
             <h3>Elementos do gráfico</h3>
-            <PlotInspector Plot="@plot" OnChanged="() => view.Refresh()" />
+            <PlotInspector Plot="@plot" OnChanged="InspectorChanged" />
         </section>
     </main>
     <nav class="bottom-bar">
@@ -67,12 +94,74 @@
         string slug = uri.Fragment.TrimStart('#');
         current = Cookbook.All.FirstOrDefault(r => r.Slug == slug) ?? Cookbook.Get("axes-matlab-style");
         plot = current.CreatePlot();
+        LoadExpressionEditor();
+    }
+
+    // ---------- typed functions (ExpressionSurface3D) ----------
+    private Plot3D.Plottables.ExpressionSurface3D expressionSurface;
+    private string exprText, exprError;
+    private double exprXMin, exprXMax, exprYMin, exprYMax;
+    private int exprResolution;
+
+    private void LoadExpressionEditor()
+    {
+        expressionSurface = plot.PlottableList.OfType<Plot3D.Plottables.ExpressionSurface3D>().FirstOrDefault();
+        exprError = null;
+        if (expressionSurface == null) return;
+        exprText = expressionSurface.Expression;
+        exprXMin = expressionSurface.XMin; exprXMax = expressionSurface.XMax;
+        exprYMin = expressionSurface.YMin; exprYMax = expressionSurface.YMax;
+        exprResolution = expressionSurface.Resolution;
+    }
+
+    private void LoadPreset(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return;
+        var preset = ExpressionPresets.Get(name);
+        exprText = preset.Expression;
+        exprXMin = exprYMin = -preset.Range;
+        exprXMax = exprYMax = preset.Range;
+        exprResolution = preset.Resolution;
+        ApplyExpression();
+    }
+
+    private void ApplyExpression()
+    {
+        if (expressionSurface == null) return;
+        string error;
+        if (!expressionSurface.TrySetExpression(exprText, out error))
+        {
+            exprError = error;
+            return;
+        }
+        exprError = null;
+        if (exprXMax > exprXMin && exprYMax > exprYMin) expressionSurface.SetDomain(exprXMin, exprXMax, exprYMin, exprYMax);
+        expressionSurface.Resolution = exprResolution;
+        plot.Title(expressionSurface.Expression, 12);
+        plot.Axes.AutoScale();   // the new function has another range
+        view.Refresh();
+    }
+
+    private void ExprKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") ApplyExpression();
+    }
+
+    private void InspectorChanged(object edited)
+    {
+        if (edited is Plot3D.Plottables.ExpressionSurface3D)
+        {
+            plot.Axes.AutoScale();
+            LoadExpressionEditor();
+        }
+        view.Refresh();
     }
 
     private void Show(Recipe recipe)
     {
         current = recipe;
         plot = recipe.CreatePlot();
+        LoadExpressionEditor();
         menuOpen = false;
         Nav.NavigateTo("#" + recipe.Slug);
     }

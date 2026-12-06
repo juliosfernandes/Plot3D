@@ -114,6 +114,27 @@ with sync_playwright() as p:
     m.click('aside .recipe >> nth=10')
     m.wait_for_timeout(1500)
     m.screenshot(path=out + '/mobile-recipe.png')
+    # typed function: load a recipe with an expression surface, type a new one, apply, then an invalid one
+    m.goto(url + '#expression-sombrero')
+    m.reload()
+    m.wait_for_selector('.expr-text', timeout=120000)
+    m.wait_for_timeout(800)
+    before = m.query_selector('.plot-wrap').screenshot()
+    m.fill('.expr-text', 'sin(x) * cos(y) * 5')
+    m.click('.expression .apply')
+    m.wait_for_timeout(1200)
+    changed = m.query_selector('.plot-wrap').screenshot() != before
+    print('typed function changed the view:', changed)
+    if not changed:
+        errors.append('typed function did not change the view')
+    m.screenshot(path=out + '/mobile-expression.png', full_page=True)
+    m.fill('.expr-text', 'sin(x')
+    m.click('.expression .apply')
+    m.wait_for_timeout(500)
+    err = m.query_selector('.expr-error')
+    print('invalid expression message:', err.inner_text() if err else None)
+    if not err:
+        errors.append('no error message for an invalid expression')
     phone.close()
     browser.close()
 

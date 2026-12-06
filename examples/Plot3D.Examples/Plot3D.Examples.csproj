@@ -47,6 +47,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Cookbook\AxesAndCamera.cs" />
+    <Compile Include="Cookbook\Expressions.cs" />
     <Compile Include="Cookbook\Lighting.cs" />
     <Compile Include="Cookbook\Parametric.cs" />
     <Compile Include="Cookbook\Quickstart.cs" />

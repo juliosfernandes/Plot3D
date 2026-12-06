@@ -44,8 +44,8 @@
     /// <summary>The plot to inspect.</summary>
     [Parameter] public Plot Plot { get; set; }
 
-    /// <summary>Raised after a property changed (refresh the view here).</summary>
-    [Parameter] public EventCallback OnChanged { get; set; }
+    /// <summary>Raised after a property changed, with the edited object (refresh the view here).</summary>
+    [Parameter] public EventCallback<object> OnChanged { get; set; }
 
     private sealed class Node
     {
@@ -327,6 +327,6 @@
             try { invalidate?.Invoke(n.Target, null); } catch { }
         }
         if (node.Target != null && node.Parent != null && node.Parent.Label.StartsWith("Plottables")) node.Label = PlottableLabel(node.Target);
-        await OnChanged.InvokeAsync();
+        await OnChanged.InvokeAsync(node.Target);
     }
 }
