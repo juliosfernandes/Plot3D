@@ -140,6 +140,23 @@ ficam dentro da tolerância da linha de base.
 | Tamanho do SkiaSharp no WASM (alguns MB) | carregamento sob demanda; WebGL2 elimina a dependência |
 | Quebra da API (tipos de vetor) | projeto ainda 0.x; nota de migração (mesmos nomes de campo `X`, `Y`, `Z`) |
 
+## Progresso
+
+| Passo | Estado |
+|---|---|
+| Fase 0 — comparação de figuras com a linha de base (`tools/compare_images.py`, no CI) | feito |
+| Fase 0 — `Plot3D.Standard.csproj` (SDK-style, netstandard2.0) compilando os mesmos fontes | feito; agora bloqueia o CI |
+| Fase 0 — fonte embutida (Liberation Sans) e medição de texto sem System.Drawing | feito |
+| Fase 1 — `RenderManager` sem OpenGL padrão (o `FormsPlot3D` injeta o backend) | feito |
+| Fase 0 — protótipo do carregador GL próprio sobre o GLControl | próximo |
+| Fase 0 — atlas de fonte com StbTrueTypeSharp | a fazer |
+| Fase 1 — matemática OpenTK → System.Numerics | a fazer |
+| Fase 1 — projeto `Plot3D.OpenGL` separado | a fazer |
+
+Resultado do protótipo SDK-style: fora a pasta `Rendering/OpenGL`, só o `RenderManager` (backend padrão) e o
+`TextMeasurer` (System.Drawing) impediam o núcleo de compilar em netstandard2.0; os dois foram resolvidos. A
+matemática do OpenTK 3.3.3 compila referenciando a DLL net20, e sai na Fase 1.
+
 ## Ordem
 
 0 (P) → 1 (G) → 2 (G) → 3 (M) → 4 (M) → 5 (P–M) → 6 (M) → 7 (G)

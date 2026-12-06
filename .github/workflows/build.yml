@@ -14,9 +14,8 @@ jobs:
       - run: nuget restore Plot3D.sln
       # the hosted runner has no .NET Framework 4.6.1 targeting pack; use the official reference assemblies package
       - run: nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory refasm
-      # roadmap phase 0 spike: core sources as an SDK-style netstandard2.0 library (report only)
-      - name: Build core as netstandard2.0 (spike)
-        continue-on-error: true
+      # the core must stay platform-neutral: same sources as an SDK-style netstandard2.0 library (blocking)
+      - name: Build core as netstandard2.0
         shell: pwsh
         run: |
           dotnet --version
@@ -25,6 +24,7 @@ jobs:
           Write-Output "STD-ERRORS-BY-CODE:"; $errors | ForEach-Object { Write-Output ("  {0} x{1}" -f $_.Name, $_.Count) }
           $files = Select-String -Path std-build.log -Pattern '([\w\\/.]+\.cs)\(\d+' | ForEach-Object { Split-Path $_.Matches[0].Groups[1].Value -Leaf } | Group-Object | Sort-Object Count -Descending
           Write-Output "STD-ERRORS-BY-FILE:"; $files | ForEach-Object { Write-Output ("  {0} x{1}" -f $_.Name, $_.Count) }
+          if ($errors) { exit 1 }
       - name: Show restored native assets
         shell: pwsh
         run: Get-ChildItem packages -Recurse -Include *.targets,libSkiaSharp.dll,SkiaSharp.dll | ForEach-Object { $_.FullName }
