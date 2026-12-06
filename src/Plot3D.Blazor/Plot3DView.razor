@@ -45,6 +45,12 @@
     /// <summary>Called after every frame with the time spent (render + paint), in milliseconds.</summary>
     [Parameter] public EventCallback<double> OnFrame { get; set; }
 
+    /// <summary>Time of the last frame spent building the scene (projection, sorting) in C#.</summary>
+    public double LastRenderMilliseconds { get; private set; }
+
+    /// <summary>Time of the last frame spent painting with Skia.</summary>
+    public double LastPaintMilliseconds { get; private set; }
+
     UserInputProcessor IPlotControl3D.UserInputProcessor { get { return input; } }
 
     protected override void OnInitialized()
@@ -62,8 +68,10 @@
         var backend = new SkiaBackend { Antialias = !fast, SmoothShading = !fast, ResolveIntersections = !fast };
         int width = Math.Max(1, e.Info.Width), height = Math.Max(1, e.Info.Height);
         plot.Render(backend, width, height);
+        LastRenderMilliseconds = watch.Elapsed.TotalMilliseconds;
         e.Surface.Canvas.Clear(SKColors.White);
         backend.Paint(e.Surface.Canvas);
+        LastPaintMilliseconds = watch.Elapsed.TotalMilliseconds - LastRenderMilliseconds;
         if (OnFrame.HasDelegate) _ = OnFrame.InvokeAsync(watch.Elapsed.TotalMilliseconds);
     }
 

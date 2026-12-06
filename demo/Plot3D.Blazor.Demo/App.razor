@@ -21,7 +21,7 @@
             <span class="hint">left drag: rotate · middle drag: pan · wheel: zoom</span>
             <span class="stats">@frameText</span>
         </header>
-        <Plot3DView Plot="@plot" Style="width:100%;height:calc(100vh - 140px)" OnFrame="Frame" />
+        <Plot3DView @ref="view" Plot="@plot" Style="width:100%;height:calc(100vh - 140px)" OnFrame="Frame" />
         <p class="description">@current.Description</p>
     </main>
 </div>
@@ -30,6 +30,7 @@
     private Recipe current;
     private Plot plot;
     private string frameText = "";
+    private Plot3DView view;
 
     protected override void OnInitialized()
     {
@@ -49,7 +50,7 @@
 
     private void Frame(double ms)
     {
-        string text = ms.ToString("0") + " ms/frame";
+        string text = ms.ToString("0") + " ms/frame (scene " + view.LastRenderMilliseconds.ToString("0") + " + paint " + view.LastPaintMilliseconds.ToString("0") + ")";
         if (text == frameText) return;
         frameText = text;
         StateHasChanged();
