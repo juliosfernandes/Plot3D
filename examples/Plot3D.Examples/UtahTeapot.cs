@@ -191,7 +191,8 @@ namespace Plot3D.Examples
         /// <summary>Exact key of a point rounded to 1e-5 (points on shared patch borders coincide).</summary>
         private static string Key(double[] p)
         {
-            return Math.Round(p[0] * 1e5) + "," + Math.Round(p[1] * 1e5) + "," + Math.Round(p[2] * 1e5);
+            // integers, not doubles: .NET Core formats -0.0 as "-0", which would split a border point from its twin
+            return (long)Math.Round(p[0] * 1e5) + "," + (long)Math.Round(p[1] * 1e5) + "," + (long)Math.Round(p[2] * 1e5);
         }
 
         /// <summary>Point and partial derivatives of a bicubic Bézier patch.</summary>
