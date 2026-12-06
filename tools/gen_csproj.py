@@ -109,6 +109,11 @@ def csproj(name, folder, output, refs, sysrefs, projrefs, imports=''):
     <None Include="packages.config" />
   </ItemGroup>
 '''
+    resources = sorted(os.path.relpath(p, folder).replace('/', '\\') for p in glob.glob(folder + '/*.bin'))
+    if resources:
+        text += '  <ItemGroup>\n' + ''.join(
+            f'    <EmbeddedResource Include="{r}">\n      <LogicalName>{name}.{r}</LogicalName>\n    </EmbeddedResource>\n'
+            for r in resources) + '  </ItemGroup>\n'
     if projrefs:
         text += f'  <ItemGroup>\n{proj_items}\n  </ItemGroup>\n'
     text += '  <Import Project="$(MSBuildToolsPath)\\Microsoft.CSharp.targets" />\n'
@@ -129,8 +134,8 @@ core_sys = ['System', 'System.Core', 'System.Drawing', 'System.Numerics', 'Syste
 csproj('Plot3D', 'src/Plot3D', 'Library', '', ['System', 'System.Core', 'System.Numerics', 'System.Xml', 'System.Xml.Linq'], [])
 packages('src/Plot3D')
 
-# own GL bindings (Gl.cs): no OpenTK; System.Drawing only for label textures until the font atlas (phase 2)
-csproj('Plot3D.OpenGL', 'src/Plot3D.OpenGL', 'Library', '', core_sys,
+# own GL bindings (Gl.cs) and an embedded font atlas (FontAtlas.bin): no OpenTK, no System.Drawing
+csproj('Plot3D.OpenGL', 'src/Plot3D.OpenGL', 'Library', '', ['System', 'System.Core', 'System.Numerics', 'System.Xml', 'System.Xml.Linq'],
        [('Plot3D', '..\\Plot3D\\Plot3D.csproj')])
 packages('src/Plot3D.OpenGL')
 

@@ -10,6 +10,6 @@ files() { find "$1" -name "*.cs" -not -path "*/obj*" -not -path "*/bin*"; }
 fix() { for f in $(files "$1"); do if grep -q "case .* when " "$f"; then t=/tmp/mcs_tmp/$(echo $f | tr '/' '_'); sed -E 's/case ([A-Za-z0-9_.]+) when [^:]+:/case (\1) + 1000:/' "$f" > $t; echo $t; else echo $f; fi; done; }
 build() { name=$1; dir=$2; shift 2; fix $dir > /tmp/list_$name.txt; out=$(mcs -target:library $FLAGS $SYS "$@" -out:$O/$name.dll @/tmp/list_$name.txt 2>&1 | grep -E "error"); if [ -z "$out" ]; then echo "OK   $name"; else echo "FAIL $name"; echo "$out" | head -15; fi; }
 build Plot3D src/Plot3D
-build Plot3D.OpenGL src/Plot3D.OpenGL -r:$O/Plot3D.dll -r:System.Drawing.dll
+build Plot3D.OpenGL src/Plot3D.OpenGL -r:$O/Plot3D.dll -resource:src/Plot3D.OpenGL/FontAtlas.bin,Plot3D.OpenGL.FontAtlas.bin
 build Plot3D.WinForms src/Plot3D.WinForms -r:$O/Plot3D.dll -r:$O/Plot3D.OpenGL.dll -r:$R/OpenTK.dll -r:$R/OpenTK.GLControl.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll
 build Plot3D.Examples examples/Plot3D.Examples -r:$O/Plot3D.dll

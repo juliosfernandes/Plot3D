@@ -125,6 +125,12 @@ Formas: `FilledCircle`, `OpenCircle`, `FilledSquare`, `OpenSquare`, `FilledDiamo
 Três tipos (ver [Plottables](plottables.md#textos)): em pixels (`Annotation`), presos a pontos (`Text3D`) e
 deitados em planos 3D (`PlaneText3D`, que gira com a cena e pode ser ocultado por superfícies).
 
+No OpenGL, o texto vem de um atlas de campo de distância (SDF) da Liberation Sans embutido no
+`Plot3D.OpenGL` (135 KB, gerado por `tools/gen_font_atlas.py`): uma textura serve a qualquer tamanho, rotação e
+perspectiva, sem System.Drawing nem fonte instalada. O layout usa as mesmas métricas do SVG/Skia, então caixas
+e alinhamentos coincidem. `Embolden` (padrão 0,25 px) engrossa um pouco o contorno para o texto pequeno ter o
+peso de um rasterizador com hinting.
+
 <img src="images/tests/text-kinds.png" width="480">
 
 ## Desempenho

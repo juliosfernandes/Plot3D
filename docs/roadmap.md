@@ -94,7 +94,8 @@ ficam dentro da tolerância da linha de base.
 - Shaders em duas variantes: GLSL 330 core e 300 es (serve ao WebGL2).
 - **Linhas grossas e marcadores como quads na GPU**: `glLineWidth` > 1 não existe no macOS (core profile) nem
   em GLES/WebGL; também resolve marcadores que somem quando o centro sai da tela.
-- **Texto por atlas de fonte** (StbTrueType) no lugar das texturas do System.Drawing.
+- **Texto por atlas de fonte** no lugar das texturas do System.Drawing (feito com um atlas SDF pré-gerado:
+  sem dependência nova, nem StbTrueType).
 - WinForms adaptado: o GLControl só cria o contexto.
 - **CI testando o OpenGL** pela primeira vez: Linux com Mesa (llvmpipe) sob `xvfb-run`, renderizando as
   receitas e comparando com o backend de software.
@@ -153,7 +154,7 @@ ficam dentro da tolerância da linha de base.
 | Fase 2 — bindings GL próprios (`Gl.cs`, ~55 funções); `Plot3D.OpenGL` sem OpenTK; GLControl só cria o contexto | feito |
 | Fase 2 — OpenGL testado no CI: job Linux (Mono + OSMesa/llvmpipe) renderiza as 54 receitas e compara com referência própria | feito |
 | Fase 2 — linhas grossas e marcadores como quads na GPU (vertex shader, pontas redondas, duas passadas) | feito |
-| Fase 2 — atlas de fonte (Liberation Sans) no lugar do System.Drawing | a fazer |
+| Fase 2 — atlas de fonte SDF (Liberation Sans, gerado por script e embutido) no lugar do System.Drawing; `Plot3D.OpenGL` sem System.Drawing | feito |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
 | OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
 
