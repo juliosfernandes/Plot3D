@@ -82,6 +82,10 @@
       <Project>{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E02}</Project>
       <Name>Plot3D.WinForms</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\src\Plot3D.OpenGL\Plot3D.OpenGL.csproj">
+      <Project>{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E07}</Project>
+      <Name>Plot3D.OpenGL</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\src\Plot3D.Skia\Plot3D.Skia.csproj">
       <Project>{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E04}</Project>
       <Name>Plot3D.Skia</Name>

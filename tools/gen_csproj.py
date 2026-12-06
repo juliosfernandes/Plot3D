@@ -12,6 +12,7 @@ GUIDS = {
     'Plot3D.Skia': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E04}',
     'Plot3D.RenderTests': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}',
     'Plot3D.Examples': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E06}',
+    'Plot3D.OpenGL': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E07}',
 }
 
 def ref(name, version, path):
@@ -123,11 +124,17 @@ def packages(folder, *entries):
 
 
 core_sys = ['System', 'System.Core', 'System.Drawing', 'System.Xml', 'System.Xml.Linq']
-csproj('Plot3D', 'src/Plot3D', 'Library', OPENTK, core_sys, [])
+# the core must not use System.Drawing (it also builds as netstandard2.0)
+csproj('Plot3D', 'src/Plot3D', 'Library', OPENTK, ['System', 'System.Core', 'System.Xml', 'System.Xml.Linq'], [])
 packages('src/Plot3D', PK_OPENTK)
 
+csproj('Plot3D.OpenGL', 'src/Plot3D.OpenGL', 'Library', OPENTK, core_sys,
+       [('Plot3D', '..\\Plot3D\\Plot3D.csproj')])
+packages('src/Plot3D.OpenGL', PK_OPENTK)
+
 csproj('Plot3D.WinForms', 'src/Plot3D.WinForms', 'Library', OPENTK + '\n' + GLCONTROL,
-       core_sys + ['System.Windows.Forms'], [('Plot3D', '..\\Plot3D\\Plot3D.csproj')])
+       core_sys + ['System.Windows.Forms'], [('Plot3D', '..\\Plot3D\\Plot3D.csproj'),
+                                             ('Plot3D.OpenGL', '..\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj')])
 packages('src/Plot3D.WinForms', PK_OPENTK, PK_GLCONTROL)
 
 csproj('Plot3D.Skia', 'src/Plot3D.Skia', 'Library', OPENTK + '\n' + SKIA, core_sys,
@@ -142,6 +149,7 @@ csproj('Plot3D.Demo', 'demo/Plot3D.Demo', 'WinExe', OPENTK + '\n' + GLCONTROL + 
        core_sys + ['System.Windows.Forms'],
        [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj'),
         ('Plot3D.WinForms', '..\\..\\src\\Plot3D.WinForms\\Plot3D.WinForms.csproj'),
+        ('Plot3D.OpenGL', '..\\..\\src\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
         ('Plot3D.Skia', '..\\..\\src\\Plot3D.Skia\\Plot3D.Skia.csproj'),
         ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')],
        SKIA_IMPORTS)
