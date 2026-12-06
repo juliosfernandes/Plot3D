@@ -24,8 +24,23 @@ namespace Plot3D.GLTests
 
         private static int Main(string[] args)
         {
+            if (args.Length > 1 && args[0] == "shaders")
+            {
+                // writes the shader sources of both profiles (no GL context needed), for glslangValidator
+                foreach (GlProfile p in new[] { GlProfile.Core33, GlProfile.Es30 })
+                {
+                    string dir = Path.Combine(args[1], p.ToString());
+                    Directory.CreateDirectory(dir);
+                    foreach (var kv in OpenGlBackend.GetShaderSources(p)) File.WriteAllText(Path.Combine(dir, kv.Key), kv.Value);
+                }
+                Console.WriteLine("shaders written to " + args[1]);
+                return 0;
+            }
             string outDir = args.Length > 0 ? args[0] : "gl-output";
             int width = args.Length > 2 ? int.Parse(args[1]) : 800, height = args.Length > 2 ? int.Parse(args[2]) : 600;
+            // fourth argument "es": GLSL 300 es shaders and the ES feature set (Mesa runs them on a desktop context)
+            GlProfile profile = args.Length > 3 && args[3] == "es" ? GlProfile.Es30 : GlProfile.Core33;
+            Console.WriteLine("profile: " + profile);
             Directory.CreateDirectory(outDir);
 
             // RGBA, 24-bit depth, OpenGL 3.3 core profile
@@ -45,7 +60,7 @@ namespace Plot3D.GLTests
                 try
                 {
                     Plot plot = recipe.CreatePlot();
-                    plot.RenderManager.Backend = new OpenGlBackend();
+                    plot.RenderManager.Backend = new OpenGlBackend(null, profile);
                     plot.Render(width, height);
                     GL.Finish();
                     int error = GL.GetError();

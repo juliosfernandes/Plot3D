@@ -155,6 +155,8 @@ ficam dentro da tolerância da linha de base.
 | Fase 2 — OpenGL testado no CI: job Linux (Mono + OSMesa/llvmpipe) renderiza as 54 receitas e compara com referência própria | feito |
 | Fase 2 — linhas grossas e marcadores como quads na GPU (vertex shader, pontas redondas, duas passadas) | feito |
 | Fase 2 — atlas de fonte SDF (Liberation Sans, gerado por script e embutido) no lugar do System.Drawing; `Plot3D.OpenGL` sem System.Drawing | feito |
+| Fase 2 — perfil OpenGL ES 3.0 / WebGL2 (`GlProfile.Es30`): shaders GLSL 300 es validados (glslangValidator) e renderizados no CI, idênticos ao desktop | feito |
+| Fase 2 — `Plot3D.OpenGL.Standard.csproj` (netstandard2.0, mesmos fontes; bloqueia o CI) | feito |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
 | OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
 

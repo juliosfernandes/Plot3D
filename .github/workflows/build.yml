@@ -14,12 +14,13 @@ jobs:
       - run: nuget restore Plot3D.sln
       # the hosted runner has no .NET Framework 4.6.1 targeting pack; use the official reference assemblies package
       - run: nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory refasm
-      # the core must stay platform-neutral: same sources as an SDK-style netstandard2.0 library (blocking)
-      - name: Build core as netstandard2.0
+      # the core and the OpenGL backend must stay platform-neutral: same sources as SDK-style netstandard2.0
+      # libraries (blocking); building Plot3D.OpenGL.Standard builds the core too
+      - name: Build core and OpenGL as netstandard2.0
         shell: pwsh
         run: |
           dotnet --version
-          dotnet build src/Plot3D/Plot3D.Standard.csproj -c Release -v:minimal -clp:NoSummary 2>&1 | Tee-Object -FilePath std-build.log
+          dotnet build src/Plot3D.OpenGL/Plot3D.OpenGL.Standard.csproj -c Release -v:minimal -clp:NoSummary 2>&1 | Tee-Object -FilePath std-build.log
           $errors = Select-String -Path std-build.log -Pattern 'error CS\d+' | ForEach-Object { $_.Matches[0].Value } | Group-Object | Sort-Object Count -Descending
           Write-Output "STD-ERRORS-BY-CODE:"; $errors | ForEach-Object { Write-Output ("  {0} x{1}" -f $_.Name, $_.Count) }
           $files = Select-String -Path std-build.log -Pattern '([\w\\/.]+\.cs)\(\d+' | ForEach-Object { Split-Path $_.Matches[0].Groups[1].Value -Leaf } | Group-Object | Sort-Object Count -Descending
@@ -83,9 +84,18 @@ jobs:
       - name: Install Mono, OSMesa, libgdiplus
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq mono-runtime libmono-system-drawing4.0-cil libmono-system-numerics4.0-cil libmono-system-xml-linq4.0-cil libosmesa6 libgdiplus python3-pil
+          sudo apt-get install -y -qq mono-runtime libmono-system-drawing4.0-cil libmono-system-numerics4.0-cil libmono-system-xml-linq4.0-cil libosmesa6 libgdiplus python3-pil glslang-tools
+      - name: Validate the shaders of both profiles (GLSL 3.30 core, GLSL 300 es) with glslangValidator
+        run: |
+          mono gl-bin/Plot3D.GLTests.exe shaders shaders
+          for f in shaders/*/*; do glslangValidator "$f" > /dev/null || { glslangValidator "$f"; exit 1; }; echo "ok $f"; done
       - name: Render the cookbook with the OpenGL backend
         run: mono gl-bin/Plot3D.GLTests.exe gl-output 800 600
+      - name: Render the cookbook with the OpenGL ES 3.0 profile (GLSL 300 es on Mesa)
+        run: |
+          mono gl-bin/Plot3D.GLTests.exe gl-output-es 800 600 es
+          python3 tools/gl_frames_to_png.py gl-output-es gl-png-es
+          python3 tools/compare_images.py tests/baseline/gl gl-png-es --fail-above 0.01
       - name: Compare with the OpenGL baseline (strict) and the Skia figures (loose)
         if: always()
         run: |
