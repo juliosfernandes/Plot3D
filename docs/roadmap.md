@@ -1,4 +1,4 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · **Roadmap**
+[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · **Roadmap**
 
 # Roadmap: OpenGL separado e outras plataformas
 
@@ -163,6 +163,9 @@ ficam dentro da tolerância da linha de base.
 | Fase 4 — `AvaPlot3D` (Avalonia 11): OpenGL com framebuffer MSAA próprio, perfil ES escolhido pelo contexto, Skia como alternativa automática | feito — testado headless (Skia) e o caminho GL com OSMesa; falta rodar numa máquina com tela |
 | Fase 4 — demo Avalonia com o menu de receitas | feito (compila no CI) |
 | Fase 5 — WPF nativo | pulada por decisão do usuário (o WinForms segue disponível via `WindowsFormsHost`) |
+| Fase 6 — `<Plot3DView>` (Blazor WebAssembly, SkiaSharp WebGL/CPU), demo com o cookbook, smoke test no Chromium headless | feito |
+| Fase 6 — desempenho: AOT, chamadas agrupadas ao Skia, qualidade reduzida no arraste | feito — falta medir numa máquina com GPU |
+| Fase 6 — site no GitHub Pages | branch `gh-pages` publicado pelo CI; ativar o Pages depende do usuário (repositório privado exige plano pago) |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
 | OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
 

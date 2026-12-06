@@ -36,6 +36,7 @@ PAGES = [
     ('lighting.md', 'Iluminação'),
     ('interaction.md', 'Interação'),
     ('avalonia.md', 'Avalonia'),
+    ('blazor.md', 'Navegador (Blazor)'),
     ('rendering.md', 'Renderização e exportação'),
     ('custom-plottables.md', 'Plottables customizados'),
     ('cfd.md', 'CFD'),
