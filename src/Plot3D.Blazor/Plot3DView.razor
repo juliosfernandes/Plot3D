@@ -89,7 +89,7 @@
         bool fast = dragging && FastWhileDragging;
         var backend = new SkiaBackend { Antialias = !fast, SmoothShading = !fast, ResolveIntersections = !fast };
         int width = Math.Max(1, pixelWidth), height = Math.Max(1, pixelHeight);
-        plot.Render(backend, width, height);
+        plot.RenderScreen(backend, width, height);
         LastRenderMilliseconds = watch.Elapsed.TotalMilliseconds;
         surface.Canvas.Clear(SKColors.White);
         backend.Paint(surface.Canvas);

@@ -27,7 +27,7 @@ namespace Plot3D.Avalonia
             double scaling = owner.Scaling;
             Plot3D.PixelSize size = owner.PhysicalSize;
             var backend = new SkiaBackend();
-            owner.Plot.Render(backend, size.Width, size.Height);
+            owner.Plot.RenderScreen(backend, size.Width, size.Height);
             context.Custom(new PlotDrawOperation(new Rect(Bounds.Size), backend, scaling));
         }
 

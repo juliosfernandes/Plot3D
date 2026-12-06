@@ -31,11 +31,15 @@
             <span class="stats" title="@statsDetail">@statsText</span>
         </div>
         <p class="description">@current.Description</p>
+        <section class="inspector">
+            <h3>Elementos do gráfico</h3>
+            <PlotInspector Plot="@plot" OnChanged="() => view.Refresh()" />
+        </section>
     </main>
     <nav class="bottom-bar">
+        <button @onclick="() => menuOpen = !menuOpen" aria-label="Cookbook"><span class="icon">☰</span><span>Cookbook</span></button>
+        <button @onclick="() => Show(current)" aria-label="Restaurar a vista"><span class="icon">⟲</span><span>Vista</span></button>
         <button @onclick="Previous" aria-label="Anterior"><span class="icon">‹</span><span>Anterior</span></button>
-        <button @onclick="() => menuOpen = !menuOpen" aria-label="Receitas"><span class="icon">☰</span><span>Receitas</span></button>
-        <button @onclick="() => Show(current)" aria-label="Restaurar vista"><span class="icon">⟲</span><span>Vista</span></button>
         <button @onclick="Next" aria-label="Próxima"><span class="icon">›</span><span>Próxima</span></button>
     </nav>
 </div>

@@ -94,7 +94,21 @@ with sync_playwright() as p:
     print('pinch changed the view:', before != after)
     if before == after:
         errors.append('pinch did not change the view')
-    m.click('.bottom-bar button:nth-child(2)')
+    # inspector: select the first plottable and toggle a checkbox; the view must change
+    m.click('.p3i-node >> nth=2')
+    m.wait_for_timeout(300)
+    m.screenshot(path=out + '/mobile-inspector.png', full_page=True)
+    print('inspector rows for the first plottable:', len(m.query_selector_all('.p3i-row')))
+    before = m.query_selector('.plot-wrap').screenshot()
+    boxes = m.query_selector_all('.p3i-row input[type=checkbox]')
+    if boxes:
+        boxes[0].click()
+        m.wait_for_timeout(800)
+        changed = m.query_selector('.plot-wrap').screenshot() != before
+        print('inspector checkbox changed the view:', changed)
+        if not changed:
+            errors.append('inspector edit did not change the view')
+    m.click('.bottom-bar button:nth-child(1)')
     m.wait_for_timeout(500)
     m.screenshot(path=out + '/mobile-menu.png')
     m.click('aside .recipe >> nth=10')

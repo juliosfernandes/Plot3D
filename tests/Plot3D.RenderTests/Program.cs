@@ -45,6 +45,7 @@ namespace Plot3D.RenderTests
             PanZoomAnchoring();
             HitTestOcclusion();
             SkiaTextIsDrawn(outDir);
+            ZoomAtKeepsThePixel();
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -923,7 +924,32 @@ namespace Plot3D.RenderTests
             Check("text metrics", "accents, Greek, subscripts, minus are measured", accents.Width > 40);
         }
 
-/// <summary>
+        /// <summary>
+        /// Zoom at a pixel keeps that pixel fixed for any canvas size, also when the host renders the screen with its
+        /// own backend each frame (Blazor, Avalonia Skia): RenderScreen must update LastRender (it used 800x600).
+        /// </summary>
+        private static void ZoomAtKeepsThePixel()
+        {
+            foreach (var size in new[] { new[] { 800, 600 }, new[] { 393, 393 }, new[] { 600, 800 } })
+            {
+                var plot = Plot3D.Examples.Cookbook.Get("axes-matlab-style").CreatePlot();
+                plot.RenderScreen(new SvgBackend(), size[0], size[1]);
+                var probes = new[] { new Coordinates3D(0, 0, 0), new Coordinates3D(2, 2, 0) };
+                Pixel a0, b0, a1, b1;
+                plot.TryGetPixel(probes[0], out a0); plot.TryGetPixel(probes[1], out b0);
+                var anchor = new Pixel(120, 260);
+                plot.ZoomAt(anchor, 0.8f);
+                plot.RenderScreen(new SvgBackend(), size[0], size[1]);
+                plot.TryGetPixel(probes[0], out a1); plot.TryGetPixel(probes[1], out b1);
+                // c = f + k (b - f): the fixed point f must be the anchor
+                double k = Math.Sqrt(Math.Pow(a1.X - b1.X, 2) + Math.Pow(a1.Y - b1.Y, 2)) / Math.Sqrt(Math.Pow(a0.X - b0.X, 2) + Math.Pow(a0.Y - b0.Y, 2));
+                double fx = (a1.X - k * a0.X) / (1 - k), fy = (a1.Y - k * a0.Y) / (1 - k);
+                Console.WriteLine("zoom at pixel {0}x{1}: scale {2:0.000}, fixed point ({3:0.0}, {4:0.0})", size[0], size[1], k, fx, fy);
+                Check("zoom at pixel " + size[0] + "x" + size[1], "the anchor stays fixed", Math.Abs(fx - 120) < 1 && Math.Abs(fy - 260) < 1);
+            }
+        }
+
+        /// <summary>
         /// Skia must draw text even where the requested font is not installed (containers): the embedded Liberation
         /// Sans is the fallback. Counts dark pixels where the title goes.
         /// </summary>
