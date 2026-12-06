@@ -155,7 +155,7 @@ ficam dentro da tolerância da linha de base.
 | Fase 2 — linhas grossas e marcadores como quads na GPU | a fazer |
 | Fase 2 — atlas de fonte (Liberation Sans) no lugar do System.Drawing | a fazer |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
-| Software — cores com transparência iguais às do OpenGL | a avaliar |
+| OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
 
 Fase 1 concluída: o núcleo (`Plot3D`) não depende mais de OpenTK, System.Drawing nem OpenGL, e compila como
 net461 (VS2017 Express) e netstandard2.0. As projeções em `MathUtil` copiam as fórmulas do OpenTK (profundidade
