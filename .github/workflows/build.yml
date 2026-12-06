@@ -47,6 +47,15 @@ jobs:
         with:
           name: render-output
           path: render-output
+      - name: Dump reference assemblies to log (base64 zip)
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force refdlls | Out-Null
+          Copy-Item packages/OpenTK.3.3.3/lib/net20/OpenTK.dll, packages/OpenTK.GLControl.3.3.3/lib/net20/OpenTK.GLControl.dll, packages/SkiaSharp.2.88.9/lib/netstandard2.0/SkiaSharp.dll refdlls/
+          Compress-Archive -Path refdlls/* -DestinationPath refdlls.zip -Force
+          $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("refdlls.zip"))
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("RD:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
       - name: Dump render output to log (base64 zip)
         if: always()
         shell: pwsh

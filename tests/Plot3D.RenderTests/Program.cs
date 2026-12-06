@@ -408,9 +408,9 @@ namespace Plot3D.RenderTests
                 hidden.FontColor = new Color(200, 0, 0);
 
                 // text lying in planes (data coordinates, rotates/foreshortens with the camera)
-                var floor = plot.Add.PlaneText("plano z = −1,1 (piso)", new Coordinates3D(-2.9, -3.0, -1.09), new OpenTK.Vector3d(1, 0, 0), new OpenTK.Vector3d(0, 1, 0), 0.45);
+                var floor = plot.Add.PlaneText("plano z = −1,1 (piso)", new Coordinates3D(-2.9, -3.0, -1.09), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.45);
                 floor.FontColor = new Color(31, 119, 180);
-                var wall = plot.Add.PlaneText("plano x = −3,3 (parede)", new Coordinates3D(-3.29, -2.6, 0.6), new OpenTK.Vector3d(0, 1, 0), new OpenTK.Vector3d(0, 0, 1), 0.18);
+                var wall = plot.Add.PlaneText("plano x = −3,3 (parede)", new Coordinates3D(-3.29, -2.6, 0.6), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 0.18);
                 wall.FontColor = new Color(214, 39, 40);
 
                 plot.Camera.Azimuth = azimuth;
@@ -731,8 +731,8 @@ namespace Plot3D.RenderTests
                 plot.RenderManager.Backend = new SvgBackend();
                 plot.Render(Width, Height);
 
-                var probes = new[] { new OpenTK.Vector3(0.7f, -0.4f, 0.3f), new OpenTK.Vector3(-0.9f, 0.8f, -0.6f) };
-                Func<OpenTK.Vector3, Pixel> project = w =>
+                var probes = new[] { new System.Numerics.Vector3(0.7f, -0.4f, 0.3f), new System.Numerics.Vector3(-0.9f, 0.8f, -0.6f) };
+                Func<System.Numerics.Vector3, Pixel> project = w =>
                 {
                     Pixel p;
                     Plot3D.RenderActions.CalculateScene.ComputeScene(plot, new PixelSize(Width, Height)).TryGetPixelFromWorld(w, out p);
@@ -787,10 +787,10 @@ namespace Plot3D.RenderTests
                 plot.RenderManager.Backend = new SvgBackend();
                 plot.Render(Width, Height);
 
-                OpenTK.Vector3 s = plot.Axes.Primary.DataScale;
-                OpenTK.Vector3 w = OpenTK.Vector3.Normalize(plot.Camera.Eye - plot.Camera.Target);
-                var dir = new OpenTK.Vector3(w.X / s.X, w.Y / s.Y, w.Z / s.Z); // towards the camera, in data units
-                dir.Normalize();
+                System.Numerics.Vector3 s = plot.Axes.Primary.DataScale;
+                System.Numerics.Vector3 w = System.Numerics.Vector3.Normalize(plot.Camera.Eye - plot.Camera.Target);
+                var dir = new System.Numerics.Vector3(w.X / s.X, w.Y / s.Y, w.Z / s.Z); // towards the camera, in data units
+                dir = System.Numerics.Vector3.Normalize(dir);
 
                 // largest amount the ray to the camera passes below the analytic surface
                 Func<Coordinates3D, double> depthBelow = c =>

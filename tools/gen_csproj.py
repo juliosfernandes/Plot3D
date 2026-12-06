@@ -123,10 +123,10 @@ def packages(folder, *entries):
         f'<?xml version="1.0" encoding="utf-8"?>\n<packages>\n{body}\n</packages>\n')
 
 
-core_sys = ['System', 'System.Core', 'System.Drawing', 'System.Xml', 'System.Xml.Linq']
+core_sys = ['System', 'System.Core', 'System.Drawing', 'System.Numerics', 'System.Xml', 'System.Xml.Linq']
 # the core must not use System.Drawing (it also builds as netstandard2.0)
-csproj('Plot3D', 'src/Plot3D', 'Library', OPENTK, ['System', 'System.Core', 'System.Xml', 'System.Xml.Linq'], [])
-packages('src/Plot3D', PK_OPENTK)
+csproj('Plot3D', 'src/Plot3D', 'Library', '', ['System', 'System.Core', 'System.Numerics', 'System.Xml', 'System.Xml.Linq'], [])
+packages('src/Plot3D')
 
 csproj('Plot3D.OpenGL', 'src/Plot3D.OpenGL', 'Library', OPENTK, core_sys,
        [('Plot3D', '..\\Plot3D\\Plot3D.csproj')])

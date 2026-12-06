@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using OpenTK;
 using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
