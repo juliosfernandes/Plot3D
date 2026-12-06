@@ -51,10 +51,16 @@
     [Parameter] public string Style { get; set; } = "width:100%;height:500px";
 
     /// <summary>
-    /// While a mouse button is held, draw faster: no smooth (per-vertex) shading, no intersection splitting,
-    /// no anti-aliasing. The full quality frame follows on release.
+    /// While a button or finger is held, draw faster: no intersection splitting between surfaces and no
+    /// anti-aliasing. The full quality frame follows on release.
     /// </summary>
     [Parameter] public bool FastWhileDragging { get; set; } = true;
+
+    /// <summary>
+    /// Keep the smooth (per-vertex color) shading while dragging (default). It costs about the same as flat shading,
+    /// since triangles go to Skia in batches; false draws flat triangles during the drag.
+    /// </summary>
+    [Parameter] public bool SmoothShadingWhileDragging { get; set; } = true;
 
     /// <summary>Called after every frame with the time spent (render + paint), in milliseconds.</summary>
     [Parameter] public EventCallback<double> OnFrame { get; set; }
@@ -87,7 +93,12 @@
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         bool fast = dragging && FastWhileDragging;
-        var backend = new SkiaBackend { Antialias = !fast, SmoothShading = !fast, ResolveIntersections = !fast };
+        var backend = new SkiaBackend
+        {
+            Antialias = !fast,
+            SmoothShading = !(fast && !SmoothShadingWhileDragging),
+            ResolveIntersections = !fast,
+        };
         int width = Math.Max(1, pixelWidth), height = Math.Max(1, pixelHeight);
         plot.RenderScreen(backend, width, height);
         LastRenderMilliseconds = watch.Elapsed.TotalMilliseconds;

@@ -30,7 +30,8 @@ Avalonia (botão esquerdo gira, botão do meio faz pan, roda dá zoom), rodando 
 | `Plot` | — | o gráfico; trocar por outro descarta o anterior |
 | `Style` | `width:100%;height:500px` | CSS do contêiner |
 | `UseGpu` | `true` | pinta com Skia sobre WebGL; `false`: rasterizador de CPU do Skia |
-| `FastWhileDragging` | `true` | durante o arraste: sem sombreamento suave, sem divisão de cruzamentos, sem antialiasing; qualidade total ao soltar |
+| `FastWhileDragging` | `true` | durante o arraste: sem divisão de cruzamentos e sem antialiasing; qualidade total ao soltar |
+| `SmoothShadingWhileDragging` | `true` | mantém o gradiente (cores por vértice) durante o arraste; custa quase o mesmo que a cor lisa |
 | `OnFrame` | — | recebe o tempo de cada quadro (ms); `LastRenderMilliseconds` e `LastPaintMilliseconds` separam cena e pintura |
 
 ## Desempenho

@@ -10,6 +10,8 @@
         </div>
         <p class="lead">Gráficos 3D em C# rodando no navegador (Blazor WebAssembly + SkiaSharp).</p>
         <label class="option"><input type="checkbox" checked="@gpu" @onchange="e => gpu = (bool)e.Value" /> Pintar com a GPU (WebGL)</label>
+        <label class="option"><input type="checkbox" checked="@smoothWhileDragging" @onchange="e => smoothWhileDragging = (bool)e.Value" /> Gradiente ao girar</label>
+        <label class="option"><input type="checkbox" checked="@fastWhileDragging" @onchange="e => fastWhileDragging = (bool)e.Value" /> Simplificar ao girar (sem cruzamentos nem antialiasing)</label>
         @foreach (var group in Cookbook.All.GroupBy(r => r.Category.Title))
         {
             <h2>@group.Key</h2>
@@ -27,7 +29,7 @@
             <span class="hint mobile">1 dedo: girar · 2 dedos: zoom e pan</span>
         </header>
         <div class="plot-wrap">
-            <Plot3DView @ref="view" Plot="@plot" UseGpu="@gpu" Style="width:100%;height:100%" OnFrame="Frame" />
+            <Plot3DView @ref="view" Plot="@plot" UseGpu="@gpu" FastWhileDragging="@fastWhileDragging" SmoothShadingWhileDragging="@smoothWhileDragging" Style="width:100%;height:100%" OnFrame="Frame" />
             <span class="stats" title="@statsDetail">@statsText</span>
         </div>
         <p class="description">@current.Description</p>
@@ -49,6 +51,8 @@
     private Plot plot;
     private Plot3DView view;
     private bool gpu = true;
+    private bool smoothWhileDragging = true;
+    private bool fastWhileDragging = true;
     private bool menuOpen;
     private string statsText = "";
     private string statsDetail = "";
