@@ -1,4 +1,4 @@
-**Início** · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md)
+**Início** · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
 
 # Documentação do Plot3D
 
@@ -34,6 +34,7 @@ pacote Skia, em **PNG, JPEG e PDF**.
 | [Interação](interaction.md) | Mouse e teclado, pan e zoom exatos, hit test com oclusão, seleção, hover, respostas customizadas |
 | [Renderização e exportação](rendering.md) | Backends (OpenGL, SVG, Skia), PNG/PDF, antialiasing, transparência, marcadores, textos, desempenho |
 | [Plottables customizados](custom-plottables.md) | Passo a passo para criar um plottable (exemplo completo: `Quiver3D`) |
+| [Roadmap](roadmap.md) | Plano para separar o OpenGL e levar o Plot3D a Linux, macOS, WPF, Avalonia, navegador e celular |
 | [CFD e geometria](cfd.md) | Escala preservada, sem eixos, cor por campo escalar, transparência, exportação |
 
 ## Exemplo mínimo

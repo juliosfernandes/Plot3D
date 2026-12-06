@@ -38,6 +38,7 @@ PAGES = [
     ('rendering.md', 'Renderização e exportação'),
     ('custom-plottables.md', 'Plottables customizados'),
     ('cfd.md', 'CFD'),
+    ('roadmap.md', 'Roadmap'),
 ]
 
 

@@ -104,6 +104,7 @@ plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 | [Renderização e exportação](docs/rendering.md) | backends, SVG/PNG/PDF, antialiasing, transparência, marcadores, textos |
 | [Plottables customizados](docs/custom-plottables.md) | passo a passo com o exemplo `Quiver3D` |
 | [CFD e geometria](docs/cfd.md) | escala preservada, cor por campo escalar, malhas de painéis |
+| [Roadmap](docs/roadmap.md) | OpenGL separado; Linux, macOS, WPF nativo, Avalonia, Blazor e MAUI |
 
 ### Cookbook por categoria
 
