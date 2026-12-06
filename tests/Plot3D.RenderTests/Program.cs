@@ -44,6 +44,7 @@ namespace Plot3D.RenderTests
             CfdFrameless(outDir);
             PanZoomAnchoring();
             HitTestOcclusion();
+            SkiaTextIsDrawn(outDir);
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -922,7 +923,35 @@ namespace Plot3D.RenderTests
             Check("text metrics", "accents, Greek, subscripts, minus are measured", accents.Width > 40);
         }
 
-        private static void Check(string name, string what, bool ok)
+/// <summary>
+        /// Skia must draw text even where the requested font is not installed (containers): the embedded Liberation
+        /// Sans is the fallback. Counts dark pixels where the title goes.
+        /// </summary>
+        private static void SkiaTextIsDrawn(string outDir)
+        {
+            foreach (string family in new[] { "Segoe UI", "No Such Font Family" })
+            {
+                var plot = new Plot();
+                plot.Add.Function((x, y) => 0, -1, 1, -1, 1, 4, 4);
+                plot.Title("Texto de teste ÁÇÕ 0123");
+                var backend = new SkiaBackend { FontFamily = family };
+                plot.Render(backend, 400, 300);
+                int dark = 0;
+                using (var bitmap = new SkiaSharp.SKBitmap(400, 300))
+                using (var canvas = new SkiaSharp.SKCanvas(bitmap))
+                {
+                    canvas.Clear(SkiaSharp.SKColors.White);
+                    backend.Paint(canvas);
+                    for (int y = 0; y < 40; y++)
+                        for (int x = 0; x < 400; x++)
+                            if (bitmap.GetPixel(x, y).Red < 128) dark++;
+                }
+                Console.WriteLine("skia text with font '{0}': {1} dark pixels in the title band", family, dark);
+                Check("skia text", "title drawn with font '" + family + "'", dark > 50);
+            }
+        }
+
+                private static void Check(string name, string what, bool ok)
         {
             if (ok) return;
             failures++;

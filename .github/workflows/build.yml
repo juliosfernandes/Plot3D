@@ -147,7 +147,8 @@ jobs:
           curl -sf -o index.html http://localhost:8080/
           head -c 120 peaks.svg; echo
           file peaks.png peaks.pdf
-          python3 -c "from PIL import Image; im = Image.open('peaks.png'); print('png', im.size); assert im.size == (640, 480)"
+          # the title must be drawn (no fonts in the image would leave text empty without any error)
+          python3 -c "from PIL import Image; im = Image.open('peaks.png').convert('L'); print('png', im.size); assert im.size == (640, 480); dark = sum(1 for p in im.crop((0, 0, 640, 40)).getdata() if p < 128); print('dark pixels in the title band:', dark); assert dark > 50"
           grep -q "<svg" peaks.svg && head -c 5 peaks.pdf | grep -q "%PDF"
           docker logs web | tail -5
       - name: Dump Linux renders to log (base64 zip)

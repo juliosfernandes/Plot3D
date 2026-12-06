@@ -109,7 +109,7 @@ def csproj(name, folder, output, refs, sysrefs, projrefs, imports=''):
     <None Include="packages.config" />
   </ItemGroup>
 '''
-    resources = sorted(os.path.relpath(p, folder).replace('/', '\\') for p in glob.glob(folder + '/*.bin'))
+    resources = sorted(os.path.relpath(p, folder).replace('/', '\\') for p in glob.glob(folder + '/*.bin') + glob.glob(folder + '/*.ttf'))
     if resources:
         text += '  <ItemGroup>\n' + ''.join(
             f'    <EmbeddedResource Include="{r}">\n      <LogicalName>{name}.{r}</LogicalName>\n    </EmbeddedResource>\n'
