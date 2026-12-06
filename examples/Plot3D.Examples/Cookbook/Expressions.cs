@@ -52,7 +52,7 @@ namespace Plot3D.Examples
         }
     }
 
-    [CookbookCategory(13, "expression", "Funções digitadas", "ExpressionSurface3D: z = f(x, y) escrita como texto (\"sinc(sqrt(x^2 + y^2))\") e compilada pelo AlgebraicParser; expressão, domínio e resolução continuam editáveis.")]
+    [CookbookCategory(13, "expression", "Funções digitadas", "ExpressionSurface3D: z = f(x, y) escrita como texto ('sinc(sqrt(x^2 + y^2))') e compilada pelo AlgebraicParser; expressão, domínio e resolução continuam editáveis.")]
     public static class Expressions
     {
         private static ExpressionSurface3D Show(Plot plot, string preset, IColormap colormap, float elevation = 30)
@@ -66,7 +66,7 @@ namespace Plot3D.Examples
             return surface;
         }
 
-        [Recipe("Sombrero", "plot.Add.Expression(\"sinc(sqrt(x^2 + y^2))\", -15, 15, -15, 15, 120): pico central e anéis que decaem.")]
+        [Recipe("Sombrero", "plot.Add.Expression('sinc(sqrt(x^2 + y^2))', -15, 15, -15, 15, 120): pico central e anéis que decaem.")]
         public static void Sombrero(Plot plot) { Show(plot, "Sombrero (gota d'água)", new Viridis()); }
 
         [Recipe("Interferência de duas fontes", "Soma de dois sincs radiais: cristas construtivas e vales destrutivos entre as fontes.")]
@@ -78,7 +78,7 @@ namespace Plot3D.Examples
         [Recipe("Função de Ackley", "Benchmark de otimização: plano ondulado com um funil profundo no mínimo global (0, 0).")]
         public static void Ackley(Plot plot) { Show(plot, "Ackley", new Jet()); }
 
-        [Recipe("Função de Rastrigin", "Tigela parabólica coberta por uma grade regular de mínimos locais (\"caixa de ovos\").")]
+        [Recipe("Função de Rastrigin", "Tigela parabólica coberta por uma grade regular de mínimos locais ('caixa de ovos').")]
         public static void Rastrigin(Plot plot) { Show(plot, "Rastrigin", new Viridis(), 45); }
 
         [Recipe("Função de Himmelblau", "Quatro mínimos locais idênticos; a faixa do colormap limitada destaca os vales.")]

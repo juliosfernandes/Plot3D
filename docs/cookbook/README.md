@@ -2,7 +2,7 @@
 
 # Cookbook
 
-54 receitas em 12 categorias. Cada figura foi gerada pelo próprio código mostrado na página (os testes de render executam todas as receitas a cada commit; `tools/make_docs.py` monta as páginas).
+67 receitas em 13 categorias. Cada figura foi gerada pelo próprio código mostrado na página (os testes de render executam todas as receitas a cada commit; `tools/make_docs.py` monta as páginas).
 
 - [Primeiros passos](quickstart.md) — Os plots mais simples: uma superfície, uma linha, uma nuvem de pontos e várias coisas juntas.
 - [Superfícies z = f(x, y)](surfaces.md) — Surface3D: grade regular em X e Y, com colormap ou cor sólida, arestas, marcadores, transparência e buracos.
@@ -16,6 +16,7 @@
 - [Legenda e colorbar](legend-colorbar.md) — Legenda com os plottables que têm LegendText; colorbar estilo MATLAB para qualquer IHasColorAxis.
 - [Plottables customizados](custom.md) — Como criar um plottable novo herdando de Plottable3DBase. O código completo do Quiver3D está em examples/Plot3D.Examples/Quiver3D.cs.
 - [CFD e geometria](cfd.md) — Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.
+- [Funções digitadas](expression.md) — ExpressionSurface3D: z = f(x, y) escrita como texto ('sinc(sqrt(x^2 + y^2))') e compilada pelo AlgebraicParser; expressão, domínio e resolução continuam editáveis.
 
 ## [Primeiros passos](quickstart.md)
 
@@ -89,11 +90,20 @@
 ## [Plottables customizados](custom.md)
 
 <table>
-<tr><td align="center" valign="top"><a href="custom.md#custom-vortex-quiver"><img src="../images/cookbook/custom-vortex-quiver.png" width="250" alt="Quiver3D: campo de velocidade de um vórtice"><br><sub>Quiver3D: campo de velocidade de um vórtice</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="custom.md#custom-vortex-quiver"><img src="../images/cookbook/custom-vortex-quiver.png" width="250" alt="Quiver3D: campo de velocidade de um vórtice"><br><sub>Quiver3D: campo de velocidade de um vórtice</sub></a></td><td align="center" valign="top"><a href="custom.md#custom-biot-savart-pixels"><img src="../images/cookbook/custom-biot-savart-pixels.png" width="250" alt="Vórtice de Biot–Savart: setas em pixels"><br><sub>Vórtice de Biot–Savart: setas em pixels</sub></a></td><td align="center" valign="top"><a href="custom.md#custom-biot-savart-data"><img src="../images/cookbook/custom-biot-savart-data.png" width="250" alt="Vórtice de Biot–Savart: setas na escala do modelo"><br><sub>Vórtice de Biot–Savart: setas na escala do modelo</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="custom.md#custom-bubbles"><img src="../images/cookbook/custom-bubbles.png" width="250" alt="Bolhas 5D: x, y, z, cor e tamanho"><br><sub>Bolhas 5D: x, y, z, cor e tamanho</sub></a></td><td align="center" valign="top"><a href="custom.md#custom-biot-savart-pixels-by-magnitude"><img src="../images/cookbook/custom-biot-savart-pixels-by-magnitude.png" width="250" alt="Vórtice de Biot–Savart: pixels proporcionais a |u|"><br><sub>Vórtice de Biot–Savart: pixels proporcionais a |u|</sub></a></td></tr>
 </table>
 
 ## [CFD e geometria](cfd.md)
 
 <table>
 <tr><td align="center" valign="top"><a href="cfd.md#cfd-wing-pressure"><img src="../images/cookbook/cfd-wing-pressure.png" width="250" alt="Asa NACA 0012 com Cp"><br><sub>Asa NACA 0012 com Cp</sub></a></td><td align="center" valign="top"><a href="cfd.md#cfd-panel-body"><img src="../images/cookbook/cfd-panel-body.png" width="250" alt="Corpo com malha de painéis"><br><sub>Corpo com malha de painéis</sub></a></td><td align="center" valign="top"><a href="cfd.md#cfd-transparent-layers"><img src="../images/cookbook/cfd-transparent-layers.png" width="250" alt="Camadas transparentes"><br><sub>Camadas transparentes</sub></a></td></tr>
+</table>
+
+## [Funções digitadas](expression.md)
+
+<table>
+<tr><td align="center" valign="top"><a href="expression.md#expression-sombrero"><img src="../images/cookbook/expression-sombrero.png" width="250" alt="Sombrero"><br><sub>Sombrero</sub></a></td><td align="center" valign="top"><a href="expression.md#expression-interference"><img src="../images/cookbook/expression-interference.png" width="250" alt="Interferência de duas fontes"><br><sub>Interferência de duas fontes</sub></a></td><td align="center" valign="top"><a href="expression.md#expression-spiral"><img src="../images/cookbook/expression-spiral.png" width="250" alt="Espiral de três braços"><br><sub>Espiral de três braços</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="expression.md#expression-ackley"><img src="../images/cookbook/expression-ackley.png" width="250" alt="Função de Ackley"><br><sub>Função de Ackley</sub></a></td><td align="center" valign="top"><a href="expression.md#expression-rastrigin"><img src="../images/cookbook/expression-rastrigin.png" width="250" alt="Função de Rastrigin"><br><sub>Função de Rastrigin</sub></a></td><td align="center" valign="top"><a href="expression.md#expression-himmelblau"><img src="../images/cookbook/expression-himmelblau.png" width="250" alt="Função de Himmelblau"><br><sub>Função de Himmelblau</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="expression.md#expression-monkey-saddle"><img src="../images/cookbook/expression-monkey-saddle.png" width="250" alt="Sela de macaco"><br><sub>Sela de macaco</sub></a></td><td align="center" valign="top"><a href="expression.md#expression-rose"><img src="../images/cookbook/expression-rose.png" width="250" alt="Rosácea polar"><br><sub>Rosácea polar</sub></a></td><td align="center" valign="top"><a href="expression.md#expression-dunes"><img src="../images/cookbook/expression-dunes.png" width="250" alt="Dunas (vincos com abs)"><br><sub>Dunas (vincos com abs)</sub></a></td></tr>
 </table>
