@@ -135,9 +135,11 @@ namespace Plot3D.Examples
         }
 
         /// <summary>
-        /// Pixel mode: the data length of each arrow is chosen so that its projection measures the wanted number of
-        /// pixels (pixels per data unit along the arrow, measured with a short step from the origin). Recomputed every
-        /// frame, because it depends on the camera.
+        /// Pixel mode: <see cref="ArrowLengthPx"/> is the length the arrow has on screen when seen face-on (perpendicular
+        /// to the line of sight). The scale (pixels per world unit across the view) is measured at each origin with a
+        /// short step perpendicular to the line of sight, so the size does not change with zoom, while an arrow that
+        /// points towards the camera is foreshortened like any 3D object. (Measuring along the arrow itself made
+        /// arrows seen almost end-on stretch without bound.) Recomputed every frame, because it depends on the camera.
         /// </summary>
         private void BuildPixelArrows(RenderPack rp)
         {
@@ -146,18 +148,34 @@ namespace Plot3D.Examples
             AxisLimits3D limits = GetAxisLimits();
             double span = Math.Max(Math.Max(limits.XSpan, limits.YSpan), Math.Max(limits.ZSpan, 1e-9));
             double step = span * 1e-3;
+            System.Numerics.Vector3 scale = Axes.DataScale;   // world units per data unit, per axis
+            Func<Coordinates3D, Coordinates3D> viewDirection = ViewDirection(rp);
             BuildArrows(i =>
             {
                 Coordinates3D o = origins[i], v = vectors[i];
                 double length = Length(v);
+                double dx = v.X / length, dy = v.Y / length, dz = v.Z / length;
+
+                // a direction perpendicular to the line of sight (and to the arrow), in data units
+                Coordinates3D view = viewDirection(o);
+                double px = dy * view.Z - dz * view.Y, py = dz * view.X - dx * view.Z, pz = dx * view.Y - dy * view.X;
+                double pl = Math.Sqrt(px * px + py * py + pz * pz);
+                if (pl < 1e-12) { px = -view.Y; py = view.X; pz = 0; pl = Math.Sqrt(px * px + py * py); if (pl < 1e-12) { px = 1; py = 0; pz = 0; pl = 1; } }
+                px /= pl; py /= pl; pz /= pl;
+
                 Pixel a, b;
                 if (!rp.Scene.Project(Axes.DataToClip, o.X, o.Y, o.Z, out a)) return 0;
-                if (!rp.Scene.Project(Axes.DataToClip, o.X + v.X / length * step, o.Y + v.Y / length * step, o.Z + v.Z / length * step, out b)) return 0;
-                double pixelsPerUnit = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)) / step;
-                if (pixelsPerUnit < 1e-9) return 0;   // pointing at the camera
-                double px = ArrowLengthPx * (PixelLengthByMagnitude && maxLength > 0 ? length / maxLength : 1);
-                return px / pixelsPerUnit;
-            }, ViewDirection(rp));
+                if (!rp.Scene.Project(Axes.DataToClip, o.X + px * step, o.Y + py * step, o.Z + pz * step, out b)) return 0;
+                double screen = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
+                double worldPerp = step * Math.Sqrt(px * px * scale.X * scale.X + py * py * scale.Y * scale.Y + pz * pz * scale.Z * scale.Z);
+                if (screen < 1e-9 || worldPerp < 1e-12) return 0;
+                double pixelsPerWorld = screen / worldPerp;
+                // world length of one data unit along the arrow
+                double worldPerData = Math.Sqrt(dx * dx * scale.X * scale.X + dy * dy * scale.Y * scale.Y + dz * dz * scale.Z * scale.Z);
+
+                double wanted = ArrowLengthPx * (PixelLengthByMagnitude && maxLength > 0 ? length / maxLength : 1);
+                return wanted / (pixelsPerWorld * worldPerData);
+            }, viewDirection);
         }
 
         /// <summary>
