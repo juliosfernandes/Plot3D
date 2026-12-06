@@ -150,8 +150,11 @@ ficam dentro da tolerância da linha de base.
 | Fase 1 — `RenderManager` sem OpenGL padrão (o `FormsPlot3D` injeta o backend) | feito |
 | Fase 1 — projeto `Plot3D.OpenGL` separado (formato antigo, abre no VS2017 Express) | feito |
 | Fase 1 — matemática OpenTK → System.Numerics; núcleo sem OpenTK | feito — figuras idênticas (diferença 0 em 54) |
-| Fase 0/2 — protótipo do carregador GL próprio sobre o GLControl | próximo (início da Fase 2) |
-| Fase 0/2 — atlas de fonte com StbTrueTypeSharp | a fazer |
+| Fase 2 — bindings GL próprios (`Gl.cs`, ~55 funções); `Plot3D.OpenGL` sem OpenTK; GLControl só cria o contexto | feito |
+| Fase 2 — OpenGL testado no CI: job Linux (Mono + OSMesa/llvmpipe) renderiza as 54 receitas e compara com referência própria | feito |
+| Fase 2 — linhas grossas e marcadores como quads na GPU | a fazer |
+| Fase 2 — atlas de fonte (Liberation Sans) no lugar do System.Drawing | a fazer |
+| Software (SVG/Skia) — interseções entre superfícies (ordenação por triângulo erra cruzamentos) | a decidir |
 
 Fase 1 concluída: o núcleo (`Plot3D`) não depende mais de OpenTK, System.Drawing nem OpenGL, e compila como
 net461 (VS2017 Express) e netstandard2.0. As projeções em `MathUtil` copiam as fórmulas do OpenTK (profundidade
