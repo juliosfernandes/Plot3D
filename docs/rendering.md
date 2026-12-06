@@ -68,6 +68,35 @@ varia numa direção só; senão o triângulo é subdividido).
 <td><img src="images/cookbook/cfd-transparent-layers.png" width="380"></td>
 </tr></table>
 
+## Cruzamentos entre superfícies (SVG, Skia, PDF)
+
+Sem z-buffer, os backends de software pintam de trás para frente. Ordenar pelo centro de cada triângulo erra
+onde duas superfícies se cruzam (aparece uma "escada" no corte). Por isso, com `ResolveIntersections = true`
+(padrão), o pipeline de software faz como o OpenGL:
+
+1. **Divide os triângulos nas interseções.** Uma BVH por malha acha os pares que se cruzam (teste de Möller);
+   cada triângulo cortado vira pedaços que ficam inteiramente de um lado. Isso independe da câmera e fica em
+   cache até a malha mudar.
+2. **Ordena por relação real de frente e trás** (ideia de Newell). Uma grade na tela encontra os pares que se
+   sobrepõem e cuja ordem por profundidade pode estar errada; um teste de plano decide quem está atrás, e uma
+   ordenação topológica aplica essas relações (linhas inclusive). O resto segue a ordem por profundidade.
+
+Só cenas com mais de uma superfície pagam o custo. Medidas (Mono, duas superfícies que se cruzam, 800×600):
+
+| Malha | Sem | Com, 1º quadro | Com, quadros seguintes |
+|---|---|---|---|
+| 2 × 40×40 | 8 ms | 67 ms | 28 ms |
+| 2 × 200×200 | 210 ms | 700 ms | 370 ms |
+| 2 × 500×500 | 1,4 s | 3,8 s | 1,9 s |
+
+A interação na janela usa OpenGL, então esse custo só aparece ao exportar.
+
+```csharp
+var svg = new SvgBackend { ResolveIntersections = false };   // ordem antiga (mais rápida)
+plot.Render(svg, 800, 600);
+Console.WriteLine(svg.LastIntersectionStats);                 // pares, cortes, tempos
+```
+
 ## Iluminação
 
 Difusa com luz ambiente, nos dois lados das faces, calculada por pixel no OpenGL e por vértice em SVG/Skia/PDF.
@@ -100,7 +129,8 @@ deitados em planos 3D (`PlaneText3D`, que gira com a cena e pode ser ocultado po
 ## Limitações conhecidas
 
 - OpenGL core: linhas com largura > 1 px dependem do driver; point sprites somem quando o centro sai da tela.
-- SVG/Skia: sem z-buffer, o algoritmo do pintor pode errar triângulos que se interpenetram.
+- SVG/Skia: cruzamentos entre superfícies diferentes são resolvidos; uma superfície que corta a si mesma não é
+  dividida (a ordem por profundidade ainda pode errar nesse caso).
 - Vértices vão para a GPU como `float` em coordenadas de dados: dados com offset grande (1e6 ± 1) perdem precisão.
 - Só os eixos padrão desenham painéis; eixos secundários funcionam para transformação e autoscale.
 - Ainda não há controle WPF nativo (use `WindowsFormsHost`).

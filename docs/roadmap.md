@@ -154,7 +154,8 @@ ficam dentro da tolerância da linha de base.
 | Fase 2 — OpenGL testado no CI: job Linux (Mono + OSMesa/llvmpipe) renderiza as 54 receitas e compara com referência própria | feito |
 | Fase 2 — linhas grossas e marcadores como quads na GPU | a fazer |
 | Fase 2 — atlas de fonte (Liberation Sans) no lugar do System.Drawing | a fazer |
-| Software (SVG/Skia) — interseções entre superfícies (ordenação por triângulo erra cruzamentos) | a decidir |
+| Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
+| Software — cores com transparência iguais às do OpenGL | a avaliar |
 
 Fase 1 concluída: o núcleo (`Plot3D`) não depende mais de OpenTK, System.Drawing nem OpenGL, e compila como
 net461 (VS2017 Express) e netstandard2.0. As projeções em `MathUtil` copiam as fórmulas do OpenTK (profundidade
