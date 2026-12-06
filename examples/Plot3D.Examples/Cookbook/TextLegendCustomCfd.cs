@@ -168,6 +168,36 @@ namespace Plot3D.Examples.Recipes
             quiver.Scale = 0.6;   // the longest arrow (at the minimum radius) is |u|max × 0.6 ≈ 0.32 units
         }
 
+        [Recipe("Bolhas 5D: x, y, z, cor e tamanho", "Bubble3D (plottable do usuário): uma esfera iluminada por amostra; a cor mostra um valor e o volume outro. Raios em fração da caixa, redondos com eixos de unidades diferentes.")]
+        public static void Bubbles(Plot plot)
+        {
+            // synthetic "cities": position (km, km, altitude m), temperature (color) and population (size)
+            var random = new Random(7);
+            int n = 70;
+            var centers = new Coordinates3D[n];
+            var temperature = new double[n];
+            var population = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                double x = random.NextDouble() * 400, y = random.NextDouble() * 300;
+                double altitude = 200 + 1400 * Math.Exp(-((x - 260) * (x - 260) + (y - 120) * (y - 120)) / 9000.0) + 120 * random.NextDouble();
+                centers[i] = new Coordinates3D(x, y, altitude);
+                temperature[i] = 30 - altitude / 160 + 2 * random.NextDouble();       // colder up the mountain
+                population[i] = Math.Pow(10, 3 + 3 * random.NextDouble());            // 1 thousand to 1 million
+            }
+
+            var bubbles = plot.Add.Plottable(new Bubble3D(centers, temperature, population) { Colormap = new Jet() });
+            bubbles.LegendText = "Cidades (volume proporcional à população)";
+            bubbles.IsHighlightEnabled = true;
+            plot.Add.Colorbar(bubbles, "Temperatura [°C]");
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+            plot.Axes.SetLabels("x [km]", "y [km]", "altitude [m]");
+            plot.Legend.IsVisible = true;
+            plot.Legend.Alignment = Alignment.UpperLeft;
+            plot.Camera.Azimuth = -40;
+            plot.Camera.Elevation = 25;
+        }
+
         [Recipe("Vórtice de Biot–Savart: pixels proporcionais a |u|", "Quiver3D com SizeMode = Pixels e PixelLengthByMagnitude: a seta mais rápida tem 28 px e as outras |u|/|u|max disso, em qualquer zoom.")]
         public static void BiotSavartPixelsByMagnitude(Plot plot)
         {

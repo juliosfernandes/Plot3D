@@ -46,6 +46,7 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Bubble3D.cs" />
     <Compile Include="Cookbook\AxesAndCamera.cs" />
     <Compile Include="Cookbook\Expressions.cs" />
     <Compile Include="Cookbook\Lighting.cs" />

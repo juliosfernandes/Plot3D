@@ -185,6 +185,27 @@ $$s = \frac{\lVert P(\mathbf{o} + \delta\,\hat{\mathbf{u}}) - P(\mathbf{o}) \rVe
 Setas apontadas para a câmera ($s \approx 0$) são puladas. No modo `Data`, a geometria é montada uma vez só e
 reaproveitada até os dados mudarem (`Invalidate`).
 
+## 9. Exemplo: bolhas 5D (`Bubble3D`)
+
+Cinco dimensões por amostra: posição $(x, y, z)$, **cor** (um valor no colormap, com colorbar) e **tamanho** (outro
+valor). Cada amostra vira uma esfera iluminada (icosfera com 320 faces), todas numa malha só.
+
+<img src="images/cookbook/custom-bubbles.png" width="520">
+
+```csharp
+var bubbles = plot.Add.Plottable(new Bubble3D(centers, temperature, population) { Colormap = new Jet() });
+plot.Add.Colorbar(bubbles, "Temperatura [°C]");
+```
+
+- **Raio em fração da caixa, não em unidades dos dados.** Num gráfico de bolhas, $x$, $y$ e $z$ costumam ter unidades
+  diferentes (km e m, no exemplo): uma esfera em unidades dos dados viraria um elipsoide. A cada quadro, a esfera
+  unitária é escalada pelo inverso da escala de cada eixo (`Axes.DataScale`), e as normais pela escala direta, então
+  ela sai redonda na tela qualquer que seja a faixa dos eixos.
+- **Tamanho.** O valor é levado linearmente para `[MinRadius, MaxRadius]`. Com `VolumeProportional` (padrão), o
+  **volume** é que fica proporcional ao valor ($r \propto \sqrt[3]{v}$), a leitura natural de uma esfera; sem ele,
+  o raio.
+- Hit test, hover, seleção e legenda vêm da classe base, como no `Quiver3D`.
+
 ## Sem a classe base
 
 Para algo muito simples, implemente `IPlottable3D` diretamente:

@@ -88,14 +88,14 @@ namespace Plot3D.Examples
         // 2) geometry, in data units: called only when the data changed, never when the camera moves
         protected override void BuildGeometry()
         {
-            if (SizeMode == ArrowSizeMode.Data) BuildArrows(null);
+            // arrows depend on the camera (heads face it; pixel lengths), so they are built in Render
         }
 
         /// <summary>
         /// Arrow segments in data units. <paramref name="dataLength"/> gives the length of arrow i in data units
         /// (pixel mode: computed from the current projection); null: |v| × Scale.
         /// </summary>
-        private void BuildArrows(Func<int, double> dataLength)
+        private void BuildArrows(Func<int, double> dataLength, Func<Coordinates3D, Coordinates3D> viewDirection)
         {
             var positions = new List<float>();
             var colors = new List<float>();
@@ -111,10 +111,12 @@ namespace Plot3D.Examples
                 double dx = v.X / length, dy = v.Y / length, dz = v.Z / length;
                 var tip = new Coordinates3D(o.X + dx * arrow, o.Y + dy * arrow, o.Z + dz * arrow);
 
-                // two head segments in the plane of the arrow and a perpendicular direction
-                double px = -dy, py = dx, pz = 0;                       // perpendicular (any)
-                if (Math.Abs(dz) > 0.9) { px = 1; py = 0; pz = 0; }
+                // the two head segments open perpendicular to both the arrow and the line of sight, so the head
+                // always lies in a plane facing the camera (never seen edge-on)
+                Coordinates3D view = viewDirection(tip);
+                double px = dy * view.Z - dz * view.Y, py = dz * view.X - dx * view.Z, pz = dx * view.Y - dy * view.X;
                 double pl = Math.Sqrt(px * px + py * py + pz * pz);
+                if (pl < 1e-12) { px = -dy; py = dx; pz = 0; pl = Math.Sqrt(px * px + py * py); if (pl < 1e-12) { px = 1; py = 0; pz = 0; pl = 1; } }
                 px /= pl; py /= pl; pz /= pl;
                 double h = arrow * HeadFraction;
 
@@ -155,7 +157,30 @@ namespace Plot3D.Examples
                 if (pixelsPerUnit < 1e-9) return 0;   // pointing at the camera
                 double px = ArrowLengthPx * (PixelLengthByMagnitude && maxLength > 0 ? length / maxLength : 1);
                 return px / pixelsPerUnit;
-            });
+            }, ViewDirection(rp));
+        }
+
+        /// <summary>
+        /// Line of sight at a data point, in data units: the two ends of the clip-space depth range at the point's
+        /// screen position, mapped back through the inverse of DataToClip (works for orthographic and perspective
+        /// cameras, and for stretched axes).
+        /// </summary>
+        private Func<Coordinates3D, Coordinates3D> ViewDirection(RenderPack rp)
+        {
+            System.Numerics.Matrix4x4 toClip = Axes.DataToClip, inverse;
+            if (!System.Numerics.Matrix4x4.Invert(toClip, out inverse)) return p => new Coordinates3D(0, 0, 1);
+            return p =>
+            {
+                var clip = System.Numerics.Vector4.Transform(new System.Numerics.Vector4((float)p.X, (float)p.Y, (float)p.Z, 1f), toClip);
+                if (Math.Abs(clip.W) < 1e-12f) return new Coordinates3D(0, 0, 1);
+                float nx = clip.X / clip.W, ny = clip.Y / clip.W;
+                var near = System.Numerics.Vector4.Transform(new System.Numerics.Vector4(nx, ny, -1f, 1f), inverse);
+                var far = System.Numerics.Vector4.Transform(new System.Numerics.Vector4(nx, ny, 1f, 1f), inverse);
+                double ax = near.X / near.W, ay = near.Y / near.W, az = near.Z / near.W;
+                double bx = far.X / far.W - ax, by = far.Y / far.W - ay, bz = far.Z / far.W - az;
+                double l = Math.Sqrt(bx * bx + by * by + bz * bz);
+                return l > 0 ? new Coordinates3D(bx / l, by / l, bz / l) : new Coordinates3D(0, 0, 1);
+            };
         }
 
         // 3) drawing, every frame: just hand the cached mesh to the backend
@@ -163,6 +188,7 @@ namespace Plot3D.Examples
         {
             Prepare(rp); // no-op unless the data changed
             if (SizeMode == ArrowSizeMode.Pixels) BuildPixelArrows(rp);
+            else BuildArrows(null, ViewDirection(rp));   // heads face the camera: rebuilt every frame (cheap)
             rp.Graphics.Draw(arrows, PrimitiveKind.Lines, Axes.DataToClip, new DrawStyle { LineWidth = LineWidth });
             RenderInteractionOverlays(rp); // hover ring + selection markers from the base class
         }
