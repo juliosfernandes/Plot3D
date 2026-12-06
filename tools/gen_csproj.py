@@ -13,6 +13,7 @@ GUIDS = {
     'Plot3D.RenderTests': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}',
     'Plot3D.Examples': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E06}',
     'Plot3D.OpenGL': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E07}',
+    'Plot3D.GLTests': '{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E08}',
 }
 
 def ref(name, version, path):
@@ -128,9 +129,10 @@ core_sys = ['System', 'System.Core', 'System.Drawing', 'System.Numerics', 'Syste
 csproj('Plot3D', 'src/Plot3D', 'Library', '', ['System', 'System.Core', 'System.Numerics', 'System.Xml', 'System.Xml.Linq'], [])
 packages('src/Plot3D')
 
-csproj('Plot3D.OpenGL', 'src/Plot3D.OpenGL', 'Library', OPENTK, core_sys,
+# own GL bindings (Gl.cs): no OpenTK; System.Drawing only for label textures until the font atlas (phase 2)
+csproj('Plot3D.OpenGL', 'src/Plot3D.OpenGL', 'Library', '', core_sys,
        [('Plot3D', '..\\Plot3D\\Plot3D.csproj')])
-packages('src/Plot3D.OpenGL', PK_OPENTK)
+packages('src/Plot3D.OpenGL')
 
 csproj('Plot3D.WinForms', 'src/Plot3D.WinForms', 'Library', OPENTK + '\n' + GLCONTROL,
        core_sys + ['System.Windows.Forms'], [('Plot3D', '..\\Plot3D\\Plot3D.csproj'),
@@ -160,4 +162,9 @@ csproj('Plot3D.RenderTests', 'tests/Plot3D.RenderTests', 'Exe', OPENTK + '\n' + 
         ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')],
        SKIA_IMPORTS)
 packages('tests/Plot3D.RenderTests', PK_OPENTK, PK_SKIA)
+csproj('Plot3D.GLTests', 'tests/Plot3D.GLTests', 'Exe', '', core_sys,
+       [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj'),
+        ('Plot3D.OpenGL', '..\\..\\src\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
+        ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')])
+packages('tests/Plot3D.GLTests')
 print('ok')

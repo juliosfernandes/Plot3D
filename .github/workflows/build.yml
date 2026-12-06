@@ -47,6 +47,10 @@ jobs:
         with:
           name: render-output
           path: render-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gl-tests-bin
+          path: tests/Plot3D.GLTests/bin/Release
       - name: Dump reference assemblies to log (base64 zip)
         if: always()
         shell: pwsh
@@ -65,3 +69,31 @@ jobs:
           Write-Output "RENDER-ZIP-BEGIN"
           for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("RZ:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
           Write-Output "RENDER-ZIP-END"
+
+  # roadmap phase 2: the OpenGL backend rendered for real, offscreen, with Mesa (llvmpipe) through OSMesa
+  gl-linux:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-tests-bin
+          path: gl-bin
+      - name: Install Mono, OSMesa, libgdiplus
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mono-runtime libmono-system-drawing4.0-cil libmono-system-numerics4.0-cil libmono-system-xml-linq4.0-cil libosmesa6 libgdiplus python3-pil
+      - name: Render the cookbook with the OpenGL backend
+        run: mono gl-bin/Plot3D.GLTests.exe gl-output 800 600
+      - name: Compare with the OpenGL baseline (strict) and the Skia figures (loose)
+        if: always()
+        run: |
+          python3 tools/gl_frames_to_png.py gl-output gl-png
+          if [ -d tests/baseline/gl ]; then python3 tools/compare_images.py tests/baseline/gl gl-png --diff-dir gl-png/diff-gl --fail-above 0.01; else echo "no OpenGL baseline yet"; fi
+          python3 tools/compare_images.py docs/images/cookbook gl-png --fail-above 0.15
+      - name: Dump OpenGL renders to log (base64 zip)
+        if: always()
+        run: |
+          cd gl-png && zip -q -r ../gl-png.zip . && cd ..
+          base64 -w 4000 gl-png.zip | sed 's/^/GZ:/'
