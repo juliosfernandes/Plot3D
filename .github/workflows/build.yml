@@ -23,6 +23,14 @@ jobs:
         run: Get-ChildItem demo/Plot3D.Demo/bin/Release -Recurse -Include *.dll,*.exe | ForEach-Object { $_.FullName }
       - name: Render tests (SVG, no GPU)
         run: tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
+      # roadmap phase 0: compare every cookbook figure with the approved baseline (docs/images/cookbook);
+      # diff images go to render-output/diff. Intentional visual changes: run tools/make_docs.py to approve.
+      - name: Compare figures with the baseline
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pillow
+          python tools/compare_images.py docs/images/cookbook render-output/cookbook --diff-dir render-output/diff --fail-above 0.01
       - uses: actions/upload-artifact@v4
         if: always()
         with:
