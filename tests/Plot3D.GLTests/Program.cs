@@ -40,6 +40,9 @@ namespace Plot3D.GLTests
             int width = args.Length > 2 ? int.Parse(args[1]) : 800, height = args.Length > 2 ? int.Parse(args[2]) : 600;
             // fourth argument "es": GLSL 300 es shaders and the ES feature set (Mesa runs them on a desktop context)
             GlProfile profile = args.Length > 3 && args[3] == "es" ? GlProfile.Es30 : GlProfile.Core33;
+            // fifth argument "fbo": draw into a multisampled GlFramebuffer and blit it to the default framebuffer
+            // (the path the Avalonia and WPF controls use)
+            bool offscreen = args.Length > 4 && args[4] == "fbo";
             Console.WriteLine("profile: " + profile);
             Directory.CreateDirectory(outDir);
 
@@ -61,7 +64,16 @@ namespace Plot3D.GLTests
                 {
                     Plot plot = recipe.CreatePlot();
                     plot.RenderManager.Backend = new OpenGlBackend(null, profile);
-                    plot.Render(width, height);
+                    if (offscreen)
+                    {
+                        using (var target = new GlFramebuffer(4))
+                        {
+                            target.Begin(width, height);
+                            plot.Render(width, height);
+                            target.BlitTo(0);
+                        }
+                    }
+                    else plot.Render(width, height);
                     GL.Finish();
                     int error = GL.GetError();
                     GL.ReadPixels(0, 0, width, height, pixels);

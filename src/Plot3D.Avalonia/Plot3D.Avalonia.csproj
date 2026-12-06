@@ -1,0 +1,21 @@
+<!--
+  Avalonia control for Plot3D (roadmap phase 4): Windows, Linux and macOS. SDK-style only (Avalonia needs a
+  modern SDK; VS2017 users keep the WinForms control). OpenGL through Plot3D.OpenGL, Skia as the fallback.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Plot3D.Avalonia</AssemblyName>
+    <RootNamespace>Plot3D.Avalonia</RootNamespace>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Plot3D\Plot3D.Standard.csproj" />
+    <ProjectReference Include="..\Plot3D.OpenGL\Plot3D.OpenGL.Standard.csproj" />
+    <ProjectReference Include="..\Plot3D.Skia\Plot3D.Skia.Standard.csproj" />
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Skia" Version="11.2.3" />
+  </ItemGroup>
+</Project>

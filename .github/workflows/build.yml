@@ -135,6 +135,19 @@ jobs:
           python3 tools/gl_frames_to_png.py gl-output-es gl-png-es
           python3 tools/compare_images.py tests/baseline/gl gl-png --fail-above 0.01
           python3 tools/compare_images.py tests/baseline/gl gl-png-es --fail-above 0.01
+      - name: Avalonia control, headless (Skia frame, mouse rotation) and the Avalonia demo build
+        run: |
+          dotnet run --project tests/Plot3D.AvaloniaTests/Plot3D.AvaloniaTests.csproj -c Release -- avalonia-output
+          dotnet build demo/Plot3D.Avalonia.Demo/Plot3D.Avalonia.Demo.csproj -c Release -v:minimal
+      - name: OpenGL through the offscreen MSAA framebuffer (the path of the Avalonia control)
+        run: |
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo 800 600 core fbo
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo-es 800 600 es fbo
+          python3 tools/gl_frames_to_png.py gl-output-fbo gl-png-fbo
+          python3 tools/gl_frames_to_png.py gl-output-fbo-es gl-png-fbo-es
+          # MSAA smooths edges: loose comparison with the (aliased) baseline
+          python3 tools/compare_images.py tests/baseline/gl gl-png-fbo --fail-above 0.03
+          python3 tools/compare_images.py tests/baseline/gl gl-png-fbo-es --fail-above 0.03
       - name: Web demo in Docker (build, run, request SVG/PNG/PDF)
         run: |
           docker build -q -f examples/Plot3D.WebDemo/Dockerfile -t plot3d-web .
@@ -154,5 +167,5 @@ jobs:
       - name: Dump Linux renders to log (base64 zip)
         if: always()
         run: |
-          mkdir -p linux-out && cp -r render-output/cookbook linux-out/ 2>/dev/null; cp peaks.* linux-out/ 2>/dev/null
+          mkdir -p linux-out && cp -r render-output/cookbook linux-out/ 2>/dev/null; cp peaks.* linux-out/ 2>/dev/null; cp avalonia-output/*.png linux-out/ 2>/dev/null; mkdir -p linux-out/fbo && cp gl-png-fbo/*.png linux-out/fbo/ 2>/dev/null
           (cd linux-out && zip -q -r ../linux-out.zip .) && base64 -w 4000 linux-out.zip | sed 's/^/LZ:/'
