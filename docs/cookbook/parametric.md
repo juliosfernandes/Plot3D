@@ -10,7 +10,7 @@ Receitas desta página:
 - [Toro](#parametric-torus)
 - [Faixa de Möbius](#parametric-mobius)
 - [Cor por um escalar](#parametric-color-values)
-- [Xícara](#parametric-teacup)
+- [Bule de Utah](#parametric-teapot)
 - [Vaso (superfície de revolução com Shapes.Revolve)](#parametric-vase)
 
 Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
@@ -106,57 +106,26 @@ plot.Add.Colorbar(sphere, "Re Y₃³");
 plot.Axes.EqualScale = true;
 ```
 
-<a id="parametric-teacup"></a>
+<a id="parametric-teapot"></a>
 
-## Xícara
+## Bule de Utah
 
-Superfícies de revolução (corpo, chá, pires) e um tubo varrido (alça), sem eixos e com escala igual.
+O clássico da computação gráfica (Martin Newell, 1975): 32 retalhos de Bézier bicúbicos numa malha única, com normais exatas.
 
-<img src="../images/cookbook/parametric-teacup.png" alt="Xícara">
+<img src="../images/cookbook/parametric-teapot.png" alt="Bule de Utah">
 
-<sub>[PNG](../images/cookbook/parametric-teacup.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Teacup`</sub>
+<sub>[PNG](../images/cookbook/parametric-teapot.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Teapot`</sub>
 
 ```cs
-var porcelain = new Color(84, 132, 186);
-Func<double, double> outer = z => 0.30 + 0.20 * Math.Pow(Math.Max(z, 0), 0.7);
-
-// cup profile (radius, height): bottom → outer wall → rounded rim → inner wall → inner bottom
-var cup = new List<double[]>();
-for (int k = 0; k <= 6; k++) cup.Add(new[] { 0.27 * k / 6, 0.0 });
-for (int k = 1; k <= 30; k++) { double z = 0.98 * k / 30; cup.Add(new[] { outer(z), z }); }
-for (int k = 1; k <= 8; k++) { double a = Math.PI * k / 8; cup.Add(new[] { outer(0.98) - 0.015 + 0.015 * Math.Cos(a), 0.98 + 0.015 * Math.Sin(a) }); }
-for (int k = 1; k <= 30; k++) { double z = 0.98 - 0.9 * k / 30; cup.Add(new[] { outer(z) - 0.03, z }); }
-for (int k = 1; k <= 6; k++) cup.Add(new[] { (outer(0.08) - 0.03) * (1 - k / 6.0), 0.08 });
-Shapes.Revolve(plot, cup, 72).SolidColor = porcelain;
-
-// tea surface
-double teaR = outer(0.8) - 0.03;
-Shapes.Revolve(plot, new List<double[]> { new[] { 0.0, 0.8 }, new[] { teaR, 0.8 } }, 72).SolidColor = new Color(120, 66, 24);
-
-// saucer: a thin plate with a raised rim
-var saucer = new List<double[]>();
-for (int k = 0; k <= 16; k++) { double t = k / 16.0; saucer.Add(new[] { 0.75 * t, -0.07 + 0.05 * t * t }); }
-for (int k = 1; k <= 8; k++) { double t = k / 8.0; saucer.Add(new[] { 0.75 + 0.12 * t, -0.02 + 0.06 * t * t }); }
-for (int k = 1; k <= 8; k++) { double t = k / 8.0; saucer.Add(new[] { 0.87 - 0.12 * t, 0.05 - 0.06 * t }); }
-for (int k = 1; k <= 16; k++) { double t = k / 16.0; saucer.Add(new[] { 0.75 * (1 - t), -0.01 - 0.05 * t * t }); }
-Shapes.Revolve(plot, saucer, 96).SolidColor = porcelain;
-
-// handle: circular tube swept along an elliptic arc in the XZ plane
-var handle = plot.Add.ParametricSurface((t, phi) =>
-{
-    double x = 0.52 + 0.25 * Math.Cos(t), z = 0.56 + 0.27 * Math.Sin(t);
-    double tx = -0.25 * Math.Sin(t), tz = 0.27 * Math.Cos(t), length = Math.Sqrt(tx * tx + tz * tz);
-    double nx = tz / length, nz = -tx / length;
-    return new Coordinates3D(x + 0.045 * Math.Cos(phi) * nx, 0.045 * Math.Sin(phi), z + 0.045 * Math.Cos(phi) * nz);
-}, 1.75, -1.75, 0, 2 * Math.PI, 48, 20);
-handle.SolidColor = porcelain;
-handle.ShowEdges = false;
+TriSurface3D teapot = UtahTeapot.Add(plot, segments: 12);
+teapot.SolidColor = new Color(84, 132, 186);
+teapot.ShowEdges = false;
 
 plot.Axes.Frameless();
 plot.Axes.EqualScale = true;
 plot.Axes.FillMode = AxesFillMode.Cube;
 plot.Camera.Azimuth = -60;
-plot.Camera.Elevation = 28;
+plot.Camera.Elevation = 25;
 ```
 
 <a id="parametric-vase"></a>
