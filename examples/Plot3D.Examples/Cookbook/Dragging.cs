@@ -29,6 +29,7 @@ namespace Plot3D.Examples.Recipes
             var pyramid = Shapes3D.Pyramid(plot, new Coordinates3D(1.6, -1.2, 0), 1.6, 1.8, new Color(255, 127, 14));
             var sphere = plot.Add.Sphere(new Coordinates3D(0.2, 1.8, 0.9), 0.9, 32, 20);
             sphere.SolidColor = new Color(44, 160, 44);
+            sphere.ShowEdges = false;
 
             plot.Axes.SetLimits(-4, 4, -4, 4, 0, 3);
             plot.Axes.EqualScale = true;                       // a cube looks like a cube
