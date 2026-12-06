@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/bin.std/
+**/obj.std/
+.git/
+docs/
+tests/
+packages/

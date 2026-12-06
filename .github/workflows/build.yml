@@ -1,0 +1,213 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: NuGet/setup-nuget@v2
+      - run: nuget restore Plot3D.sln
+      # the hosted runner has no .NET Framework 4.6.1 targeting pack; use the official reference assemblies package
+      - run: nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory refasm
+      # the core and the OpenGL backend must stay platform-neutral: same sources as SDK-style netstandard2.0
+      # libraries (blocking); building Plot3D.OpenGL.Standard builds the core too
+      - name: Build core and OpenGL as netstandard2.0
+        shell: pwsh
+        run: |
+          dotnet --version
+          dotnet build src/Plot3D.OpenGL/Plot3D.OpenGL.Standard.csproj -c Release -v:minimal -clp:NoSummary 2>&1 | Tee-Object -FilePath std-build.log
+          $errors = Select-String -Path std-build.log -Pattern 'error CS\d+' | ForEach-Object { $_.Matches[0].Value } | Group-Object | Sort-Object Count -Descending
+          Write-Output "STD-ERRORS-BY-CODE:"; $errors | ForEach-Object { Write-Output ("  {0} x{1}" -f $_.Name, $_.Count) }
+          $files = Select-String -Path std-build.log -Pattern '([\w\\/.]+\.cs)\(\d+' | ForEach-Object { Split-Path $_.Matches[0].Groups[1].Value -Leaf } | Group-Object | Sort-Object Count -Descending
+          Write-Output "STD-ERRORS-BY-FILE:"; $files | ForEach-Object { Write-Output ("  {0} x{1}" -f $_.Name, $_.Count) }
+          if ($errors) { exit 1 }
+      - name: Show restored native assets
+        shell: pwsh
+        run: Get-ChildItem packages -Recurse -Include *.targets,libSkiaSharp.dll,SkiaSharp.dll | ForEach-Object { $_.FullName }
+      - run: msbuild Plot3D.sln /p:Configuration=Release /m /v:minimal "/p:TargetFrameworkRootPath=${{ github.workspace }}\\refasm\\Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3\\build"
+      - name: Check demo output
+        shell: pwsh
+        run: Get-ChildItem demo/Plot3D.Demo/bin/Release -Recurse -Include *.dll,*.exe | ForEach-Object { $_.FullName }
+      - name: Render tests (SVG, no GPU)
+        run: tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
+      # roadmap phase 0: compare every cookbook figure with the approved baseline (docs/images/cookbook);
+      # diff images go to render-output/diff. Intentional visual changes: run tools/make_docs.py to approve.
+      - name: Compare figures with the baseline
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pillow
+          python tools/compare_images.py docs/images/cookbook render-output/cookbook --diff-dir render-output/diff --fail-above 0.01
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-output
+          path: render-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gl-tests-bin
+          path: tests/Plot3D.GLTests/bin/Release
+      - name: Dump reference assemblies to log (base64 zip)
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force refdlls | Out-Null
+          Copy-Item packages/OpenTK.3.3.3/lib/net20/OpenTK.dll, packages/OpenTK.GLControl.3.3.3/lib/net20/OpenTK.GLControl.dll, packages/SkiaSharp.2.88.9/lib/netstandard2.0/SkiaSharp.dll refdlls/
+          Compress-Archive -Path refdlls/* -DestinationPath refdlls.zip -Force
+          $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("refdlls.zip"))
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("RD:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
+      - name: Dump render output to log (base64 zip)
+        if: always()
+        shell: pwsh
+        run: |
+          Compress-Archive -Path render-output/* -DestinationPath render-output.zip -Force -CompressionLevel Optimal
+          $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("render-output.zip"))
+          Write-Output "RENDER-ZIP-BEGIN"
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("RZ:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
+          Write-Output "RENDER-ZIP-END"
+
+  # roadmap phase 2: the OpenGL backend rendered for real, offscreen, with Mesa (llvmpipe) through OSMesa
+  gl-linux:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-tests-bin
+          path: gl-bin
+      - name: Install Mono, OSMesa, libgdiplus
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mono-runtime libmono-system-drawing4.0-cil libmono-system-numerics4.0-cil libmono-system-xml-linq4.0-cil libosmesa6 libgdiplus python3-pil glslang-tools
+      - name: Validate the shaders of both profiles (GLSL 3.30 core, GLSL 300 es) with glslangValidator
+        run: |
+          mono gl-bin/Plot3D.GLTests.exe shaders shaders
+          for f in shaders/*/*; do glslangValidator "$f" > /dev/null || { glslangValidator "$f"; exit 1; }; echo "ok $f"; done
+      - name: Render the cookbook with the OpenGL backend
+        run: mono gl-bin/Plot3D.GLTests.exe gl-output 800 600
+      - name: Render the cookbook with the OpenGL ES 3.0 profile (GLSL 300 es on Mesa)
+        run: |
+          mono gl-bin/Plot3D.GLTests.exe gl-output-es 800 600 es
+          python3 tools/gl_frames_to_png.py gl-output-es gl-png-es
+          python3 tools/compare_images.py tests/baseline/gl gl-png-es --fail-above 0.01
+      - name: Compare with the OpenGL baseline (strict) and the Skia figures (loose)
+        if: always()
+        run: |
+          python3 tools/gl_frames_to_png.py gl-output gl-png
+          if [ -d tests/baseline/gl ]; then python3 tools/compare_images.py tests/baseline/gl gl-png --diff-dir gl-png/diff-gl --fail-above 0.01; else echo "no OpenGL baseline yet"; fi
+          python3 tools/compare_images.py docs/images/cookbook gl-png --fail-above 0.15
+      - name: Dump OpenGL renders to log (base64 zip)
+        if: always()
+        run: |
+          cd gl-png && zip -q -r ../gl-png.zip . && cd ..
+          base64 -w 4000 gl-png.zip | sed 's/^/GZ:/'
+
+  # roadmap phase 3: the same libraries on Linux with .NET 8 (dotnet SDK, no Mono, no WinForms, no System.Drawing)
+  linux-net8:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install OSMesa, fonts, fontconfig
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libosmesa6 libfontconfig1 fonts-liberation python3-pil
+      - name: Render tests on .NET 8 (Skia PNG/PDF, SVG)
+        run: dotnet run --project tests/Plot3D.RenderTests/Plot3D.RenderTests.Net8.csproj -c Release -- render-output
+      - name: Compare the Linux figures with the Windows baseline
+        if: always()
+        run: |
+          # text differs (Segoe UI on Windows, a Liberation/DejaVu fallback here): threshold 3% (measured: 1.9% at most)
+          python3 tools/compare_images.py docs/images/cookbook render-output/cookbook --diff-dir render-output/diff --fail-above 0.03
+      - name: OpenGL tests on .NET 8 (OSMesa; desktop and ES profiles)
+        run: |
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release -- gl-output 800 600
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-es 800 600 es
+          python3 tools/gl_frames_to_png.py gl-output gl-png
+          python3 tools/gl_frames_to_png.py gl-output-es gl-png-es
+          python3 tools/compare_images.py tests/baseline/gl gl-png --fail-above 0.01
+          python3 tools/compare_images.py tests/baseline/gl gl-png-es --fail-above 0.01
+      - name: Avalonia control, headless (Skia frame, mouse rotation) and the Avalonia demo build
+        run: |
+          dotnet run --project tests/Plot3D.AvaloniaTests/Plot3D.AvaloniaTests.csproj -c Release -- avalonia-output
+          dotnet build demo/Plot3D.Avalonia.Demo/Plot3D.Avalonia.Demo.csproj -c Release -v:minimal
+      - name: OpenGL through the offscreen MSAA framebuffer (the path of the Avalonia control)
+        run: |
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo 800 600 core fbo
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo-es 800 600 es fbo
+          python3 tools/gl_frames_to_png.py gl-output-fbo gl-png-fbo
+          python3 tools/gl_frames_to_png.py gl-output-fbo-es gl-png-fbo-es
+          # MSAA smooths edges: loose comparison with the (aliased) baseline
+          python3 tools/compare_images.py tests/baseline/gl gl-png-fbo --fail-above 0.03
+          python3 tools/compare_images.py tests/baseline/gl gl-png-fbo-es --fail-above 0.03
+      - name: Web demo in Docker (build, run, request SVG/PNG/PDF)
+        run: |
+          docker build -q -f examples/Plot3D.WebDemo/Dockerfile -t plot3d-web .
+          docker run -d -p 8080:8080 --name web plot3d-web
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/health && break; sleep 1; done
+          curl -sf http://localhost:8080/recipes | head -c 300; echo
+          curl -sf -o peaks.svg "http://localhost:8080/plot/axes-matlab-style.svg"
+          curl -sf -o peaks.png "http://localhost:8080/plot/axes-matlab-style.png?w=640&h=480&az=-30"
+          curl -sf -o peaks.pdf "http://localhost:8080/plot/axes-matlab-style.pdf"
+          curl -sf -o index.html http://localhost:8080/
+          head -c 120 peaks.svg; echo
+          file peaks.png peaks.pdf
+          # the title must be drawn (no fonts in the image would leave text empty without any error)
+          python3 -c "from PIL import Image; im = Image.open('peaks.png').convert('L'); print('png', im.size); assert im.size == (640, 480); dark = sum(1 for p in im.crop((0, 0, 640, 40)).getdata() if p < 128); print('dark pixels in the title band:', dark); assert dark > 50"
+          grep -q "<svg" peaks.svg && head -c 5 peaks.pdf | grep -q "%PDF"
+          docker logs web | tail -5
+      - name: Dump Linux renders to log (base64 zip)
+        if: always()
+        run: |
+          mkdir -p linux-out && cp -r render-output/cookbook linux-out/ 2>/dev/null; cp peaks.* linux-out/ 2>/dev/null; cp avalonia-output/*.png linux-out/ 2>/dev/null; mkdir -p linux-out/fbo && cp gl-png-fbo/*.png linux-out/fbo/ 2>/dev/null
+          (cd linux-out && zip -q -r ../linux-out.zip .) && base64 -w 4000 linux-out.zip | sed 's/^/LZ:/'
+
+  # roadmap phase 6: the cookbook in the browser (Blazor WebAssembly + SkiaSharp), smoke-tested in headless Chromium
+  blazor:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # publishes the site to the gh-pages branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install the wasm-tools workload (native SkiaSharp linking)
+        run: dotnet workload install wasm-tools wasm-tools-net8
+      - name: Publish the Blazor demo
+        run: dotnet publish demo/Plot3D.Blazor.Demo/Plot3D.Blazor.Demo.csproj -c Release -o blazor-publish
+      - name: Open it in headless Chromium (screenshots, frame times, mouse rotation)
+        run: |
+          pip install -q playwright && python3 -m playwright install --with-deps chromium > /dev/null
+          (cd blazor-publish/wwwroot && python3 -m http.server 8000 > /dev/null 2>&1 &)
+          sleep 2
+          mkdir -p blazor-out
+          python3 tools/blazor_smoke.py http://localhost:8000/ blazor-out
+          du -sh blazor-publish/wwwroot/_framework
+          echo "largest files:"
+          find blazor-publish/wwwroot -type f -printf '%s %p\n' | sort -n -r | head -5 | awk '{printf "  %.1f MiB  %s\n", $1/1048576, $2}'
+      - name: Dump screenshots to log (base64 zip)
+        if: always()
+        run: (cd blazor-out && zip -q -r ../blazor-out.zip .) && base64 -w 4000 blazor-out.zip | sed 's/^/BZ:/'
+      - name: Publish to GitHub Pages (gh-pages branch, served at /Plot3D/)
+        if: github.event_name == 'push'
+        run: |
+          site=blazor-publish/wwwroot
+          sed -i 's#<base href="/" />#<base href="/Plot3D/" />#' $site/index.html
+          touch $site/.nojekyll
+          cp $site/index.html $site/404.html
+          cd $site
+          git init -q -b gh-pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Blazor demo from ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

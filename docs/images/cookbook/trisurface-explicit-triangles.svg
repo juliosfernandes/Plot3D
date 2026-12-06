@@ -1,0 +1,159 @@
+<svg width="800" height="600" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <polygon points="208.65,451.73 365.2,316.15 365.2,45" fill="#F2F2F2" stroke="#F2F2F2" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="208.65,451.73 365.2,45 208.65,180.58" fill="#F2F2F2" stroke="#F2F2F2" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="365.2,316.15 636.35,394.42 636.35,123.27" fill="#F2F2F2" stroke="#F2F2F2" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="365.2,316.15 636.35,123.27 365.2,45" fill="#F2F2F2" stroke="#F2F2F2" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="208.65,451.73 479.8,530 636.35,394.42" fill="#F2F2F2" stroke="#F2F2F2" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="208.65,451.73 636.35,394.42 365.2,316.15" fill="#F2F2F2" stroke="#F2F2F2" stroke-width="0.5" stroke-linejoin="round" />
+  <line x1="215.77" y1="445.56" x2="215.77" y2="174.41" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="215.77" y1="445.56" x2="486.92" y2="523.84" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="251.35" y1="414.75" x2="251.35" y2="143.6" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="251.35" y1="414.75" x2="522.5" y2="493.02" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="286.92" y1="383.94" x2="286.92" y2="112.79" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="286.92" y1="383.94" x2="558.08" y2="462.21" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="322.5" y1="353.13" x2="322.5" y2="81.98" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="322.5" y1="353.13" x2="593.65" y2="431.4" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="358.08" y1="322.31" x2="358.08" y2="51.16" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="358.08" y1="322.31" x2="629.23" y2="400.59" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="208.65" y1="439.4" x2="365.2" y2="303.83" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="365.2" y1="303.83" x2="636.35" y2="382.1" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="208.65" y1="377.78" x2="365.2" y2="242.2" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="365.2" y1="242.2" x2="636.35" y2="320.47" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="208.65" y1="316.15" x2="365.2" y2="180.58" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="365.2" y1="180.58" x2="636.35" y2="258.85" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="208.65" y1="254.53" x2="365.2" y2="118.95" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="365.2" y1="118.95" x2="636.35" y2="197.22" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="208.65" y1="192.9" x2="365.2" y2="57.33" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="365.2" y1="57.33" x2="636.35" y2="135.6" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="377.52" y1="319.71" x2="377.52" y2="48.56" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="220.98" y1="455.28" x2="377.52" y2="319.71" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="439.15" y1="337.5" x2="439.15" y2="66.35" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="282.6" y1="473.07" x2="439.15" y2="337.5" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="500.77" y1="355.29" x2="500.77" y2="84.14" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="344.23" y1="490.86" x2="500.77" y2="355.29" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="562.4" y1="373.08" x2="562.4" y2="101.93" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="405.85" y1="508.65" x2="562.4" y2="373.08" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="624.02" y1="390.87" x2="624.02" y2="119.72" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="467.48" y1="526.44" x2="624.02" y2="390.87" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.176" />
+  <line x1="208.65" y1="451.73" x2="365.2" y2="316.15" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="208.65" y1="180.58" x2="365.2" y2="45" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="208.65" y1="451.73" x2="208.65" y2="180.58" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="365.2" y1="316.15" x2="365.2" y2="45" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="365.2" y1="316.15" x2="636.35" y2="394.42" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="365.2" y1="45" x2="636.35" y2="123.27" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="365.2" y1="316.15" x2="365.2" y2="45" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="636.35" y1="394.42" x2="636.35" y2="123.27" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="208.65" y1="451.73" x2="479.8" y2="530" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="365.2" y1="316.15" x2="636.35" y2="394.42" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="208.65" y1="451.73" x2="365.2" y2="316.15" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <line x1="479.8" y1="530" x2="636.35" y2="394.42" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.549" />
+  <polygon points="489.66,221.87 497.66,221.87 497.66,229.87 489.66,229.87" fill="#80FF80" />
+  <linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="61.51" y1="459.11" x2="38.43" y2="286.86">
+    <stop offset="0" stop-color="#000070" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="299.25,251.92 493.66,225.87 422.5,410.75" fill="url(#g0)" stroke="url(#g0)" stroke-width="1.2" stroke-linejoin="round" />
+  <line x1="422.5" y1="410.75" x2="493.66" y2="225.87" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <line x1="493.66" y1="225.87" x2="299.25" y2="251.92" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <polygon points="418.5,406.75 426.5,406.75 426.5,414.75 418.5,414.75" fill="#000080" />
+  <line x1="422.5" y1="410.75" x2="299.25" y2="251.92" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <polygon points="295.25,247.92 303.25,247.92 303.25,255.92 295.25,255.92" fill="#80FF80" />
+  <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="157.23" y1="-84.26" x2="289.48" y2="-155.13">
+    <stop offset="0" stop-color="#000070" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="493.66,225.87 545.75,323.08 422.5,410.75" fill="url(#g1)" stroke="url(#g1)" stroke-width="1.2" stroke-linejoin="round" />
+  <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="29.07" y1="216.96" x2="38.43" y2="286.86">
+    <stop offset="0" stop-color="#700000" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="493.66,225.87 299.25,251.92 422.5,164.25" fill="url(#g2)" stroke="url(#g2)" stroke-width="1.2" stroke-linejoin="round" />
+  <line x1="545.75" y1="323.08" x2="493.66" y2="225.87" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="157.23" y1="-84.26" x2="127.6" y2="-68.38">
+    <stop offset="0" stop-color="#000070" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="351.34,349.13 299.25,251.92 422.5,410.75" fill="url(#g3)" stroke="url(#g3)" stroke-width="1.2" stroke-linejoin="round" />
+  <line x1="493.66" y1="225.87" x2="422.5" y2="164.25" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <line x1="545.75" y1="323.08" x2="422.5" y2="410.75" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <linearGradient id="g4" gradientUnits="userSpaceOnUse" x1="259.85" y1="-139.25" x2="289.48" y2="-155.13">
+    <stop offset="0" stop-color="#700000" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="545.75,323.08 493.66,225.87 422.5,164.25" fill="url(#g4)" stroke="url(#g4)" stroke-width="1.2" stroke-linejoin="round" />
+  <line x1="299.25" y1="251.92" x2="422.5" y2="164.25" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <line x1="422.5" y1="410.75" x2="351.34" y2="349.13" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <linearGradient id="g5" gradientUnits="userSpaceOnUse" x1="61.51" y1="459.11" x2="52.14" y2="389.21">
+    <stop offset="0" stop-color="#000070" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="545.75,323.08 351.34,349.13 422.5,410.75" fill="url(#g5)" stroke="url(#g5)" stroke-width="1.2" stroke-linejoin="round" />
+  <line x1="299.25" y1="251.92" x2="351.34" y2="349.13" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <linearGradient id="g6" gradientUnits="userSpaceOnUse" x1="259.85" y1="-139.25" x2="127.6" y2="-68.38">
+    <stop offset="0" stop-color="#700000" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="299.25,251.92 351.34,349.13 422.5,164.25" fill="url(#g6)" stroke="url(#g6)" stroke-width="1.2" stroke-linejoin="round" />
+  <polygon points="541.75,319.08 549.75,319.08 549.75,327.08 541.75,327.08" fill="#80FF80" />
+  <line x1="422.5" y1="164.25" x2="545.75" y2="323.08" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <linearGradient id="g7" gradientUnits="userSpaceOnUse" x1="29.07" y1="216.96" x2="52.14" y2="389.21">
+    <stop offset="0" stop-color="#700000" />
+    <stop offset="1" stop-color="#70DF70" />
+    <stop offset="1" stop-color="#70DF70" />
+  </linearGradient>
+  <polygon points="351.34,349.13 545.75,323.08 422.5,164.25" fill="url(#g7)" stroke="url(#g7)" stroke-width="1.2" stroke-linejoin="round" />
+  <polygon points="418.5,160.25 426.5,160.25 426.5,168.25 418.5,168.25" fill="#800000" />
+  <line x1="351.34" y1="349.13" x2="545.75" y2="323.08" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <line x1="351.34" y1="349.13" x2="422.5" y2="164.25" stroke-linecap="round" stroke="#000000" stroke-width="1" />
+  <polygon points="347.34,345.13 355.34,345.13 355.34,353.13 347.34,353.13" fill="#80FF80" />
+  <line x1="208.65" y1="451.73" x2="479.8" y2="530" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="220.98" y1="455.28" x2="215.64" y2="459.9" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="282.6" y1="473.07" x2="277.27" y2="477.69" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="344.23" y1="490.86" x2="338.89" y2="495.48" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="405.85" y1="508.65" x2="400.52" y2="513.27" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="467.48" y1="526.44" x2="462.14" y2="531.06" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="479.8" y1="530" x2="636.35" y2="394.42" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="486.92" y1="523.84" x2="493.7" y2="525.79" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="522.5" y1="493.03" x2="529.27" y2="494.98" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="558.08" y1="462.21" x2="564.85" y2="464.17" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="593.65" y1="431.4" x2="600.43" y2="433.36" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="629.23" y1="400.59" x2="636.01" y2="402.54" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="208.65" y1="451.73" x2="208.65" y2="180.58" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="208.65" y1="439.4" x2="201.87" y2="437.44" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="208.65" y1="377.78" x2="201.87" y2="375.82" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="208.65" y1="316.15" x2="201.87" y2="314.19" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="208.65" y1="254.53" x2="201.87" y2="252.57" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="208.65" y1="192.9" x2="201.87" y2="190.94" stroke-linecap="round" stroke="#262626" stroke-width="1" />
+  <line x1="53" y1="547" x2="82.98" y2="555.65" stroke-linecap="round" stroke="#D62728" stroke-width="2" />
+  <line x1="53" y1="547" x2="70.31" y2="532.01" stroke-linecap="round" stroke="#2CA02C" stroke-width="2" />
+  <line x1="53" y1="547" x2="53" y2="517.02" stroke-linecap="round" stroke="#1F77B4" stroke-width="2" />
+  <text x="212.62" y="462.52" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">-1</text>
+  <text x="274.24" y="480.31" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">-0.5</text>
+  <text x="335.87" y="498.1" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">0</text>
+  <text x="397.49" y="515.89" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">0.5</text>
+  <text x="459.12" y="533.68" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">1</text>
+  <text x="307.77" y="522.43" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">X</text>
+  <text x="497.54" y="526.9" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">-1</text>
+  <text x="533.12" y="496.09" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">-0.5</text>
+  <text x="568.7" y="465.28" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">0</text>
+  <text x="604.28" y="434.47" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">0.5</text>
+  <text x="639.86" y="403.65" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">1</text>
+  <text x="602.41" y="475.01" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Y</text>
+  <text x="198.03" y="436.33" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-1</text>
+  <text x="198.03" y="374.71" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-0.5</text>
+  <text x="198.03" y="313.08" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">0</text>
+  <text x="198.03" y="251.46" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">0.5</text>
+  <text x="198.03" y="189.83" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">1</text>
+  <text transform="matrix(0 -0.21875 0.21875 0 156.24 301.02)" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="64" text-anchor="middle" dominant-baseline="central" fill="#1E1E1E">Z</text>
+  <text x="88.37" y="557.21" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#D62728">X</text>
+  <text x="73.42" y="529.31" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#2CA02C">Y</text>
+  <text x="53" y="511.63" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#1F77B4">Z</text>
+</svg>

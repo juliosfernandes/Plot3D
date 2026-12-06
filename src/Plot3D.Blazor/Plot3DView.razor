@@ -1,0 +1,243 @@
+@using SkiaSharp
+@using SkiaSharp.Views.Blazor
+@using Plot3D.Interactivity
+@using Plot3D.Skia
+@implements IPlotControl3D
+
+<div class="plot3d-view" style="touch-action:none;@Style"
+     @onpointerdown="OnPointerDown" @onpointerup="OnPointerUp" @onpointermove="OnPointerMove" @onpointerleave="OnPointerLeave" @onpointercancel="OnPointerCancel"
+     @onwheel="OnWheel" @onwheel:preventDefault="true" @oncontextmenu:preventDefault="true"
+     @onpointerdown:preventDefault="true">
+    @if (UseGpu)
+    {
+        <SKGLView @ref="glCanvas" OnPaintSurface="OnPaintGLSurface" IgnorePixelScaling="true" EnableRenderLoop="false" style="width:100%;height:100%;display:block;touch-action:none" />
+    }
+    else
+    {
+        <SKCanvasView @ref="canvas" OnPaintSurface="OnPaintSurface" IgnorePixelScaling="true" style="width:100%;height:100%;display:block;touch-action:none" />
+    }
+</div>
+
+@code {
+    private SKCanvasView canvas;
+    private SKGLView glCanvas;
+
+    /// <summary>
+    /// Paint with Skia on WebGL (GPU; default) instead of Skia's CPU rasterizer. The scene (projection, sorting)
+    /// is built in C# either way.
+    /// </summary>
+    [Parameter] public bool UseGpu { get; set; } = true;
+    private Plot plot = new Plot();
+    private UserInputProcessor input;
+    private bool dragging;
+
+    /// <summary>The plot shown. Setting a new one replaces (and disposes) the previous plot.</summary>
+    [Parameter]
+    public Plot Plot
+    {
+        get { return plot; }
+        set
+        {
+            if (value == null || ReferenceEquals(value, plot)) return;
+            var old = plot;
+            plot = value;
+            old?.Dispose();
+            input?.Reset();
+            Refresh();
+        }
+    }
+
+    /// <summary>CSS of the container (size it here, e.g. "width:100%;height:600px").</summary>
+    [Parameter] public string Style { get; set; } = "width:100%;height:500px";
+
+    /// <summary>
+    /// While a button or finger is held, draw faster: no intersection splitting between surfaces and no
+    /// anti-aliasing. The full quality frame follows on release.
+    /// </summary>
+    [Parameter] public bool FastWhileDragging { get; set; } = true;
+
+    /// <summary>
+    /// Keep the smooth (per-vertex color) shading while dragging (default). It costs about the same as flat shading,
+    /// since triangles go to Skia in batches; false draws flat triangles during the drag.
+    /// </summary>
+    [Parameter] public bool SmoothShadingWhileDragging { get; set; } = true;
+
+    /// <summary>Called after every frame with the time spent (render + paint), in milliseconds.</summary>
+    [Parameter] public EventCallback<double> OnFrame { get; set; }
+
+    /// <summary>Time of the last frame spent building the scene (projection, sorting) in C#.</summary>
+    public double LastRenderMilliseconds { get; private set; }
+
+    /// <summary>Time of the last frame spent painting with Skia.</summary>
+    public double LastPaintMilliseconds { get; private set; }
+
+    UserInputProcessor IPlotControl3D.UserInputProcessor { get { return input; } }
+
+    protected override void OnInitialized()
+    {
+        input = new UserInputProcessor(this);
+    }
+
+    /// <summary>Requests a repaint.</summary>
+    public void Refresh()
+    {
+        canvas?.Invalidate();
+        glCanvas?.Invalidate();
+    }
+
+    private void OnPaintSurface(SKPaintSurfaceEventArgs e) { Paint(e.Surface, e.Info.Width, e.Info.Height); }
+
+    private void OnPaintGLSurface(SKPaintGLSurfaceEventArgs e) { Paint(e.Surface, e.Info.Width, e.Info.Height); }
+
+    private void Paint(SKSurface surface, int pixelWidth, int pixelHeight)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        bool fast = dragging && FastWhileDragging;
+        var backend = new SkiaBackend
+        {
+            Antialias = !fast,
+            SmoothShading = !(fast && !SmoothShadingWhileDragging),
+            ResolveIntersections = !fast,
+        };
+        int width = Math.Max(1, pixelWidth), height = Math.Max(1, pixelHeight);
+        plot.RenderScreen(backend, width, height);
+        LastRenderMilliseconds = watch.Elapsed.TotalMilliseconds;
+        surface.Canvas.Clear(SKColors.White);
+        backend.Paint(surface.Canvas);
+        surface.Canvas.Flush();
+        LastPaintMilliseconds = watch.Elapsed.TotalMilliseconds - LastRenderMilliseconds;
+        if (OnFrame.HasDelegate) _ = OnFrame.InvokeAsync(watch.Elapsed.TotalMilliseconds);
+    }
+
+    private static Pixel ToPixel(PointerEventArgs e) { return new Pixel((float)e.OffsetX, (float)e.OffsetY); }
+
+    private static MouseButton ToButton(long button)
+    {
+        switch (button)
+        {
+            case 0: return StandardMouseButtons.Left;
+            case 1: return StandardMouseButtons.Middle;
+            case 2: return StandardMouseButtons.Right;
+            default: return null;
+        }
+    }
+
+    // ---- touch: one finger rotates (like the left button); two fingers pinch-zoom and pan at the same time ----
+    private readonly List<long> touchIds = new List<long>();
+    private readonly Dictionary<long, Pixel> touches = new Dictionary<long, Pixel>();
+    private bool touchRotating;
+    private bool pinching;
+
+    private static bool IsTouch(PointerEventArgs e) { return e.PointerType == "touch"; }
+
+    private void OnPointerDown(PointerEventArgs e)
+    {
+        if (IsTouch(e))
+        {
+            if (!touches.ContainsKey(e.PointerId)) touchIds.Add(e.PointerId);
+            touches[e.PointerId] = ToPixel(e);
+            dragging = true;
+            if (touchIds.Count == 1 && !pinching)
+            {
+                touchRotating = true;
+                input.ProcessMouseDown(ToPixel(e), StandardMouseButtons.Left);
+            }
+            else if (touchIds.Count >= 2)
+            {
+                if (touchRotating)
+                {
+                    // the second finger turns the rotation into a pinch
+                    input.ProcessMouseUp(touches[touchIds[0]], StandardMouseButtons.Left);
+                    touchRotating = false;
+                }
+                pinching = true;
+            }
+            return;
+        }
+        var button = ToButton(e.Button);
+        if (button == null) return;
+        dragging = true;
+        input.ProcessMouseDown(ToPixel(e), button);
+    }
+
+    private void OnPointerMove(PointerEventArgs e)
+    {
+        if (IsTouch(e))
+        {
+            Pixel previous;
+            if (!touches.TryGetValue(e.PointerId, out previous)) return;
+            if (pinching && touchIds.Count >= 2 && (e.PointerId == touchIds[0] || e.PointerId == touchIds[1]))
+            {
+                Pixel a0 = touches[touchIds[0]], b0 = touches[touchIds[1]];
+                touches[e.PointerId] = ToPixel(e);
+                Pixel a1 = touches[touchIds[0]], b1 = touches[touchIds[1]];
+                Pinch(a0, b0, a1, b1);
+                return;
+            }
+            touches[e.PointerId] = ToPixel(e);
+            if (touchRotating) input.ProcessMouseMove(ToPixel(e));
+            return;
+        }
+        input.ProcessMouseMove(ToPixel(e));
+    }
+
+    /// <summary>Two fingers moved from (a0, b0) to (a1, b1): pan with their midpoint, zoom with their distance.</summary>
+    private void Pinch(Pixel a0, Pixel b0, Pixel a1, Pixel b1)
+    {
+        var mid0 = new Pixel((a0.X + b0.X) / 2, (a0.Y + b0.Y) / 2);
+        var mid1 = new Pixel((a1.X + b1.X) / 2, (a1.Y + b1.Y) / 2);
+        double d0 = Math.Sqrt((a0.X - b0.X) * (a0.X - b0.X) + (a0.Y - b0.Y) * (a0.Y - b0.Y));
+        double d1 = Math.Sqrt((a1.X - b1.X) * (a1.X - b1.X) + (a1.Y - b1.Y) * (a1.Y - b1.Y));
+        plot.PanBy(mid1.X - mid0.X, mid1.Y - mid0.Y);              // the content follows the fingers 1:1
+        if (d0 > 4 && d1 > 4) plot.ZoomAt(mid1, (float)(d0 / d1));  // spreading the fingers (d1 > d0) zooms in
+        Refresh();
+    }
+
+    private void EndTouch(PointerEventArgs e)
+    {
+        if (!touches.ContainsKey(e.PointerId)) return;
+        if (touchRotating && touchIds.Count == 1) input.ProcessMouseUp(ToPixel(e), StandardMouseButtons.Left);
+        touches.Remove(e.PointerId);
+        touchIds.Remove(e.PointerId);
+        if (touchIds.Count == 0)
+        {
+            // only a new first finger starts rotating again (no jump when one of two fingers lifts)
+            touchRotating = false;
+            pinching = false;
+            dragging = false;
+            Refresh();   // full quality frame
+        }
+    }
+
+    private void OnPointerUp(PointerEventArgs e)
+    {
+        if (IsTouch(e))
+        {
+            EndTouch(e);
+            return;
+        }
+        var button = ToButton(e.Button);
+        dragging = false;
+        if (button != null) input.ProcessMouseUp(ToPixel(e), button);
+        Refresh();   // full quality frame
+    }
+
+    private void OnPointerCancel(PointerEventArgs e)
+    {
+        if (IsTouch(e)) EndTouch(e);
+        else OnPointerUp(e);
+    }
+
+    private void OnPointerLeave(PointerEventArgs e)
+    {
+        if (IsTouch(e)) return;   // touch pointers are captured by the element until they lift
+        if (dragging) OnPointerUp(e);
+        input.ProcessMouseLeave();
+    }
+
+    private void OnWheel(WheelEventArgs e)
+    {
+        // browsers: positive deltaY scrolls down (zoom out); WinForms convention: +120 per notch up
+        input.ProcessMouseWheel(new Pixel((float)e.OffsetX, (float)e.OffsetY), e.DeltaY < 0 ? 120 : -120);
+    }
+}

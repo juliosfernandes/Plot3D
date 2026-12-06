@@ -1,0 +1,18 @@
+<!--
+  Plot3D on a server (roadmap phase 3): ASP.NET Core minimal API that renders the cookbook recipes as SVG, PNG
+  or PDF on request. .NET 8, runs on Linux (see Dockerfile). Not part of Plot3D.sln (VS2017 cannot open it).
+-->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Plot3D\Plot3D.Standard.csproj" />
+    <ProjectReference Include="..\..\src\Plot3D.Skia\Plot3D.Skia.Standard.csproj" />
+    <ProjectReference Include="..\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.9" />
+  </ItemGroup>
+</Project>

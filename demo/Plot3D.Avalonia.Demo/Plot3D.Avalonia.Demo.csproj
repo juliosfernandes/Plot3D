@@ -1,0 +1,16 @@
+<!-- Avalonia demo (roadmap phase 4): the cookbook in a window, on Windows, Linux and macOS. Not part of Plot3D.sln. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Plot3D.Avalonia\Plot3D.Avalonia.csproj" />
+    <ProjectReference Include="..\..\examples\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+  </ItemGroup>
+</Project>

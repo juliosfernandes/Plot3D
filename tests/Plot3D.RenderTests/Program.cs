@@ -1,0 +1,1030 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+using Plot3D.Colormaps;
+using Plot3D.Plottables;
+using Plot3D.Rendering;
+using Plot3D.Rendering.Svg;
+using Plot3D.Skia;
+
+namespace Plot3D.RenderTests
+{
+    /// <summary>
+    /// Renders sample plots to SVG without any GPU (software backend) and checks the output.
+    /// Usage: Plot3D.RenderTests.exe [outputFolder]. Exit code 0 = all checks passed.
+    /// </summary>
+    internal static class Program
+    {
+        private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
+        private const int Width = 900, Height = 700;
+        private static int failures;
+
+        private static int Main(string[] args)
+        {
+            string outDir = args.Length > 0 ? args[0] : "output";
+            Directory.CreateDirectory(outDir);
+
+            Run(outDir, "surface", SurfacePlot());
+            Run(outDir, "surface_xy_view", WithView(SurfacePlot(), ViewPreset.XY));
+            Run(outDir, "surface_transparent_scatter", TransparentAndScatter());
+            Run(outDir, "trisurface_delaunay", DelaunayPlot());
+            Octants(outDir);
+            SphereHitTest(outDir);
+            HoverTests(outDir);
+            SmoothColorTests(outDir);
+            TextTests(outDir);
+            MatlabStyle(outDir);
+            MatlabReplica(outDir);
+            AxesOptionsGallery(outDir);
+            PeaksVariants(outDir);
+            GridTicksGallery(outDir);
+            CfdFrameless(outDir);
+            PanZoomAnchoring();
+            HitTestOcclusion();
+            SkiaTextIsDrawn(outDir);
+            ZoomAtKeepsThePixel();
+            CookbookFigures(outDir);
+            BuiltInTextMetricsCheck();
+            Headless(outDir);
+
+            Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
+            return failures == 0 ? 0 : 1;
+        }
+
+        /// <summary>Regular grid with the quad edges drawn.</summary>
+        private static Plot SurfacePlot()
+        {
+            var plot = new Plot();
+            var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 30, 30);
+            surface.Colormap = new Viridis();
+            surface.ShowEdges = true;
+            surface.EdgeLineStyle.Color = new Color(0, 0, 0, 150);
+            surface.EdgeLineStyle.Width = 0.8f;
+            surface.LegendText = "sin(x)·cos(y)";
+            plot.Axes.SetLabels("X", "Y", "Z");
+            plot.Legend.IsVisible = true;
+            return plot;
+        }
+
+        /// <summary>Irregular grid: scattered samples triangulated with Delaunay.</summary>
+        private static Plot DelaunayPlot()
+        {
+            var rng = new Random(1);
+            int n = 400;
+            var xs = new double[n];
+            var ys = new double[n];
+            var zs = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                // random points in a disk, denser near the center
+                double r = 3 * Math.Pow(rng.NextDouble(), 0.75);
+                double t = 2 * Math.PI * rng.NextDouble();
+                xs[i] = r * Math.Cos(t);
+                ys[i] = r * Math.Sin(t);
+                zs[i] = Math.Exp(-0.4 * r * r) * Math.Cos(2.5 * r);
+            }
+
+            var plot = new Plot();
+            TriSurface3D surface = plot.Add.TriSurface(xs, ys, zs);
+            surface.Colormap = new Viridis();
+            surface.EdgeLineStyle.Color = new Color(0, 0, 0, 140);
+            surface.EdgeLineStyle.Width = 0.7f;
+            surface.ShowMarkers(MarkerShape.FilledCircle, 3);
+            surface.MarkersUseColormap = false;
+            surface.MarkerColor = new Color(20, 20, 20);
+            surface.LegendText = "Delaunay (" + surface.TriangleCount + " triângulos)";
+            plot.Axes.SetLabels("X", "Y", "Z");
+            plot.Legend.IsVisible = true;
+
+            Check("trisurface_delaunay", "triangulation produced triangles", surface.TriangleCount > n);
+            return plot;
+        }
+
+        private static Plot WithView(Plot plot, ViewPreset preset)
+        {
+            plot.SetView(preset);
+            return plot;
+        }
+
+        private static Plot TransparentAndScatter()
+        {
+            var plot = new Plot();
+            var bowl = plot.Add.Function((x, y) => 0.05 * (x * x + y * y), -4, 4, -4, 4, 30, 30);
+            bowl.SolidColor = new Color(214, 39, 40);
+            bowl.Opacity = 0.4f;
+            bowl.LegendText = "Paraboloide 40%";
+
+            int n = 120;
+            var xs = new double[n];
+            var ys = new double[n];
+            var zs = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                double t = i * 4 * Math.PI / (n - 1);
+                xs[i] = 3 * Math.Cos(t);
+                ys[i] = 3 * Math.Sin(t);
+                zs[i] = 1.6 * i / (n - 1);
+            }
+            var helix = plot.Add.Scatter(xs, ys, zs);
+            helix.Colormap = new Jet();
+            helix.MarkerShape = MarkerShape.OpenDiamond;
+            helix.MarkerSize = 8;
+            helix.LegendText = "Hélice";
+            plot.Legend.IsVisible = true;
+            return plot;
+        }
+
+        /// <summary>The same surface seen from each of the 8 octants (azimuth 45/135/225/315°, elevation ±30°).</summary>
+        private static void Octants(string outDir)
+        {
+            var panels = new List<KeyValuePair<string, string>>();
+            int index = 1;
+            foreach (float elevation in new[] { 30f, -30f })
+            {
+                foreach (float azimuth in new[] { 45f, 135f, 225f, 315f })
+                {
+                    Plot plot = SurfacePlot();
+                    plot.Legend.IsVisible = false;
+                    plot.Camera.Azimuth = azimuth;
+                    plot.Camera.Elevation = elevation;
+                    plot.AutoZoom();
+
+                    double az = azimuth * Math.PI / 180;
+                    string octant = string.Format("{0}x {1}y {2}z",
+                        Math.Cos(az) > 0 ? "+" : "-", Math.Sin(az) > 0 ? "+" : "-", elevation > 0 ? "+" : "-");
+                    string name = string.Format(CultureInfo.InvariantCulture, "octant_{0}_az{1:000}_el{2:+00;-00}", index++, azimuth, elevation);
+                    string path = Run(outDir, name, plot);
+                    if (path != null)
+                        panels.Add(new KeyValuePair<string, string>(
+                            string.Format(CultureInfo.InvariantCulture, "Octante {0}  (az {1}°, el {2}°)", octant, azimuth, elevation), path));
+                }
+            }
+            WriteContactSheet(Path.Combine(outDir, "octants_grid.svg"), panels, 4);
+        }
+
+        /// <summary>Combines several SVG files into one grid of panels (nested &lt;svg&gt; elements).</summary>
+        private static void WriteContactSheet(string path, List<KeyValuePair<string, string>> panels, int columns)
+        {
+            const int panelW = 450, panelH = 350, titleH = 26;
+            int rows = (panels.Count + columns - 1) / columns;
+            var root = new XElement(Svg + "svg",
+                new XAttribute("width", columns * panelW),
+                new XAttribute("height", rows * (panelH + titleH)),
+                new XElement(Svg + "rect", new XAttribute("width", "100%"), new XAttribute("height", "100%"), new XAttribute("fill", "#FFFFFF")));
+
+            for (int i = 0; i < panels.Count; i++)
+            {
+                int x = (i % columns) * panelW, y = (i / columns) * (panelH + titleH);
+                root.Add(new XElement(Svg + "text",
+                    new XAttribute("x", x + panelW / 2), new XAttribute("y", y + 18),
+                    new XAttribute("text-anchor", "middle"), new XAttribute("font-family", "Segoe UI, Helvetica, Arial, sans-serif"),
+                    new XAttribute("font-size", 14), new XAttribute("fill", "#202020"), panels[i].Key));
+
+                XElement panel = XDocument.Load(panels[i].Value).Root;
+                root.Add(new XElement(Svg + "svg",
+                    new XAttribute("x", x), new XAttribute("y", y + titleH),
+                    new XAttribute("width", panelW), new XAttribute("height", panelH),
+                    new XAttribute("viewBox", "0 0 " + Width + " " + Height),
+                    panel.Elements()));
+            }
+            new XDocument(root).Save(path);
+            Console.WriteLine("octants_grid: {0} panels -> {1}", panels.Count, path);
+        }
+
+        /// <summary>
+        /// Sphere + face hit test: picks a pixel where the front and the back of the sphere overlap and checks that
+        /// the selected quad is the one nearest to the camera. The SVG shows the pixel and the highlighted quad.
+        /// </summary>
+        private static void SphereHitTest(string outDir)
+        {
+            const string name = "sphere_hit_test";
+            var plot = new Plot();
+            plot.Axes.EqualScale = true;
+            ParametricSurface3D sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1.0, 24, 16);
+            sphere.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
+            sphere.LegendText = "Esfera (24 × 16 quads)";
+            plot.Axes.SetLabels("X", "Y", "Z");
+            plot.Legend.IsVisible = true;
+
+            // "screen" render: registers the scene (camera + viewport) used by hit testing
+            plot.RenderManager.Backend = new SvgBackend();
+            plot.Render(Width, Height);
+
+            var pick = new Pixel(Width * 0.455f, Height * 0.56f);
+            List<HitTestResult> allFaces = sphere.HitTestAllFaces(pick);
+            HitTestResult hit = plot.SelectAt(pick, false);
+
+            Check(name, "hit found", hit != null);
+            if (hit != null)
+            {
+                var info = hit.Tag as QuadHitInfo;
+                Console.WriteLine("{0}: pixel ({1}, {2}) -> {3} faces under the pixel; selected {4} ({5}), depth {6:F4}",
+                    name, pick.X, pick.Y, allFaces.Count, hit, info, hit.Depth);
+                foreach (HitTestResult h in allFaces)
+                    Console.WriteLine("    candidate quad #{0} depth {1:F4} at {2}", h.Index, h.Depth, h.Coordinates);
+
+                Check(name, "hit is a face", hit.Kind == HitElementKind.Face);
+                Check(name, "front and back of the sphere are under the pixel", allFaces.Count >= 2);
+                Check(name, "selected quad is the nearest one", allFaces.Count > 0 && hit.Index == allFaces[0].Index);
+                Check(name, "nearest depth is the minimum", allFaces.All(h => hit.Depth <= h.Depth + 1e-9));
+                Check(name, "tag carries quad details", info != null);
+
+                // the hit point must be on the hemisphere facing the camera
+                var eye = plot.LastRender.Camera.Position;
+                Coordinates3D p = hit.Coordinates;
+                Check(name, "hit point faces the camera", p.X * eye.X + p.Y * eye.Y + p.Z * eye.Z > 0);
+                Check(name, "only one quad selected", sphere.SelectedIndices.Count == 1);
+            }
+
+            plot.Add.Plottable(new PixelMarker(pick));
+            Run(outDir, name, plot);
+        }
+
+        /// <summary>
+        /// Hover highlighting driven by the real UserInputProcessor (fake control): face hover on a sphere and
+        /// whole-object hover on a scatter next to a surface.
+        /// </summary>
+        private static void HoverTests(string outDir)
+        {
+            // 1) sphere, element (face) highlight through mouse-move events
+            {
+                const string name = "hover_sphere_face";
+                var plot = new Plot();
+                plot.Axes.EqualScale = true;
+                ParametricSurface3D sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1.0, 24, 16);
+                sphere.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
+                sphere.IsHighlightEnabled = true;
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+
+                var control = new FakeControl(plot);
+                int changes = 0;
+                plot.HoverChanged += (s, e) => changes++;
+
+                var pixel = new Pixel(Width * 0.52f, Height * 0.47f);
+                control.UserInputProcessor.ProcessMouseMove(pixel);
+                HitTestResult hover = plot.CurrentHover;
+                Check(name, "mouse move hovers a face of the sphere", hover != null && hover.Plottable == sphere && hover.Kind == HitElementKind.Face);
+                Check(name, "redraw requested once", control.RefreshCount == 1);
+                List<HitTestResult> faces = sphere.HitTestAllFaces(pixel);
+                Check(name, "hovered face is the front-most", hover != null && faces.Count >= 2 && hover.Index == faces[0].Index);
+
+                control.UserInputProcessor.ProcessMouseMove(new Pixel(pixel.X + 0.5f, pixel.Y));
+                Check(name, "moving inside the same face does not redraw", control.RefreshCount == 1);
+
+                int refreshBeforeLeave = control.RefreshCount;
+                control.UserInputProcessor.ProcessMouseLeave();
+                Check(name, "mouse leave clears the hover", plot.CurrentHover == null && control.RefreshCount == refreshBeforeLeave + 1);
+
+                control.UserInputProcessor.ProcessMouseMove(pixel); // highlight again for the picture
+                Console.WriteLine("{0}: {1} hover changes, hovered {2}", name, changes, plot.CurrentHover);
+                plot.Add.Plottable(new PixelMarker(pixel));
+                Run(outDir, name, plot);
+            }
+
+            // 2) surface + scatter, whole-object highlight on the scatter
+            {
+                const string name = "hover_scatter_whole";
+                var plot = new Plot();
+                var surface = plot.Add.Function((x, y) => 0.3 * Math.Sin(x) * Math.Cos(y), -4, 4, -4, 4, 25, 25);
+                surface.ShowEdges = true;
+                surface.IsHighlightEnabled = true;
+                surface.HighlightTarget = HighlightTarget.Plottable;
+
+                int n = 80;
+                var xs = new double[n];
+                var ys = new double[n];
+                var zs = new double[n];
+                for (int i = 0; i < n; i++)
+                {
+                    double t = i * 4 * Math.PI / (n - 1);
+                    xs[i] = 3 * Math.Cos(t); ys[i] = 3 * Math.Sin(t); zs[i] = 0.5 + 1.0 * i / (n - 1);
+                }
+                var helix = plot.Add.Scatter(xs, ys, zs, new Color(31, 119, 180));
+                helix.IsHighlightEnabled = true;
+                helix.HighlightTarget = HighlightTarget.Plottable;
+                helix.LegendText = "Hélice (hover)";
+                plot.Legend.IsVisible = true;
+
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+                var control = new FakeControl(plot);
+
+                Pixel onHelix;
+                helix.Axes.TryGetPixel(new Coordinates3D(xs[60], ys[60], zs[60]), out onHelix);
+                control.UserInputProcessor.ProcessMouseMove(onHelix);
+                Check(name, "scatter hovered", plot.CurrentHover != null && plot.CurrentHover.Plottable == helix);
+
+                Pixel offHelix;
+                helix.Axes.TryGetPixel(new Coordinates3D(xs[61], ys[61], zs[61]), out offHelix);
+                int before = control.RefreshCount;
+                control.UserInputProcessor.ProcessMouseMove(offHelix);
+                Check(name, "hover follows to another point of the same scatter", plot.CurrentHover != null
+                    && plot.CurrentHover.Plottable == helix && plot.CurrentHover.Index == 61 && control.RefreshCount == before + 1);
+
+                // filter: only the surface takes part in hovering
+                var hover = control.UserInputProcessor.UserActionResponses.OfType<Interactivity.UserActionResponses.MouseMoveHover>().First();
+                hover.Filter = p => p == surface;
+                control.UserInputProcessor.ProcessMouseMove(new Pixel(offHelix.X + 1, offHelix.Y));
+                Check(name, "filter excludes the scatter", plot.CurrentHover == null || plot.CurrentHover.Plottable == surface);
+                hover.Filter = null;
+                control.UserInputProcessor.ProcessMouseMove(offHelix);
+
+                Console.WriteLine("{0}: hovered {1}", name, plot.CurrentHover);
+                plot.Add.Plottable(new PixelMarker(offHelix));
+                Run(outDir, name, plot);
+            }
+        }
+
+        /// <summary>
+        /// Smooth (Gouraud) colors in SVG and PNG: one triangle with red/green/blue vertices, a quad with four colors,
+        /// and the lit surface exported to PNG with Skia.
+        /// </summary>
+        private static void SmoothColorTests(string outDir)
+        {
+            // RGB triangle + 4-color quad, seen from above
+            var plot = new Plot();
+            var triangle = plot.Add.TriSurface(
+                new[] { 0.0, 2.0, 1.0 }, new[] { 0.0, 0.0, 1.7 }, new[] { 0.0, 0.0, 0.0 }, new[] { 0, 1, 2 });
+            triangle.VertexColors = new[] { new Color(255, 0, 0), new Color(0, 200, 0), new Color(0, 0, 255) };
+            triangle.Ambient = 1f; // unlit: show the pure vertex colors
+
+            var quad = plot.Add.TriSurface(
+                new[] { 2.6, 4.6, 4.6, 2.6 }, new[] { 0.0, 0.0, 1.7, 1.7 }, new[] { 0.0, 0.0, 0.0, 0.0 }, new[] { 0, 1, 2, 0, 2, 3 });
+            quad.VertexColors = new[] { new Color(255, 0, 0), new Color(255, 220, 0), new Color(0, 0, 255), new Color(0, 200, 0) };
+            quad.Ambient = 1f;
+
+            triangle.ShowEdges = false;
+            quad.ShowEdges = false;
+            plot.Axes.SetLimitsZ(-1, 1);
+            plot.SetView(ViewPreset.XY);
+
+            string svgPath = Path.Combine(outDir, "smooth_vertex_colors.svg");
+            plot.SaveSvg(svgPath, Width, Height);
+            int gradients = XDocument.Load(svgPath).Descendants(Svg + "linearGradient").Count();
+            Console.WriteLine("smooth_vertex_colors: {0} gradient-filled triangles -> {1}", gradients, svgPath);
+            Check("smooth_vertex_colors", "each colored triangle uses a gradient", gradients >= 3);
+            plot.SavePng(Path.Combine(outDir, "smooth_vertex_colors.png"), Width, Height);
+
+            // the lit surface, flat vs smooth, in PNG (Skia) and SVG
+            Plot surface = SurfacePlot();
+            surface.SavePng(Path.Combine(outDir, "surface_smooth.png"), Width, Height);
+            string smoothSvg = Run(outDir, "surface_smooth", surface);
+            if (smoothSvg != null)
+                Check("surface_smooth", "lit surface triangles use gradients",
+                    XDocument.Load(smoothSvg).Descendants(Svg + "linearGradient").Count() > 100);
+
+            Check("png", "PNG files written", File.Exists(Path.Combine(outDir, "surface_smooth.png"))
+                && new FileInfo(Path.Combine(outDir, "surface_smooth.png")).Length > 10000);
+            Console.WriteLine("png: surface_smooth.png {0} bytes", new FileInfo(Path.Combine(outDir, "surface_smooth.png")).Length);
+        }
+
+        /// <summary>
+        /// The three kinds of text: screen annotations (2D), billboards at data points (always facing the screen, one
+        /// occluded by the surface) and text lying in 3D planes (rotating with the camera), from two viewpoints.
+        /// </summary>
+        private static void TextTests(string outDir)
+        {
+            foreach (float azimuth in new[] { -60f, 150f })
+            {
+                Plot plot = SurfacePlot();
+                plot.Legend.IsVisible = false;
+
+                // 2D screen text
+                var title = plot.Add.Annotation("Textos: tela (2D), ponto 3D (billboard) e plano 3D", Alignment.UpperCenter);
+                title.FontSize = 16;
+                var note = plot.Add.Annotation("anotação no canto inferior direito", Alignment.LowerRight);
+                note.FontSize = 12;
+
+                // billboards at data points (pixel-sized, face the screen)
+                var peak = plot.Add.Text("máximo (π/2, 0, 1)", Math.PI / 2, 0, 1);
+                peak.BackgroundColor = new Color(255, 255, 255, 210);
+                peak.BorderStyle.IsVisible = true;
+                var valley = plot.Add.Text("mínimo (−π/2, 0, −1)", -Math.PI / 2, 0, -1);
+                valley.FontColor = new Color(120, 0, 120);
+                var hidden = plot.Add.Text("oculto pela superfície", 0, 2, -0.9);
+                hidden.IsOccludable = true;
+                hidden.FontColor = new Color(200, 0, 0);
+
+                // text lying in planes (data coordinates, rotates/foreshortens with the camera)
+                var floor = plot.Add.PlaneText("plano z = −1,1 (piso)", new Coordinates3D(-2.9, -3.0, -1.09), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.45);
+                floor.FontColor = new Color(31, 119, 180);
+                var wall = plot.Add.PlaneText("plano x = −3,3 (parede)", new Coordinates3D(-3.29, -2.6, 0.6), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 0.18);
+                wall.FontColor = new Color(214, 39, 40);
+
+                plot.Camera.Azimuth = azimuth;
+                plot.AutoZoom();
+
+                string name = "text_kinds_az" + ((int)azimuth).ToString("+000;-000");
+                Run(outDir, name, plot);
+                plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
+            }
+        }
+
+        /// <summary>MATLAB-like "peaks" surface: stretch-to-fill (default) vs cube fill mode.</summary>
+        private static void MatlabStyle(string outDir)
+        {
+            foreach (AxesFillMode mode in new[] { AxesFillMode.StretchToFill, AxesFillMode.Cube })
+            {
+                var plot = new Plot();
+                plot.Axes.FillMode = mode;
+                var surface = plot.Add.Function(Peaks, -3, 3, -3, 3, 40, 40);
+                surface.Colormap = new Viridis();
+                surface.ShowEdges = true;
+                surface.EdgeLineStyle.Color = new Color(0, 0, 0, 160);
+                surface.EdgeLineStyle.Width = 0.6f;
+                plot.Axes.SetLabels("x", "y", "Intensity");
+                var title = plot.Add.Annotation("Peaks", Alignment.UpperCenter);
+                title.FontSize = 16;
+                title.BackgroundColor = Colors.Transparent;
+                title.BorderStyle.IsVisible = false;
+
+                plot.Camera.Azimuth = -37.5f; // MATLAB's default 3-D view
+                plot.Camera.Elevation = 30f;
+                plot.AutoZoom();
+
+                string name = mode == AxesFillMode.StretchToFill ? "matlab_peaks_stretch" : "matlab_peaks_cube";
+                Run(outDir, name, plot);
+                plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
+            }
+        }
+
+        /// <summary>Replica of the MATLAB example: peaks on a disk, title, labels and a colorbar.</summary>
+        private static void MatlabReplica(string outDir)
+        {
+            var plot = new Plot();
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+            var disk = plot.Add.ParametricSurface((theta, r) =>
+            {
+                double x = r * Math.Cos(theta), y = r * Math.Sin(theta);
+                return new Coordinates3D(x, y, Peaks(x * 0.75, y * 0.75));
+            }, 0, 2 * Math.PI, 0, 4, 90, 40);
+            disk.ShowEdges = false;
+            disk.Colormap = new Viridis();
+            plot.Axes.SetLimitsZ(-10, 10);
+            plot.Axes.SetLabels("Radius", "", "Intensity");
+            plot.Add.Colorbar(disk, "Lux");
+            var title = plot.Add.Annotation("Peaks", Alignment.UpperCenter);
+            title.FontSize = 15;
+            title.BackgroundColor = Colors.Transparent;
+            title.BorderStyle.IsVisible = false;
+            plot.Camera.Azimuth = -37.5f;
+            plot.Camera.Elevation = 30f;
+            plot.AutoZoom();
+
+            Run(outDir, "matlab_replica", plot);
+            plot.SavePng(Path.Combine(outDir, "matlab_replica.png"), Width, Height);
+        }
+
+        /// <summary>Tick directions, tick lengths, minor ticks, major/minor grids, line patterns and box styles.</summary>
+        private static void AxesOptionsGallery(string outDir)
+        {
+            var panels = new List<KeyValuePair<string, string>>();
+            for (int variant = 0; variant < 4; variant++)
+            {
+                var plot = new Plot();
+                var surface = plot.Add.Function(Peaks, -3, 3, -3, 3, 30, 30);
+                surface.ShowEdges = true;
+                surface.EdgeLineStyle.Color = new Color(0, 0, 0, 90);
+                var grid = plot.Axes.DefaultGrid;
+                IAxis3D[] axes = { plot.Axes.XAxis, plot.Axes.YAxis, plot.Axes.ZAxis };
+                string caption;
+
+                switch (variant)
+                {
+                    case 0:
+                        plot.Axes.ApplyStyle(AxesStyle.Matlab);
+                        foreach (var a in axes) a.ShowMinorTicks = true;
+                        grid.SetMinor(true);
+                        caption = "MATLAB: ticks 'out' + minor ticks + minor grid ':'";
+                        break;
+                    case 1:
+                        plot.Axes.ApplyStyle(AxesStyle.Matlab);
+                        foreach (var a in axes) { a.TickDirection = TickDirection.In; a.TickLength = 0.04f; }
+                        grid.MajorLineStyle.Pattern = LinePattern.Dashed;
+                        grid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
+                        caption = "ticks 'in' (0.04) + major grid '--'";
+                        break;
+                    case 2:
+                        plot.Axes.ApplyStyle(AxesStyle.Matlab);
+                        foreach (var a in axes) { a.TickDirection = TickDirection.Both; a.ShowMinorTicks = true; }
+                        grid.BoxStyle = BoxStyle.Full;
+                        grid.MajorLineStyle.Pattern = LinePattern.DashDot;
+                        grid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
+                        caption = "ticks 'both' + BoxStyle 'full' + grid '-.'";
+                        break;
+                    default:
+                        plot.Axes.ApplyStyle(AxesStyle.Matplotlib);
+                        foreach (var a in axes) a.TickLength = 0.05f;
+                        grid.ZMajor = false;
+                        grid.XMinor = grid.YMinor = true;
+                        caption = "matplotlib: panes, ticks 0.05, no Z grid, XY minor grid";
+                        break;
+                }
+
+                plot.Camera.Azimuth = -37.5f;
+                plot.Camera.Elevation = 30f;
+                plot.AutoZoom();
+                string name = "axes_options_" + variant;
+                string path = Run(outDir, name, plot);
+                if (path != null) panels.Add(new KeyValuePair<string, string>(caption, path));
+            }
+            WriteContactSheet(Path.Combine(outDir, "axes_options_grid.svg"), panels, 2);
+        }
+
+        private static string RunBoth(string outDir, string name, Plot plot)
+        {
+            string svg = Run(outDir, name, plot);
+            plot.SavePng(Path.Combine(outDir, name + ".png"), Width, Height);
+            plot.SavePdf(Path.Combine(outDir, name + ".pdf"), Width, Height);
+            return svg;
+        }
+
+        private static Surface3D PeaksPlot(Plot plot, int n = 40)
+        {
+            var surface = plot.Add.Function(Peaks, -3, 3, -3, 3, n, n);
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+            plot.Axes.SetLabels("x", "y", "z");
+            plot.Camera.Azimuth = -37.5f;
+            plot.Camera.Elevation = 30f;
+            return surface;
+        }
+
+        private static void AddTitle(Plot plot, string text)
+        {
+            var title = plot.Add.Annotation(text, Alignment.UpperCenter);
+            title.FontSize = 15;
+            title.BackgroundColor = Colors.Transparent;
+            title.BorderStyle.IsVisible = false;
+        }
+
+        /// <summary>Peaks: colormap + transparency + edges, solid color + transparency + edges, colormap without edges.</summary>
+        private static void PeaksVariants(string outDir)
+        {
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot);
+                s.Opacity = 0.6f;
+                s.ShowEdges = true;
+                s.EdgeLineStyle.Color = new Color(0, 0, 0, 110);
+                plot.Add.Colorbar(s);
+                AddTitle(plot, "Colormap, opacity 0.6, edges");
+                plot.AutoZoom();
+                RunBoth(outDir, "peaks_1_colormap_transparent_edges", plot);
+            }
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot);
+                s.SolidColor = new Color(0, 114, 189);
+                s.Opacity = 0.45f;
+                s.ShowEdges = true;
+                s.EdgeLineStyle.Color = new Color(0, 40, 90, 150);
+                AddTitle(plot, "Solid color, opacity 0.45, edges");
+                plot.AutoZoom();
+                RunBoth(outDir, "peaks_2_solid_transparent_edges", plot);
+            }
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot, 80);
+                s.ShowEdges = false;
+                s.Colormap = new Viridis();
+                plot.Add.Colorbar(s, "z");
+                AddTitle(plot, "Colormap, no edges");
+                plot.AutoZoom();
+                RunBoth(outDir, "peaks_3_colormap_no_edges", plot);
+            }
+        }
+
+        /// <summary>Grid and tick configurations, each saved as SVG and PNG.</summary>
+        private static void GridTicksGallery(string outDir)
+        {
+            var panels = new List<KeyValuePair<string, string>>();
+            for (int variant = 0; variant < 6; variant++)
+            {
+                var plot = new Plot();
+                var s = PeaksPlot(plot, 30);
+                s.ShowEdges = true;
+                s.EdgeLineStyle.Color = new Color(0, 0, 0, 80);
+                var grid = plot.Axes.DefaultGrid;
+                IAxis3D[] axes = { plot.Axes.XAxis, plot.Axes.YAxis, plot.Axes.ZAxis };
+                string caption;
+                switch (variant)
+                {
+                    case 0:
+                        caption = "MATLAB default: ticks out, major grid";
+                        break;
+                    case 1:
+                        foreach (var a in axes) a.ShowMinorTicks = true;
+                        grid.SetMinor(true);
+                        caption = "minor ticks + minor grid ':'";
+                        break;
+                    case 2:
+                        foreach (var a in axes) { a.TickDirection = TickDirection.In; a.TickLength = 0.04f; }
+                        grid.MajorLineStyle.Pattern = LinePattern.Dashed;
+                        grid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
+                        caption = "ticks in (0.04) + grid '--'";
+                        break;
+                    case 3:
+                        foreach (var a in axes) { a.TickDirection = TickDirection.Both; a.ShowMinorTicks = true; }
+                        grid.BoxStyle = BoxStyle.Full;
+                        caption = "ticks both + minor ticks + box full";
+                        break;
+                    case 4:
+                        foreach (var a in axes) a.TickDirection = TickDirection.None;
+                        grid.SetMajor(false);
+                        grid.BoxStyle = BoxStyle.None;
+                        caption = "no ticks, no grid, no box";
+                        break;
+                    default:
+                        plot.Axes.ApplyStyle(AxesStyle.Matplotlib);
+                        foreach (var a in axes) a.TickLength = 0.05f;
+                        grid.ZMajor = false;
+                        grid.XMinor = grid.YMinor = true;
+                        caption = "matplotlib panes, no Z grid, XY minor grid";
+                        break;
+                }
+                AddTitle(plot, caption);
+                plot.AutoZoom();
+                string path = RunBoth(outDir, "grid_ticks_" + variant, plot);
+                if (path != null) panels.Add(new KeyValuePair<string, string>(caption, path));
+            }
+            WriteContactSheet(Path.Combine(outDir, "grid_ticks_sheet.svg"), panels, 3);
+        }
+
+        /// <summary>
+        /// CFD-like view: elongated body (ellipsoid 4 x 1 x 0.5) with a pseudo pressure coefficient, a sphere of
+        /// radius 0.5 beside it, no axes, equal scale. The sphere must look round in every mode.
+        /// </summary>
+        private static void CfdFrameless(string outDir)
+        {
+            for (int mode = 0; mode < 2; mode++)
+            {
+                var plot = new Plot();
+                var body = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
+                    4 * Math.Cos(u) * Math.Sin(v), 1 * Math.Sin(u) * Math.Sin(v), 0.5 * Math.Cos(v)),
+                    0, 2 * Math.PI, 0, Math.PI, 96, 48);
+                body.ShowEdges = false;
+                body.Colormap = new Jet();
+                var ball = plot.Add.Sphere(new Coordinates3D(0, 2.5, 0), 0.5, 48, 32);
+                ball.ShowEdges = true;
+                plot.Add.Colorbar(body, "z");
+                plot.Axes.Frameless();
+                plot.Axes.EqualScale = true;
+                plot.Axes.FillMode = mode == 0 ? AxesFillMode.StretchToFill : AxesFillMode.Cube;
+                plot.Camera.Azimuth = -50f;
+                plot.Camera.Elevation = 25f;
+                plot.AutoZoom();
+                RunBoth(outDir, mode == 0 ? "cfd_frameless_stretch" : "cfd_frameless_cube", plot);
+            }
+        }
+
+        private static double Peaks(double x, double y)
+        {
+            return 3 * (1 - x) * (1 - x) * Math.Exp(-x * x - (y + 1) * (y + 1))
+                 - 10 * (x / 5 - x * x * x - Math.Pow(y, 5)) * Math.Exp(-x * x - y * y)
+                 - Math.Exp(-(x + 1) * (x + 1) - y * y) / 3;
+        }
+
+        private static string Run(string outDir, string name, Plot plot)
+        {
+            string path = Path.Combine(outDir, name + ".svg");
+            try
+            {
+                plot.SaveSvg(path, Width, Height);
+                XDocument doc = XDocument.Load(path);
+
+                int polygons = doc.Descendants(Svg + "polygon").Count();
+                int lines = doc.Descendants(Svg + "line").Count();
+                var texts = new HashSet<string>(doc.Descendants(Svg + "text").Select(t => t.Value));
+
+                Console.WriteLine("{0}: {1} polygons, {2} lines, {3} texts -> {4}", name, polygons, lines, texts.Count, path);
+                Check(name, "has triangles", polygons > 100);
+                Check(name, "has grid/axis lines", lines > 10);
+                Check(name, "has tick labels", texts.Count > 5);
+                Check(name, "no NaN coordinates", !File.ReadAllText(path).Contains("NaN"));
+                return path;
+            }
+            catch (Exception ex)
+            {
+                failures++;
+                Console.WriteLine("{0}: EXCEPTION {1}", name, ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Pan must move every point exactly by the mouse delta, and wheel zoom must keep the point under the cursor
+        /// fixed, in stretch-to-fill and cube modes (checked with the projection the next frame will use).
+        /// </summary>
+        private static void PanZoomAnchoring()
+        {
+            foreach (AxesFillMode mode in new[] { AxesFillMode.StretchToFill, AxesFillMode.Cube })
+            {
+                string name = "pan_zoom_" + mode;
+                var plot = new Plot();
+                plot.Add.Function(Peaks, -3, 3, -3, 3, 20, 20);
+                plot.Axes.FillMode = mode;
+                plot.Camera.Azimuth = -37.5f;
+                plot.Camera.Elevation = 30f;
+                plot.AutoZoom();
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+
+                var probes = new[] { new System.Numerics.Vector3(0.7f, -0.4f, 0.3f), new System.Numerics.Vector3(-0.9f, 0.8f, -0.6f) };
+                Func<System.Numerics.Vector3, Pixel> project = w =>
+                {
+                    Pixel p;
+                    Plot3D.RenderActions.CalculateScene.ComputeScene(plot, new PixelSize(Width, Height)).TryGetPixelFromWorld(w, out p);
+                    return p;
+                };
+
+                // pan: every probe moves by exactly the mouse delta
+                Pixel[] before = probes.Select(project).ToArray();
+                plot.PanBy(37f, -21f);
+                for (int i = 0; i < probes.Length; i++)
+                {
+                    Pixel after = project(probes[i]);
+                    float ex = after.X - before[i].X - 37f, ey = after.Y - before[i].Y + 21f;
+                    Console.WriteLine("{0}: pan error probe {1} = ({2:0.0000}, {3:0.0000}) px", name, i, ex, ey);
+                    Check(name, "pan is one-to-one", Math.Abs(ex) < 0.01 && Math.Abs(ey) < 0.01);
+                }
+
+                // zoom at the pixel of probe 0: probe 0 stays put, probe 1 moves
+                Pixel cursor = project(probes[0]);
+                Pixel other = project(probes[1]);
+                plot.ZoomAt(cursor, 1f / 1.15f);
+                plot.ZoomAt(cursor, 1f / 1.15f);
+                plot.ZoomAt(cursor, 1.15f);
+                Pixel fixedAfter = project(probes[0]);
+                Pixel otherAfter = project(probes[1]);
+                float zx = fixedAfter.X - cursor.X, zy = fixedAfter.Y - cursor.Y;
+                Console.WriteLine("{0}: zoom anchor drift = ({1:0.0000}, {2:0.0000}) px, other point moved {3:0.0} px",
+                    name, zx, zy, otherAfter.DistanceTo(other));
+                Check(name, "zoom keeps the pixel under the cursor", Math.Abs(zx) < 0.01 && Math.Abs(zy) < 0.01);
+                Check(name, "zoom changes the scale", otherAfter.DistanceTo(other) > 5);
+            }
+        }
+
+        /// <summary>
+        /// Hit tests must not return vertices hidden behind the surface itself. Reference: a vertex of a height field
+        /// is hidden if the ray from it to the (orthographic) camera passes below the surface somewhere.
+        /// </summary>
+        private static void HitTestOcclusion()
+        {
+            const string name = "hit_occlusion";
+            Func<double, double, double> f = (x, y) => 4 * Math.Exp(-(x * x + y * y));
+            int[] hiddenHits = new int[2];
+            int totalHits = 0;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var plot = new Plot();
+                plot.Add.Function(f, -3, 3, -3, 3, 31, 31);
+                plot.HitTestOcclusion = pass == 0;
+                plot.Camera.Azimuth = -37.5f;
+                plot.Camera.Elevation = 12f;
+                plot.AutoZoom();
+                plot.RenderManager.Backend = new SvgBackend();
+                plot.Render(Width, Height);
+
+                System.Numerics.Vector3 s = plot.Axes.Primary.DataScale;
+                System.Numerics.Vector3 w = System.Numerics.Vector3.Normalize(plot.Camera.Eye - plot.Camera.Target);
+                var dir = new System.Numerics.Vector3(w.X / s.X, w.Y / s.Y, w.Z / s.Z); // towards the camera, in data units
+                dir = System.Numerics.Vector3.Normalize(dir);
+
+                // largest amount the ray to the camera passes below the analytic surface
+                Func<Coordinates3D, double> depthBelow = c =>
+                {
+                    double worst = 0;
+                    for (double t = 0.05; t < 20; t += 0.01)
+                    {
+                        double x = c.X + dir.X * t, y = c.Y + dir.Y * t, z = c.Z + dir.Z * t;
+                        if (Math.Abs(x) > 3 || Math.Abs(y) > 3) break;
+                        worst = Math.Max(worst, f(x, y) - z);
+                    }
+                    return worst;
+                };
+                // the mesh is linear between nodes 0.2 apart: it can sit up to ~h^2/8 * |f''| = 0.04 below f
+                const double meshTolerance = 0.05;
+                Func<Coordinates3D, bool> hidden = c =>
+                {
+                    double below = depthBelow(c);
+                    if (pass == 0 && below > 1e-3) Console.WriteLine("{0}: grazing pick {1}, ray below the analytic surface by {2:0.0000}", name, c, below);
+                    return below > meshTolerance;
+                };
+
+                for (int py = 0; py < Height; py += 6)
+                {
+                    for (int px = 0; px < Width; px += 6)
+                    {
+                        var hit = plot.HitTest(new Pixel(px, py), 6f);
+                        if (hit == null) continue;
+                        if (pass == 0) totalHits++;
+                        if (hidden(hit.Coordinates)) hiddenHits[pass]++;
+                    }
+                }
+            }
+            Console.WriteLine("{0}: hits {1}, hidden vertices returned with occlusion {2}, without {3}", name, totalHits, hiddenHits[0], hiddenHits[1]);
+            Check(name, "the reference finds hidden picks when occlusion is off", hiddenHits[1] > 0);
+            Check(name, "no hidden vertex is picked", hiddenHits[0] == 0);
+        }
+
+        /// <summary>
+        /// Renders every cookbook recipe (examples/Plot3D.Examples) to render-output/cookbook: PNG always, SVG when
+        /// the recipe asks for it. tools/make_docs.py turns these into docs/images and the docs pages.
+        /// </summary>
+        private static readonly string[] FormatComparison =
+        {
+            "cfd-transparent-layers", "legend-colorbar-legend", "surfaces-transparency", "parametric-teapot", "axes-matlab-style",
+        };
+
+        private static void CookbookFigures(string outDir)
+        {
+            string dir = Path.Combine(outDir, "cookbook");
+            Directory.CreateDirectory(dir);
+            foreach (var recipe in Plot3D.Examples.Cookbook.All)
+            {
+                try
+                {
+                    Plot plot = recipe.CreatePlot();
+                    plot.SavePng(Path.Combine(dir, recipe.Slug + ".png"), 800, 600);
+                    if (recipe.Svg) plot.SaveSvg(Path.Combine(dir, recipe.Slug + ".svg"), 800, 600);
+                    if (Array.IndexOf(FormatComparison, recipe.Slug) >= 0)
+                    {
+                        // the same figure in every software format, to compare with the OpenGL render (CI job gl-linux)
+                        string formats = Path.Combine(outDir, "formats");
+                        Directory.CreateDirectory(formats);
+                        plot.SavePng(Path.Combine(formats, recipe.Slug + "-skia.png"), 800, 600);
+                        plot.SaveSvg(Path.Combine(formats, recipe.Slug + ".svg"), 800, 600);
+                        plot.SavePdf(Path.Combine(formats, recipe.Slug + ".pdf"), 800, 600);
+                    }
+                    Check("cookbook " + recipe.Slug, "plot has plottables", plot.PlottableList.Count > 0);
+                    Console.WriteLine("cookbook {0}: ok ({1} plottables)", recipe.Slug, plot.PlottableList.Count);
+
+                    if (recipe.Slug == "custom-vortex-quiver")
+                    {
+                        // the user-defined plottable takes part in hit testing like the built-in ones
+                        plot.RenderManager.Backend = new SvgBackend();
+                        plot.Render(800, 600);
+                        Pixel p;
+                        plot.TryGetPixel(new Coordinates3D(2, 2, 2), out p);
+                        var hit = plot.HitTest(p, 6);
+                        Console.WriteLine("cookbook {0}: hit at arrow origin -> {1}", recipe.Slug, hit);
+                        Check("cookbook " + recipe.Slug, "Quiver3D is hit-testable", hit != null && hit.Plottable is Plot3D.Examples.Quiver3D);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failures++;
+                    Console.WriteLine("cookbook {0}: EXCEPTION {1}", recipe.Slug, ex);
+                }
+            }
+        }
+
+        /// <summary>Runs the headless examples (docs/headless.md) and checks what they produce.</summary>
+        private static void Headless(string outDir)
+        {
+            string dir = Path.Combine(outDir, "headless");
+            Directory.CreateDirectory(dir);
+            try
+            {
+                HeadlessExamples.SaveFigure(dir);
+                HeadlessExamples.Turntable(dir);
+                HeadlessExamples.ParameterSweep(dir);
+                string svg;
+                byte[] png;
+                HeadlessExamples.InMemory(out svg, out png);
+
+                foreach (string f in new[] { "peaks.svg", "peaks.png", "peaks.pdf", "turntable_00.png", "turntable_71.png", "sweep_k2.0.png" })
+                    Check("headless", f + " written", File.Exists(Path.Combine(dir, f)) && new FileInfo(Path.Combine(dir, f)).Length > 1000);
+                Check("headless", "SVG in memory", svg.Contains("<svg"));
+                Check("headless", "PNG in memory", png.Length > 8 && png[0] == 0x89 && png[1] == (byte)'P' && png[2] == (byte)'N' && png[3] == (byte)'G');
+                Console.WriteLine("headless: {0} files, in-memory SVG {1} chars, PNG {2} bytes", Directory.GetFiles(dir).Length, svg.Length, png.Length);
+            }
+            catch (Exception ex)
+            {
+                failures++;
+                Console.WriteLine("headless: EXCEPTION {0}", ex);
+            }
+        }
+
+        /// <summary>Built-in text measurement (no System.Drawing): known Arial advance widths.</summary>
+        private static void BuiltInTextMetricsCheck()
+        {
+            var measurer = new Plot3D.Rendering.BuiltInTextMeasurer();
+            PixelSize hello = measurer.Measure("Hello", 100);           // H e l l o = 1479+1139+455+455+1139 = 4667 / 2048 em
+            PixelSize empty = measurer.Measure("", 12);
+            PixelSize accents = measurer.Measure("Ação α₃ −1", 14);
+            Console.WriteLine("text metrics: Hello@100 = {0}x{1}, accents@14 = {2}x{3}", hello.Width, hello.Height, accents.Width, accents.Height);
+            Check("text metrics", "Hello@100 is 228 px wide (+2 padding)", hello.Width == 230);
+            Check("text metrics", "line height = (ascent + descent) at 100 px", hello.Height == 114);
+            Check("text metrics", "empty text", empty.Width == 0 && empty.Height == 0);
+            Check("text metrics", "accents, Greek, subscripts, minus are measured", accents.Width > 40);
+        }
+
+        /// <summary>
+        /// Zoom at a pixel keeps that pixel fixed for any canvas size, also when the host renders the screen with its
+        /// own backend each frame (Blazor, Avalonia Skia): RenderScreen must update LastRender (it used 800x600).
+        /// </summary>
+        private static void ZoomAtKeepsThePixel()
+        {
+            foreach (var size in new[] { new[] { 800, 600 }, new[] { 393, 393 }, new[] { 600, 800 } })
+            {
+                var plot = Plot3D.Examples.Cookbook.Get("axes-matlab-style").CreatePlot();
+                plot.RenderScreen(new SvgBackend(), size[0], size[1]);
+                var probes = new[] { new Coordinates3D(0, 0, 0), new Coordinates3D(2, 2, 0) };
+                Pixel a0, b0, a1, b1;
+                plot.TryGetPixel(probes[0], out a0); plot.TryGetPixel(probes[1], out b0);
+                var anchor = new Pixel(120, 260);
+                plot.ZoomAt(anchor, 0.8f);
+                plot.RenderScreen(new SvgBackend(), size[0], size[1]);
+                plot.TryGetPixel(probes[0], out a1); plot.TryGetPixel(probes[1], out b1);
+                // c = f + k (b - f): the fixed point f must be the anchor
+                double k = Math.Sqrt(Math.Pow(a1.X - b1.X, 2) + Math.Pow(a1.Y - b1.Y, 2)) / Math.Sqrt(Math.Pow(a0.X - b0.X, 2) + Math.Pow(a0.Y - b0.Y, 2));
+                double fx = (a1.X - k * a0.X) / (1 - k), fy = (a1.Y - k * a0.Y) / (1 - k);
+                Console.WriteLine("zoom at pixel {0}x{1}: scale {2:0.000}, fixed point ({3:0.0}, {4:0.0})", size[0], size[1], k, fx, fy);
+                Check("zoom at pixel " + size[0] + "x" + size[1], "the anchor stays fixed", Math.Abs(fx - 120) < 1 && Math.Abs(fy - 260) < 1);
+            }
+        }
+
+        /// <summary>
+        /// Skia must draw text even where the requested font is not installed (containers): the embedded Liberation
+        /// Sans is the fallback. Counts dark pixels where the title goes.
+        /// </summary>
+        private static void SkiaTextIsDrawn(string outDir)
+        {
+            foreach (string family in new[] { "Segoe UI", "No Such Font Family" })
+            {
+                var plot = new Plot();
+                plot.Add.Function((x, y) => 0, -1, 1, -1, 1, 4, 4);
+                plot.Title("Texto de teste ÁÇÕ 0123");
+                var backend = new SkiaBackend { FontFamily = family };
+                plot.Render(backend, 400, 300);
+                int dark = 0;
+                using (var bitmap = new SkiaSharp.SKBitmap(400, 300))
+                using (var canvas = new SkiaSharp.SKCanvas(bitmap))
+                {
+                    canvas.Clear(SkiaSharp.SKColors.White);
+                    backend.Paint(canvas);
+                    for (int y = 0; y < 40; y++)
+                        for (int x = 0; x < 400; x++)
+                            if (bitmap.GetPixel(x, y).Red < 128) dark++;
+                }
+                Console.WriteLine("skia text with font '{0}': {1} dark pixels in the title band", family, dark);
+                Check("skia text", "title drawn with font '" + family + "'", dark > 50);
+            }
+        }
+
+                private static void Check(string name, string what, bool ok)
+        {
+            if (ok) return;
+            failures++;
+            Console.WriteLine("  FAIL [{0}] {1}", name, what);
+        }
+    }
+
+    /// <summary>Test helper: crosshair at a fixed pixel, drawn on top (IRenderLast).</summary>
+    internal sealed class PixelMarker : IPlottable3D, IRenderLast
+    {
+        private readonly Pixel pixel;
+
+        public PixelMarker(Pixel pixel) { this.pixel = pixel; }
+
+        public bool IsVisible { get; set; } = true;
+        public IAxes3D Axes { get; set; } = new Axes3D();
+        public IEnumerable<LegendItem> LegendItems { get { return Enumerable.Empty<LegendItem>(); } }
+        public AxisLimits3D GetAxisLimits() { return AxisLimits3D.NoLimits; }
+        public void Render(RenderPack rp) { }
+
+        public void RenderLast(RenderPack rp)
+        {
+            var prim = rp.Primitives;
+            var mvp = PrimitiveRenderer.PixelProjection(rp.Size);
+            const float r = 16, gap = 0;
+            prim.Line(pixel.X - r, pixel.Y, 0, pixel.X - gap, pixel.Y, 0);
+            prim.Line(pixel.X + gap, pixel.Y, 0, pixel.X + r, pixel.Y, 0);
+            prim.Line(pixel.X, pixel.Y - r, 0, pixel.X, pixel.Y - gap, 0);
+            prim.Line(pixel.X, pixel.Y + gap, 0, pixel.X, pixel.Y + r, 0);
+            prim.DrawLines(rp, mvp, new LineStyle { Color = new Color(220, 0, 0), Width = 1.5f }, DepthMode.Disabled);
+            rp.DrawText(string.Format("pixel ({0:0}, {1:0})", pixel.X, pixel.Y), new Pixel(pixel.X + r + 4, pixel.Y - r),
+                13f, new Color(220, 0, 0), Alignment.LowerLeft);
+        }
+    }
+
+    /// <summary>Test helper: an IPlotControl3D without a window that counts refresh requests.</summary>
+    internal sealed class FakeControl : IPlotControl3D
+    {
+        public FakeControl(Plot plot)
+        {
+            Plot = plot;
+            UserInputProcessor = new Interactivity.UserInputProcessor(this);
+        }
+
+        public Plot Plot { get; private set; }
+        public Interactivity.UserInputProcessor UserInputProcessor { get; private set; }
+        public int RefreshCount { get; private set; }
+        public void Refresh() { RefreshCount++; }
+    }
+}

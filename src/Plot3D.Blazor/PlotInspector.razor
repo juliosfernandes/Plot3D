@@ -1,0 +1,332 @@
+@using System.Collections
+@using System.Globalization
+@using System.Reflection
+
+@*
+    Tree of everything in a Plot (plottables, axes, grids, camera, lighting, legend...) and an editor for the selected
+    item's properties, both built by reflection: custom plottables show up without extra code.
+    Editors: checkbox (bool), select (enum, interface implementations such as colormaps), number (int/float/double),
+    text (string), color picker + opacity (Color), one number per field (Vector3, Coordinates3D, Padding...).
+*@
+
+<div class="p3i">
+    <div class="p3i-tree">
+        @if (root != null) { @RenderNode(root, 0) }
+    </div>
+    <div class="p3i-props">
+        @if (selected != null)
+        {
+            <div class="p3i-props-title">@selected.Label <span class="p3i-type">@TypeName(selected.Target)</span></div>
+            @if (selected.Target == null)
+            {
+                <p class="p3i-empty">Selecione um item da árvore.</p>
+            }
+            else
+            {
+                var props = EditableProperties(selected.Target).ToList();
+                @if (props.Count == 0)
+                {
+                    <p class="p3i-empty">Sem propriedades editáveis; veja os itens abaixo dele na árvore.</p>
+                }
+                @foreach (var p in props)
+                {
+                    <div class="p3i-row">
+                        <label title="@p.PropertyType.Name">@p.Name</label>
+                        <div class="p3i-editor">@RenderEditor(selected, p)</div>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>The plot to inspect.</summary>
+    [Parameter] public Plot Plot { get; set; }
+
+    /// <summary>Raised after a property changed, with the edited object (refresh the view here).</summary>
+    [Parameter] public EventCallback<object> OnChanged { get; set; }
+
+    private sealed class Node
+    {
+        public string Label;
+        public object Target;
+        public Node Parent;
+        public List<Node> Children = new List<Node>();
+        public bool Expanded;
+    }
+
+    private Node root, selected;
+    private Plot built;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(Plot, built)) return;
+        built = Plot;
+        root = Plot == null ? null : Build(Plot);
+        selected = root;
+    }
+
+    /// <summary>Rebuilds the tree (e.g. after plottables were added or removed).</summary>
+    public void Rebuild()
+    {
+        built = null;
+        OnParametersSet();
+        StateHasChanged();
+    }
+
+    // ---------- tree ----------
+
+    private static readonly HashSet<string> Skipped = new HashSet<string>
+    {
+        "Plot3D.Plot", "Plot3D.RenderManager", "Plot3D.PlottableAdder", "Plot3D.SceneTransform", "Plot3D.HitTestResult",
+        "Plot3D.MeshData", "Plot3D.Rendering.MeshData",
+    };
+
+    private Node Build(Plot plot)
+    {
+        var visited = new HashSet<object>(ReferenceEqualityComparer.Instance) { plot };
+        var r = new Node { Label = "Gráfico", Target = plot, Expanded = true };
+        var plottables = new Node { Label = "Plottables (" + plot.PlottableList.Count + ")", Parent = r, Expanded = true };
+        r.Children.Add(plottables);
+        foreach (var p in plot.PlottableList)
+        {
+            visited.Add(p);
+            var n = new Node { Label = PlottableLabel(p), Target = p, Parent = plottables };
+            plottables.Children.Add(n);
+            AddChildren(n, visited, 1);
+        }
+        foreach (var (label, value) in new (string, object)[] { ("Eixos", plot.Axes), ("Câmera", plot.Camera), ("Iluminação", plot.Lighting), ("Legenda", plot.Legend) })
+        {
+            if (value == null || !visited.Add(value)) continue;
+            var n = new Node { Label = label, Target = value, Parent = r };
+            r.Children.Add(n);
+            AddChildren(n, visited, 1);
+        }
+        return r;
+    }
+
+    private static string PlottableLabel(object p)
+    {
+        var legend = p.GetType().GetProperty("LegendText");
+        string text = legend?.GetValue(p) as string;
+        return string.IsNullOrWhiteSpace(text) ? p.GetType().Name : text + " (" + p.GetType().Name + ")";
+    }
+
+    private static bool IsModelType(Type t)
+    {
+        return t != null && t.Namespace != null && t.Namespace.StartsWith("Plot3D") && !Skipped.Contains(t.FullName);
+    }
+
+    private void AddChildren(Node node, HashSet<object> visited, int depth)
+    {
+        if (depth > 4) return;
+        foreach (var prop in node.Target.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (prop.GetIndexParameters().Length > 0 || !prop.CanRead) continue;
+            Type t = prop.PropertyType;
+            if (t.IsValueType || t == typeof(string) || typeof(Delegate).IsAssignableFrom(t)) continue;
+            object value;
+            try { value = prop.GetValue(node.Target); } catch { continue; }
+            if (value == null) continue;
+            if (value is IEnumerable list && !(value is string))
+            {
+                var items = list.Cast<object>().Where(o => o != null && !o.GetType().IsValueType && IsModelType(o.GetType())).ToList();
+                if (items.Count == 0) continue;
+                var group = new Node { Label = prop.Name + " (" + items.Count + ")", Parent = node };
+                foreach (var item in items)
+                {
+                    if (!visited.Add(item)) continue;
+                    var child = new Node { Label = item.GetType().Name, Target = item, Parent = group };
+                    group.Children.Add(child);
+                    AddChildren(child, visited, depth + 1);
+                }
+                if (group.Children.Count > 0) node.Children.Add(group);
+                continue;
+            }
+            if (!IsModelType(value.GetType()) || !visited.Add(value)) continue;
+            // settable interface values (colormap...) are edited in the property panel, not expanded
+            if (prop.CanWrite && prop.GetSetMethod() != null && (t.IsInterface || t.IsAbstract)) continue;
+            var n = new Node { Label = prop.Name, Target = value, Parent = node };
+            node.Children.Add(n);
+            AddChildren(n, visited, depth + 1);
+        }
+    }
+
+    private RenderFragment RenderNode(Node node, int level) => __builder =>
+    {
+        bool hasChildren = node.Children.Count > 0;
+        <div class="p3i-node @(node == selected ? "selected" : "")" style="padding-left:@(level * 14 + 4)px" @onclick="() => Select(node)">
+            <span class="p3i-toggle" @onclick="() => node.Expanded = !node.Expanded" @onclick:stopPropagation="true">@(hasChildren ? (node.Expanded ? "▾" : "▸") : "")</span>
+            <span>@node.Label</span>
+        </div>
+        if (hasChildren && node.Expanded)
+        {
+            foreach (var child in node.Children) { @RenderNode(child, level + 1) }
+        }
+    };
+
+    private void Select(Node node)
+    {
+        selected = node;
+        if (node.Target == null) node.Expanded = !node.Expanded;
+    }
+
+    private static string TypeName(object o) { return o == null ? "" : o.GetType().Name; }
+
+    // ---------- properties ----------
+
+    private static IEnumerable<PropertyInfo> EditableProperties(object target)
+    {
+        return target.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.CanRead && p.CanWrite && p.GetSetMethod() != null && p.GetIndexParameters().Length == 0 && IsEditable(p.PropertyType))
+            .OrderBy(p => p.Name);
+    }
+
+    private static bool IsEditable(Type t)
+    {
+        Type u = Nullable.GetUnderlyingType(t) ?? t;
+        if (u == typeof(bool) || u == typeof(string) || u.IsEnum || u == typeof(Color) || IsNumber(u)) return true;
+        if (u.IsValueType && NumericFields(u).Length > 0) return true;
+        return (u.IsInterface || u.IsAbstract) && Implementations(u).Count > 0;
+    }
+
+    private static bool IsNumber(Type t) { return t == typeof(int) || t == typeof(float) || t == typeof(double) || t == typeof(long) || t == typeof(short) || t == typeof(byte); }
+
+    private static FieldInfo[] NumericFields(Type t)
+    {
+        var fields = t.GetFields(BindingFlags.Public | BindingFlags.Instance);
+        return fields.Length > 0 && fields.Length <= 4 && fields.All(f => IsNumber(f.FieldType)) ? fields : new FieldInfo[0];
+    }
+
+    private static readonly Dictionary<Type, List<Type>> implementations = new Dictionary<Type, List<Type>>();
+
+    /// <summary>Concrete types with a parameterless constructor that implement an interface (e.g. the colormaps).</summary>
+    private static List<Type> Implementations(Type t)
+    {
+        if (implementations.TryGetValue(t, out var list)) return list;
+        list = new List<Type>();
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (!assembly.GetName().Name.StartsWith("Plot3D")) continue;
+            Type[] types;
+            try { types = assembly.GetTypes(); } catch { continue; }
+            list.AddRange(types.Where(x => x.IsPublic && !x.IsAbstract && t.IsAssignableFrom(x) && x.GetConstructor(Type.EmptyTypes) != null));
+        }
+        list.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+        implementations[t] = list;
+        return list;
+    }
+
+    private RenderFragment RenderEditor(Node node, PropertyInfo p) => __builder =>
+    {
+        object target = node.Target;
+        object value;
+        try { value = p.GetValue(target); } catch { value = null; }
+        Type t = p.PropertyType;
+        Type u = Nullable.GetUnderlyingType(t) ?? t;
+
+        if (u == typeof(bool))
+        {
+            <input type="checkbox" checked="@(value is bool b && b)" @onchange="e => Set(node, p, e.Value is bool v && v)" />
+        }
+        else if (u.IsEnum)
+        {
+            <select @onchange="e => Set(node, p, Enum.Parse(u, (string)e.Value))">
+                @foreach (var name in Enum.GetNames(u))
+                {
+                    <option value="@name" selected="@(value != null && value.ToString() == name)">@name</option>
+                }
+            </select>
+        }
+        else if (u == typeof(Color))
+        {
+            bool isNull = value == null;
+            Color c = isNull ? Colors.Black : (Color)value;
+            <span class="p3i-color">
+                @if (t != u)
+                {
+                    <label class="p3i-auto"><input type="checkbox" checked="@isNull" @onchange="e => Set(node, p, e.Value is bool v && v ? null : (object)c)" /> auto</label>
+                }
+                <input type="color" value="@Hex(c)" disabled="@isNull" @onchange="e => Set(node, p, (object)WithRgb(c, (string)e.Value))" />
+                <input type="number" min="0" max="255" step="1" value="@c.A" title="opacidade (0–255)" disabled="@isNull"
+                       @onchange="e => { if (int.TryParse((string)e.Value, out int a)) Set(node, p, (object)c.WithAlpha((byte)Math.Max(0, Math.Min(255, a)))); }" />
+            </span>
+        }
+        else if (IsNumber(u))
+        {
+            string step = u == typeof(float) || u == typeof(double) ? "any" : "1";
+            <input type="number" step="@step" value="@Format(value)" @onchange="e => SetNumber(node, p, u, (string)e.Value)" />
+        }
+        else if (u == typeof(string))
+        {
+            <input type="text" value="@(value as string)" @onchange="e => Set(node, p, (string)e.Value)" />
+        }
+        else if (u.IsValueType)
+        {
+            var fields = NumericFields(u);
+            <span class="p3i-fields">
+                @foreach (var f in fields)
+                {
+                    <input type="number" step="any" title="@f.Name" placeholder="@f.Name" value="@(value == null ? "" : Format(f.GetValue(value)))"
+                           @onchange="e => SetField(node, p, f, (string)e.Value)" />
+                }
+            </span>
+        }
+        else
+        {
+            var options = Implementations(u);
+            <select @onchange="e => SetImplementation(node, p, options, (string)e.Value)">
+                @if (value == null) { <option selected>(nenhum)</option> }
+                @foreach (var o in options)
+                {
+                    <option value="@o.FullName" selected="@(value != null && value.GetType() == o)">@o.Name</option>
+                }
+            </select>
+        }
+    };
+
+    private static string Format(object v)
+    {
+        return v is IFormattable f ? f.ToString(null, CultureInfo.InvariantCulture) : (v?.ToString() ?? "");
+    }
+
+    private static string Hex(Color c) { return "#" + c.R.ToString("x2") + c.G.ToString("x2") + c.B.ToString("x2"); }
+
+    private static Color WithRgb(Color c, string hex) { return Color.FromHex(hex).WithAlpha(c.A); }
+
+    private void SetNumber(Node node, PropertyInfo p, Type u, string text)
+    {
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double d)) return;
+        Set(node, p, Convert.ChangeType(d, u, CultureInfo.InvariantCulture));
+    }
+
+    private void SetField(Node node, PropertyInfo p, FieldInfo f, string text)
+    {
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double d)) return;
+        object boxed = p.GetValue(node.Target) ?? Activator.CreateInstance(Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType);
+        f.SetValue(boxed, Convert.ChangeType(d, f.FieldType, CultureInfo.InvariantCulture));
+        Set(node, p, boxed);
+    }
+
+    private void SetImplementation(Node node, PropertyInfo p, List<Type> options, string fullName)
+    {
+        var type = options.FirstOrDefault(o => o.FullName == fullName);
+        if (type != null) Set(node, p, Activator.CreateInstance(type));
+    }
+
+    private async Task Set(Node node, PropertyInfo p, object value)
+    {
+        try { p.SetValue(node.Target, value); }
+        catch (Exception ex) { Console.WriteLine("Plot3D inspector: " + p.Name + ": " + (ex.InnerException ?? ex).Message); return; }
+        // cached geometry (meshes, colors) is rebuilt by Invalidate() on the item and the items above it
+        for (var n = node; n != null; n = n.Parent)
+        {
+            if (n.Target == null) continue;
+            var invalidate = n.Target.GetType().GetMethod("Invalidate", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
+            try { invalidate?.Invoke(n.Target, null); } catch { }
+        }
+        if (node.Target != null && node.Parent != null && node.Parent.Label.StartsWith("Plottables")) node.Label = PlottableLabel(node.Target);
+        await OnChanged.InvokeAsync(node.Target);
+    }
+}

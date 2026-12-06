@@ -1,0 +1,23 @@
+<!--
+  The cookbook in the browser (roadmap phase 6): Blazor WebAssembly, published as a static site (GitHub Pages).
+  Publish: dotnet workload install wasm-tools; dotnet publish -c Release. Not part of Plot3D.sln.
+-->
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <WasmBuildNative>true</WasmBuildNative>
+    <!-- ahead-of-time compilation to WebAssembly: the painter's algorithm runs several times faster than interpreted -->
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Plot3D.Blazor\Plot3D.Blazor.csproj" />
+    <ProjectReference Include="..\..\examples\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.11" PrivateAssets="all" />
+    <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="2.88.9" />
+  </ItemGroup>
+</Project>
