@@ -120,6 +120,39 @@ public ActionResult Surface(double k = 1)
 }
 ```
 
+## Linux e .NET 8: servidor web pronto (`examples/Plot3D.WebDemo`)
+
+As bibliotecas também saem em netstandard2.0 (`*.Standard.csproj`, mesmos fontes dos projetos do VS2017), então
+rodam em .NET 8 no Linux, num container. O exemplo `Plot3D.WebDemo` é uma minimal API do ASP.NET Core que
+renderiza qualquer receita do cookbook sob demanda:
+
+| Rota | Resposta |
+|---|---|
+| `/` | galeria HTML (um SVG por receita) |
+| `/plot/{receita}.svg`, `.png`, `.pdf` | a figura; parâmetros opcionais `w`, `h`, `az`, `el` |
+| `/recipes` | lista das receitas em JSON |
+
+```csharp
+app.MapGet("/peaks.png", (double k) =>
+{
+    var plot = new Plot();
+    plot.Add.Function((x, y) => Math.Sin(k * x) * Math.Cos(k * y), -3, 3, -3, 3, 60, 60);
+    return Results.File(plot.GetPngBytes(800, 600), "image/png");   // também GetSvgXml, GetPdfBytes
+});
+```
+
+Com Docker, a partir da raiz do repositório:
+
+```bash
+docker build -f examples/Plot3D.WebDemo/Dockerfile -t plot3d-web .
+docker run -p 8080:8080 plot3d-web          # http://localhost:8080
+```
+
+O servidor escuta na porta da variável `PORT`, como esperam o Render e o Cloud Run. No Linux, o SkiaSharp precisa
+do pacote `SkiaSharp.NativeAssets.Linux` e do fontconfig com uma fonte instalada (o Dockerfile instala a
+Liberation Sans, de métricas iguais às da Arial). O CI (job `linux-net8`) monta a imagem, sobe o container e
+pede SVG, PNG e PDF a cada push; também roda os testes de render e de OpenGL em .NET 8.
+
 ## Testes automatizados
 
 Sem janela, um teste pode renderizar e inspecionar o resultado: posição em pixels de um ponto de dados
@@ -139,6 +172,6 @@ HitTestResult hit = plot.HitTest(p, 6);
 
 - Exportar não altera a câmera nem `plot.LastRender` (exceto `plot.Render(...)`, que é um render "de verdade").
 - O PNG sai com supersampling 2× por padrão (`plot.GetImage(w, h, supersampling)`).
-- O SkiaSharp precisa da DLL nativa `libSkiaSharp` (copiada pelo pacote `SkiaSharp.NativeAssets.Win32`); o SVG
-  não precisa de nada além do .NET Framework.
+- O SkiaSharp precisa da biblioteca nativa `libSkiaSharp` (pacote `SkiaSharp.NativeAssets.Win32` no Windows,
+  `SkiaSharp.NativeAssets.Linux` no Linux); o SVG não precisa de nada além do .NET.
 - Para muitas figuras grandes, PNG é mais leve que SVG/PDF (vetoriais crescem com o número de triângulos).

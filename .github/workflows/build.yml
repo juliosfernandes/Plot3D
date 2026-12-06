@@ -125,8 +125,8 @@ jobs:
       - name: Compare the Linux figures with the Windows baseline
         if: always()
         run: |
-          # text differs (Segoe UI on Windows, a Liberation/DejaVu fallback here): loose threshold, report the rest
-          python3 tools/compare_images.py docs/images/cookbook render-output/cookbook --diff-dir render-output/diff --fail-above 0.05
+          # text differs (Segoe UI on Windows, a Liberation/DejaVu fallback here): threshold 3% (measured: 1.9% at most)
+          python3 tools/compare_images.py docs/images/cookbook render-output/cookbook --diff-dir render-output/diff --fail-above 0.03
       - name: OpenGL tests on .NET 8 (OSMesa; desktop and ES profiles)
         run: |
           dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release -- gl-output 800 600

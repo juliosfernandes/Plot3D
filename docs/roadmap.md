@@ -157,6 +157,9 @@ ficam dentro da tolerância da linha de base.
 | Fase 2 — atlas de fonte SDF (Liberation Sans, gerado por script e embutido) no lugar do System.Drawing; `Plot3D.OpenGL` sem System.Drawing | feito |
 | Fase 2 — perfil OpenGL ES 3.0 / WebGL2 (`GlProfile.Es30`): shaders GLSL 300 es validados (glslangValidator) e renderizados no CI, idênticos ao desktop | feito |
 | Fase 2 — `Plot3D.OpenGL.Standard.csproj` (netstandard2.0, mesmos fontes; bloqueia o CI) | feito |
+| Fase 3 — projetos netstandard2.0 (Skia, exemplos) e net8.0 (testes de render e de OpenGL); job `linux-net8` no CI | feito — figuras Linux × Windows diferem até 1,9% (fonte) |
+| Fase 3 — `Plot3D.WebDemo` (ASP.NET Core minimal API, SVG/PNG/PDF) com Dockerfile, testado no CI (build, run, requisições) | feito |
+| Fase 3 — publicar o demo (Render ou Cloud Run) | depende de uma conta do usuário |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
 | OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
 
