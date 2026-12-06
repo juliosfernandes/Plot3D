@@ -4,8 +4,8 @@
 @using Plot3D.Skia
 @implements IPlotControl3D
 
-<div class="plot3d-view" style="@Style"
-     @onpointerdown="OnPointerDown" @onpointerup="OnPointerUp" @onpointermove="OnPointerMove" @onpointerleave="OnPointerLeave"
+<div class="plot3d-view" style="touch-action:none;@Style"
+     @onpointerdown="OnPointerDown" @onpointerup="OnPointerUp" @onpointermove="OnPointerMove" @onpointerleave="OnPointerLeave" @onpointercancel="OnPointerCancel"
      @onwheel="OnWheel" @onwheel:preventDefault="true" @oncontextmenu:preventDefault="true"
      @onpointerdown:preventDefault="true">
     @if (UseGpu)
@@ -111,26 +111,115 @@
         }
     }
 
+    // ---- touch: one finger rotates (like the left button); two fingers pinch-zoom and pan at the same time ----
+    private readonly List<long> touchIds = new List<long>();
+    private readonly Dictionary<long, Pixel> touches = new Dictionary<long, Pixel>();
+    private bool touchRotating;
+    private bool pinching;
+
+    private static bool IsTouch(PointerEventArgs e) { return e.PointerType == "touch"; }
+
     private void OnPointerDown(PointerEventArgs e)
     {
+        if (IsTouch(e))
+        {
+            if (!touches.ContainsKey(e.PointerId)) touchIds.Add(e.PointerId);
+            touches[e.PointerId] = ToPixel(e);
+            dragging = true;
+            if (touchIds.Count == 1 && !pinching)
+            {
+                touchRotating = true;
+                input.ProcessMouseDown(ToPixel(e), StandardMouseButtons.Left);
+            }
+            else if (touchIds.Count >= 2)
+            {
+                if (touchRotating)
+                {
+                    // the second finger turns the rotation into a pinch
+                    input.ProcessMouseUp(touches[touchIds[0]], StandardMouseButtons.Left);
+                    touchRotating = false;
+                }
+                pinching = true;
+            }
+            return;
+        }
         var button = ToButton(e.Button);
         if (button == null) return;
         dragging = true;
         input.ProcessMouseDown(ToPixel(e), button);
     }
 
+    private void OnPointerMove(PointerEventArgs e)
+    {
+        if (IsTouch(e))
+        {
+            Pixel previous;
+            if (!touches.TryGetValue(e.PointerId, out previous)) return;
+            if (pinching && touchIds.Count >= 2 && (e.PointerId == touchIds[0] || e.PointerId == touchIds[1]))
+            {
+                Pixel a0 = touches[touchIds[0]], b0 = touches[touchIds[1]];
+                touches[e.PointerId] = ToPixel(e);
+                Pixel a1 = touches[touchIds[0]], b1 = touches[touchIds[1]];
+                Pinch(a0, b0, a1, b1);
+                return;
+            }
+            touches[e.PointerId] = ToPixel(e);
+            if (touchRotating) input.ProcessMouseMove(ToPixel(e));
+            return;
+        }
+        input.ProcessMouseMove(ToPixel(e));
+    }
+
+    /// <summary>Two fingers moved from (a0, b0) to (a1, b1): pan with their midpoint, zoom with their distance.</summary>
+    private void Pinch(Pixel a0, Pixel b0, Pixel a1, Pixel b1)
+    {
+        var mid0 = new Pixel((a0.X + b0.X) / 2, (a0.Y + b0.Y) / 2);
+        var mid1 = new Pixel((a1.X + b1.X) / 2, (a1.Y + b1.Y) / 2);
+        double d0 = Math.Sqrt((a0.X - b0.X) * (a0.X - b0.X) + (a0.Y - b0.Y) * (a0.Y - b0.Y));
+        double d1 = Math.Sqrt((a1.X - b1.X) * (a1.X - b1.X) + (a1.Y - b1.Y) * (a1.Y - b1.Y));
+        plot.PanBy(mid1.X - mid0.X, mid1.Y - mid0.Y);              // the content follows the fingers 1:1
+        if (d0 > 4 && d1 > 4) plot.ZoomAt(mid1, (float)(d0 / d1));  // spreading the fingers (d1 > d0) zooms in
+        Refresh();
+    }
+
+    private void EndTouch(PointerEventArgs e)
+    {
+        if (!touches.ContainsKey(e.PointerId)) return;
+        if (touchRotating && touchIds.Count == 1) input.ProcessMouseUp(ToPixel(e), StandardMouseButtons.Left);
+        touches.Remove(e.PointerId);
+        touchIds.Remove(e.PointerId);
+        if (touchIds.Count == 0)
+        {
+            // only a new first finger starts rotating again (no jump when one of two fingers lifts)
+            touchRotating = false;
+            pinching = false;
+            dragging = false;
+            Refresh();   // full quality frame
+        }
+    }
+
     private void OnPointerUp(PointerEventArgs e)
     {
+        if (IsTouch(e))
+        {
+            EndTouch(e);
+            return;
+        }
         var button = ToButton(e.Button);
         dragging = false;
         if (button != null) input.ProcessMouseUp(ToPixel(e), button);
         Refresh();   // full quality frame
     }
 
-    private void OnPointerMove(PointerEventArgs e) { input.ProcessMouseMove(ToPixel(e)); }
+    private void OnPointerCancel(PointerEventArgs e)
+    {
+        if (IsTouch(e)) EndTouch(e);
+        else OnPointerUp(e);
+    }
 
     private void OnPointerLeave(PointerEventArgs e)
     {
+        if (IsTouch(e)) return;   // touch pointers are captured by the element until they lift
         if (dragging) OnPointerUp(e);
         input.ProcessMouseLeave();
     }

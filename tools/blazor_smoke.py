@@ -11,6 +11,24 @@ from playwright.sync_api import sync_playwright
 
 url, out = sys.argv[1], sys.argv[2]
 errors = []
+
+
+def stats(page):
+    el = page.query_selector('.stats')
+    return '%s (%s)' % (el.inner_text(), el.get_attribute('title'))
+
+
+def pinch(page, cx, cy, d0, d1, steps=8):
+    """Two-finger gesture through CDP touch events: fingers spread from distance d0 to d1, midpoint moving right."""
+    cdp = page.context.new_cdp_session(page)
+    def points(d, shift):
+        return [{'x': cx + shift - d / 2, 'y': cy, 'id': 1}, {'x': cx + shift + d / 2, 'y': cy, 'id': 2}]
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': points(d0, 0)})
+    for i in range(1, steps + 1):
+        t = i / steps
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': points(d0 + (d1 - d0) * t, 40 * t)})
+        page.wait_for_timeout(60)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 1280, 'height': 800})
@@ -23,7 +41,7 @@ with sync_playwright() as p:
     print('loaded and first frame in %.1f s' % (time.time() - start))
     page.wait_for_timeout(1000)
     page.screenshot(path=out + '/blazor-demo.png')
-    print('first frame:', page.inner_text('.stats'))
+    print('first frame:', stats(page))
 
     box = page.query_selector('.plot3d-view').bounding_box()
     x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
@@ -33,11 +51,11 @@ with sync_playwright() as p:
     for i in range(10):
         page.mouse.move(x + 8 * (i + 1), y)
         page.wait_for_timeout(150)
-        times.append(page.inner_text('.stats'))
+        times.append(stats(page))
     print('while dragging (fast mode):', ', '.join(times))
     page.mouse.up()
     page.wait_for_timeout(1500)
-    print('after release (full quality):', page.inner_text('.stats'))
+    print('after release (full quality):', stats(page))
     page.screenshot(path=out + '/blazor-demo-rotated.png')
 
     for mode in ['', '?cpu']:
@@ -52,11 +70,37 @@ with sync_playwright() as p:
             page.mouse.move(x, y); page.mouse.down()
             samples = []
             for i in range(6):
-                page.mouse.move(x + 6 * (i + 1), y); page.wait_for_timeout(120); samples.append(page.inner_text('.stats'))
+                page.mouse.move(x + 6 * (i + 1), y); page.wait_for_timeout(300); samples.append(stats(page))
             page.mouse.up(); page.wait_for_timeout(600)
-            print('%-4s %-24s drag: %s | full: %s' % ('cpu' if mode else 'gpu', slug, samples[-1], page.inner_text('.stats')))
+            print('%-4s %-24s drag: %s | full: %s' % ('cpu' if mode else 'gpu', slug, samples[-1], stats(page)))
             if slug == 'cfd-transparent-layers':
                 page.screenshot(path=out + '/blazor-demo-cfd%s.png' % ('-cpu' if mode else ''))
+
+    # phone: layout, recipe sheet, one-finger rotation and two-finger pinch (zoom + pan)
+    phone = browser.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2.625, is_mobile=True, has_touch=True)
+    m = phone.new_page()
+    m.on('pageerror', lambda e: errors.append(str(e)))
+    m.goto(url + '#axes-matlab-style')
+    m.wait_for_function("document.querySelector('.stats') && document.querySelector('.stats').textContent.includes('ms')", timeout=120000)
+    m.wait_for_timeout(800)
+    m.screenshot(path=out + '/mobile.png')
+    box = m.query_selector('.plot-wrap').bounding_box()
+    print('mobile plot box: %.0f x %.0f' % (box['width'], box['height']))
+    before = m.query_selector('.plot-wrap').screenshot()
+    pinch(m, box['x'] + box['width'] / 2, box['y'] + box['height'] / 2, 80, 200)
+    m.wait_for_timeout(800)
+    after = m.query_selector('.plot-wrap').screenshot()
+    m.screenshot(path=out + '/mobile-pinch.png')
+    print('pinch changed the view:', before != after)
+    if before == after:
+        errors.append('pinch did not change the view')
+    m.click('.bottom-bar button:nth-child(2)')
+    m.wait_for_timeout(500)
+    m.screenshot(path=out + '/mobile-menu.png')
+    m.click('aside .recipe >> nth=10')
+    m.wait_for_timeout(1500)
+    m.screenshot(path=out + '/mobile-recipe.png')
+    phone.close()
     browser.close()
 
 if errors:
