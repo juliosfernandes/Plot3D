@@ -104,6 +104,14 @@ A luz (`plot.Lighting`) acompanha a câmera por padrão, 30° à direita e acima
 MATLAB), ou fica fixa na cena; `Ambient` e `IsLit` são ajustados por superfície. Detalhes e exemplos em
 [Iluminação](lighting.md).
 
+## Linhas e marcadores no OpenGL
+
+Linhas e marcadores viram quads na tela, montados no vertex shader (sem `glLineWidth`, sem point sprites e sem
+geometry shader, o que também serve a GLES/WebGL2): qualquer largura em pixels, pontas arredondadas como no
+SVG/Skia, bordas suavizadas pela distância ao segmento, e marcadores recortados por pixel em vez de sumirem
+quando o centro sai da tela. O desenho é em duas passadas (miolo gravando profundidade, depois a borda), para
+a borda de um segmento não esconder o vizinho. `OpenGlBackend.ScreenSpaceStrokes = false` volta ao modo antigo.
+
 ## Marcadores
 
 Como no ScottPlot, tamanho e espessura dos marcadores são **em pixels de tela**: não mudam com zoom ou rotação.
@@ -128,7 +136,6 @@ deitados em planos 3D (`PlaneText3D`, que gira com a cena e pode ser ocultado po
 
 ## Limitações conhecidas
 
-- OpenGL core: linhas com largura > 1 px dependem do driver; point sprites somem quando o centro sai da tela.
 - SVG/Skia: cruzamentos entre superfícies diferentes são resolvidos; uma superfície que corta a si mesma não é
   dividida (a ordem por profundidade ainda pode errar nesse caso).
 - Vértices vão para a GPU como `float` em coordenadas de dados: dados com offset grande (1e6 ± 1) perdem precisão.

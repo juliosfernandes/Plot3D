@@ -152,7 +152,7 @@ ficam dentro da tolerância da linha de base.
 | Fase 1 — matemática OpenTK → System.Numerics; núcleo sem OpenTK | feito — figuras idênticas (diferença 0 em 54) |
 | Fase 2 — bindings GL próprios (`Gl.cs`, ~55 funções); `Plot3D.OpenGL` sem OpenTK; GLControl só cria o contexto | feito |
 | Fase 2 — OpenGL testado no CI: job Linux (Mono + OSMesa/llvmpipe) renderiza as 54 receitas e compara com referência própria | feito |
-| Fase 2 — linhas grossas e marcadores como quads na GPU | a fazer |
+| Fase 2 — linhas grossas e marcadores como quads na GPU (vertex shader, pontas redondas, duas passadas) | feito |
 | Fase 2 — atlas de fonte (Liberation Sans) no lugar do System.Drawing | a fazer |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
 | OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
