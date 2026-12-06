@@ -108,6 +108,65 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Azimuth = -35;
             plot.Camera.Elevation = 40;
         }
+
+        /// <summary>
+        /// Velocity of a straight vortex filament along z (circulation Γ) on the plane z = 0, from the Biot–Savart law:
+        /// u = Γ / (2π r²) (−y, x), |u| = Γ / (2π r). Points closer than <paramref name="minRadius"/> to the filament are
+        /// left out: the field is singular at r = 0.
+        /// </summary>
+        private static Quiver3D BiotSavartVortex(Plot plot, double gamma, double minRadius)
+        {
+            var origins = new List<Coordinates3D>();
+            var vectors = new List<Coordinates3D>();
+            for (double x = -2; x <= 2.001; x += 0.25)
+                for (double y = -2; y <= 2.001; y += 0.25)
+                {
+                    double r2 = x * x + y * y;
+                    if (r2 < minRadius * minRadius) continue;   // no arrows inside the minimum radius
+                    double k = gamma / (2 * Math.PI * r2);
+                    origins.Add(new Coordinates3D(x, y, 0));
+                    vectors.Add(new Coordinates3D(-k * y, k * x, 0));
+                }
+            var quiver = plot.Add.Plottable(new Quiver3D(origins.ToArray(), vectors.ToArray()));
+            quiver.LegendText = "u (Biot–Savart)";
+            quiver.IsHighlightEnabled = true;
+
+            // the excluded core, and the filament
+            var circle = new List<double[]>();
+            for (int k = 0; k <= 72; k++) { double a = 2 * Math.PI * k / 72; circle.Add(new[] { minRadius * Math.Cos(a), minRadius * Math.Sin(a) }); }
+            var core = plot.Add.ScatterLine(circle.ConvertAll(p => p[0]).ToArray(), circle.ConvertAll(p => p[1]).ToArray(), new double[circle.Count], new Color(200, 40, 40));
+            core.LineWidth = 1.5f;
+            core.LegendText = "r mínimo = " + minRadius.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            var filament = plot.Add.ScatterLine(new[] { 0.0, 0.0 }, new[] { 0.0, 0.0 }, new[] { -0.6, 0.6 }, Colors.Red);
+            filament.LineWidth = 4;
+            filament.LegendText = "Filamento (Γ = " + gamma.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ")";
+
+            plot.Add.Colorbar(quiver, "|u|");
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+            plot.Axes.EqualScale = true;
+            plot.Axes.SetLimitsZ(-0.6, 0.6);
+            plot.Legend.IsVisible = true;
+            plot.Legend.Alignment = Alignment.UpperLeft;
+            plot.Camera.Azimuth = -30;
+            plot.Camera.Elevation = 60;
+            return quiver;
+        }
+
+        [Recipe("Vórtice de Biot–Savart: setas em pixels", "Quiver3D com SizeMode = Pixels: todas as setas têm 18 px na tela, em qualquer zoom; a cor mostra |u| = Γ/(2πr). Sem setas dentro do raio mínimo.")]
+        public static void BiotSavartPixels(Plot plot)
+        {
+            Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
+            quiver.SizeMode = ArrowSizeMode.Pixels;
+            quiver.ArrowLengthPx = 18;
+        }
+
+        [Recipe("Vórtice de Biot–Savart: setas na escala do modelo", "Quiver3D com SizeMode = Data: comprimento = |u| × Scale em unidades do gráfico (cresce com o zoom e cai com 1/r); o raio mínimo limita a seta mais longa.")]
+        public static void BiotSavartData(Plot plot)
+        {
+            Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
+            quiver.SizeMode = ArrowSizeMode.Data;
+            quiver.Scale = 0.6;   // the longest arrow (at the minimum radius) is |u|max × 0.6 ≈ 0.32 units
+        }
     }
 
     [CookbookCategory(12, "cfd", "CFD e geometria", "Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.")]

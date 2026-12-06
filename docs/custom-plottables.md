@@ -133,6 +133,58 @@ plot.Add.Colorbar(quiver, "|u|");
 A receita completa está no [cookbook](cookbook/custom.md); o teste de render confirma que o `Quiver3D`
 participa do hit test como os plottables prontos.
 
+## 8. Exemplo: vórtice de Biot–Savart, setas em pixels ou na escala do modelo
+
+O `Quiver3D` do exemplo tem dois modos de tamanho (`SizeMode`):
+
+| Modo | Comprimento da seta | Com zoom |
+|---|---|---|
+| `ArrowSizeMode.Data` | $\lvert\mathbf{u}\rvert \times$ `Scale`, em unidades do gráfico | cresce junto com o modelo |
+| `ArrowSizeMode.Pixels` | `ArrowLengthPx` pixels (opcional: $\times \lvert\mathbf{u}\rvert/\lvert\mathbf{u}\rvert_{max}$ com `PixelLengthByMagnitude`) | igual em qualquer zoom; a cor mostra $\lvert\mathbf{u}\rvert$ |
+
+<table><tr>
+<td><img src="images/cookbook/custom-biot-savart-pixels.png" width="380"><br><sub>setas em pixels</sub></td>
+<td><img src="images/cookbook/custom-biot-savart-data.png" width="380"><br><sub>setas na escala do modelo</sub></td>
+</tr></table>
+
+**O campo.** A velocidade induzida por um filamento de vórtice de circulação $\Gamma$ vem da lei de Biot–Savart:
+
+$$\mathbf{u}(\mathbf{x}) = \frac{\Gamma}{4\pi} \int_C \frac{d\mathbf{l}' \times (\mathbf{x} - \mathbf{x}')}{\lvert \mathbf{x} - \mathbf{x}' \rvert^{3}}$$
+
+Para um filamento reto e infinito ao longo de $z$, a integral dá um escoamento circular no plano $xy$:
+
+$$u_\theta = \frac{\Gamma}{2\pi r}, \qquad \mathbf{u} = \frac{\Gamma}{2\pi r^{2}}\,(-y,\; x,\; 0), \qquad r = \sqrt{x^2 + y^2}$$
+
+**Raio mínimo.** O campo é singular em $r = 0$ ($\lvert\mathbf{u}\rvert \to \infty$). Os exemplos não desenham setas com
+$r < r_{min}$ (o círculo vermelho), o que também limita a maior velocidade desenhada a
+$\lvert\mathbf{u}\rvert_{max} = \Gamma / (2\pi r_{min})$; com $\Gamma = 1$ e $r_{min} = 0{,}3$, cerca de $0{,}53$. Outra opção, comum em
+CFD, é regularizar o núcleo (vórtice de Rankine ou de Lamb–Oseen) em vez de cortar.
+
+```csharp
+for (double x = -2; x <= 2; x += 0.25)
+    for (double y = -2; y <= 2; y += 0.25)
+    {
+        double r2 = x * x + y * y;
+        if (r2 < rMin * rMin) continue;                 // sem setas dentro do raio mínimo
+        double k = gamma / (2 * Math.PI * r2);          // u = Γ/(2π r²) (−y, x, 0)
+        origins.Add(new Coordinates3D(x, y, 0));
+        vectors.Add(new Coordinates3D(-k * y, k * x, 0));
+    }
+var quiver = plot.Add.Plottable(new Quiver3D(origins.ToArray(), vectors.ToArray()));
+quiver.SizeMode = ArrowSizeMode.Pixels;    // ou Data, com quiver.Scale = 0.6
+quiver.ArrowLengthPx = 18;
+```
+
+**Como o modo em pixels funciona.** A geometria continua em unidades do gráfico, mas é refeita a cada quadro, porque
+depende da câmera. No `Render`, cada origem $\mathbf{o}$ e um ponto a um passo curto $\delta$ na direção
+$\hat{\mathbf{u}}$ são projetados na tela com `rp.Scene.Project(Axes.DataToClip, ...)`. Isso dá quantos pixels uma unidade
+mede naquela direção, e daí o comprimento em unidades do gráfico:
+
+$$s = \frac{\lVert P(\mathbf{o} + \delta\,\hat{\mathbf{u}}) - P(\mathbf{o}) \rVert}{\delta} \;\;[\text{px por unidade}], \qquad L_{dados} = \frac{L_{px}}{s}$$
+
+Setas apontadas para a câmera ($s \approx 0$) são puladas. No modo `Data`, a geometria é montada uma vez só e
+reaproveitada até os dados mudarem (`Invalidate`).
+
 ## Sem a classe base
 
 Para algo muito simples, implemente `IPlottable3D` diretamente:
