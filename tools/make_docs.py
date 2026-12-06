@@ -30,6 +30,7 @@ PAGES = [
     ('getting-started.md', 'Getting started'),
     ('cookbook/README.md', 'Cookbook'),
     ('plottables.md', 'Plottables'),
+    ('colors.md', 'Colors'),
     ('axes.md', 'Axes'),
     ('lighting.md', 'Lighting'),
     ('interaction.md', 'Interaction'),

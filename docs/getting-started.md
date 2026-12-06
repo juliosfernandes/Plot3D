@@ -1,4 +1,4 @@
-[Home](README.md) · **Getting started** · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
+[Home](README.md) · **Getting started** · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Colors](colors.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
 # Getting started
 
@@ -91,7 +91,7 @@ plot.Add.PlaneText("text", origin, right, up, height);            // text lying 
 plot.Add.Plottable(myPlottable);                                  // any IPlottable3D
 ```
 
-See the [plottable catalog](plottables.md) and the [cookbook](cookbook/README.md).
+See the [plottable catalog](plottables.md), [colormaps and palettes](colors.md) and the [cookbook](cookbook/README.md).
 
 ## Saving files
 

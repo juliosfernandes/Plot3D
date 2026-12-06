@@ -8,7 +8,7 @@ ASP.NET Core** or a plain console app.
 
 ### [▶ Try the live demo](https://juliosfernandes.github.io/Plot3D/)
 
-All 67 cookbook recipes run in your browser, on desktop or phone. You can rotate them, pinch-zoom and edit any
+Every cookbook recipe runs in your browser, on desktop or phone. You can rotate them, pinch-zoom and edit any
 property in the inspector.
 
 <table>
@@ -121,6 +121,9 @@ for (int frame = 0; frame < 72; frame++)
 | `Scatter3D` | `Add.Scatter`, `ScatterLine`, `ScatterPoints` | lines and pixel-sized markers, colored by a colormap |
 | `Colorbar`, `Annotation`, `Text3D`, `PlaneText3D` | `Add.Colorbar`, `Add.Annotation`, `Add.Text`, `Add.PlaneText` | colorbars, titles, labels on points, text lying on planes |
 
+Every colormap and palette from ScottPlot 5 is included: 32 colormaps (Viridis, Turbo, the cmocean set, diverging and
+cyclic maps...) and 25 palettes, plus reversed and custom ones. See [Colormaps and palettes](docs/colors.md).
+
 And as examples of custom plottables: `Quiver3D` (vector fields, with arrows sized in pixels or in model units) and
 `Bubble3D` (position, color and size: five dimensions per sample).
 
@@ -141,8 +144,9 @@ SDK-style and build with `dotnet build`.
 | | |
 |---|---|
 | [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
-| [**Cookbook**](docs/cookbook/README.md) | 67 recipes with code and figure, in 13 categories |
+| [**Cookbook**](docs/cookbook/README.md) | 74 recipes with code and figure, in 14 categories |
 | [Plottables](docs/plottables.md) | every built-in plottable and its properties |
+| [Colormaps and palettes](docs/colors.md) | 32 colormaps and 25 palettes (the same as ScottPlot), custom and reversed colormaps |
 | [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
 | [Lighting](docs/lighting.md) | camera-attached or fixed light, ambient, unlit surfaces |
 | [Interaction](docs/interaction.md) | mouse, keyboard and touch, exact pan and zoom, hit testing, selection, hover |
@@ -156,7 +160,7 @@ SDK-style and build with `dotnet build`.
 ## Cookbook
 
 <!-- cookbook:begin -->
-67 recipes in 13 categories. Click a figure to see its code.
+74 recipes in 14 categories. Click a figure to see its code.
 
 **[Quickstart](docs/cookbook/quickstart.md)**
 
@@ -222,6 +226,13 @@ SDK-style and build with `dotnet build`.
 
 <table>
 <tr><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-legend"><img src="docs/images/cookbook/legend-colorbar-legend.png" width="200" alt="Legend"><br><sub>Legend</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-colorbar"><img src="docs/images/cookbook/legend-colorbar-colorbar.png" width="200" alt="Colorbar with a title"><br><sub>Colorbar with a title</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-colorbar-for-line"><img src="docs/images/cookbook/legend-colorbar-colorbar-for-line.png" width="200" alt="Colorbar for a line"><br><sub>Colorbar for a line</sub></a></td></tr>
+</table>
+
+**[Colormaps and palettes](docs/cookbook/colors.md)**
+
+<table>
+<tr><td align="center" valign="top"><a href="docs/cookbook/colors.md#colors-sequential"><img src="docs/images/cookbook/colors-sequential.png" width="200" alt="Sequential colormaps"><br><sub>Sequential colormaps</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/colors.md#colors-diverging-and-others"><img src="docs/images/cookbook/colors-diverging-and-others.png" width="200" alt="Diverging, cyclic and rainbow colormaps"><br><sub>Diverging, cyclic and rainbow colormaps</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/colors.md#colors-diverging"><img src="docs/images/cookbook/colors-diverging.png" width="200" alt="Diverging colormap with a centered range"><br><sub>Diverging colormap with a centered range</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/colors.md#colors-reversed-colormap"><img src="docs/images/cookbook/colors-reversed-colormap.png" width="200" alt="Reversed colormap"><br><sub>Reversed colormap</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/colors.md#colors-custom-stepped"><img src="docs/images/cookbook/colors-custom-stepped.png" width="200" alt="Custom colormap with hard steps"><br><sub>Custom colormap with hard steps</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/colors.md#colors-all-palettes"><img src="docs/images/cookbook/colors-all-palettes.png" width="200" alt="Palettes"><br><sub>Palettes</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/colors.md#colors-using-apalette"><img src="docs/images/cookbook/colors-using-apalette.png" width="200" alt="Choosing the palette of new plottables"><br><sub>Choosing the palette of new plottables</sub></a></td></tr>
 </table>
 
 **[Custom plottables](docs/cookbook/custom.md)**

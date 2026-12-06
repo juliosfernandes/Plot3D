@@ -1,4 +1,4 @@
-**Home** · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
+**Home** · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Colors](colors.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
 # Plot3D documentation
 
@@ -28,6 +28,7 @@ WinForms, Avalonia, the browser or a console app.
 | [Getting started](getting-started.md) | Requirements, which projects to reference, the WinForms control, your first plot, saving files |
 | [Cookbook](cookbook/README.md) | Recipes with code and figure: surfaces, parametric surfaces, meshes, points, axes, camera, lighting, text, legend, custom plottables, CFD, typed functions |
 | [Plottables](plottables.md) | The built-in plottables and their properties |
+| [Colormaps and palettes](colors.md) | The 32 colormaps and 25 palettes, how to choose one, reversed and custom colormaps |
 | [Axes](axes.md) | MATLAB/matplotlib styles, ticks, grids, box, limits, autoscale, equal scale, fill modes, colorbar, legend |
 | [Lighting](lighting.md) | Camera-attached or fixed light, ambient light, unlit surfaces, how each backend shades |
 | [Interaction](interaction.md) | Mouse, keyboard and touch, exact pan and zoom, hit testing with occlusion, selection, hover, custom responses |

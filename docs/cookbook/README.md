@@ -1,8 +1,8 @@
-[Home](../README.md) · [Getting started](../getting-started.md) · **Cookbook** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **Cookbook** · [Plottables](../plottables.md) · [Colors](../colors.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
 # Cookbook
 
-67 recipes in 13 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+74 recipes in 14 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
@@ -14,6 +14,7 @@
 - [Lighting](lighting.md) — One directional light (plot.Lighting) attached to the camera or fixed in the scene, per-surface ambient light, and unlit surfaces.
 - [Text](text.md) — A title, annotations in screen coordinates, labels pinned to 3D points, and text lying on planes.
 - [Legend and colorbar](legend-colorbar.md) — A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.
+- [Colormaps and palettes](colors.md) — The 32 colormaps and 25 palettes of ScottPlot 5, reversed and custom colormaps, and choosing the colors new plottables get.
 - [Custom plottables](custom.md) — How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.
 - [CFD and geometry](cfd.md) — Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.
 - [Typed functions](expression.md) — ExpressionSurface3D: z = f(x, y) written as text ('sinc(sqrt(x^2 + y^2))') and compiled by AlgebraicParser; the expression, domain and resolution stay editable.
@@ -85,6 +86,14 @@
 
 <table>
 <tr><td align="center" valign="top"><a href="legend-colorbar.md#legend-colorbar-legend"><img src="../images/cookbook/legend-colorbar-legend.png" width="250" alt="Legend"><br><sub>Legend</sub></a></td><td align="center" valign="top"><a href="legend-colorbar.md#legend-colorbar-colorbar"><img src="../images/cookbook/legend-colorbar-colorbar.png" width="250" alt="Colorbar with a title"><br><sub>Colorbar with a title</sub></a></td><td align="center" valign="top"><a href="legend-colorbar.md#legend-colorbar-colorbar-for-line"><img src="../images/cookbook/legend-colorbar-colorbar-for-line.png" width="250" alt="Colorbar for a line"><br><sub>Colorbar for a line</sub></a></td></tr>
+</table>
+
+## [Colormaps and palettes](colors.md)
+
+<table>
+<tr><td align="center" valign="top"><a href="colors.md#colors-sequential"><img src="../images/cookbook/colors-sequential.png" width="250" alt="Sequential colormaps"><br><sub>Sequential colormaps</sub></a></td><td align="center" valign="top"><a href="colors.md#colors-diverging-and-others"><img src="../images/cookbook/colors-diverging-and-others.png" width="250" alt="Diverging, cyclic and rainbow colormaps"><br><sub>Diverging, cyclic and rainbow colormaps</sub></a></td><td align="center" valign="top"><a href="colors.md#colors-diverging"><img src="../images/cookbook/colors-diverging.png" width="250" alt="Diverging colormap with a centered range"><br><sub>Diverging colormap with a centered range</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="colors.md#colors-reversed-colormap"><img src="../images/cookbook/colors-reversed-colormap.png" width="250" alt="Reversed colormap"><br><sub>Reversed colormap</sub></a></td><td align="center" valign="top"><a href="colors.md#colors-custom-stepped"><img src="../images/cookbook/colors-custom-stepped.png" width="250" alt="Custom colormap with hard steps"><br><sub>Custom colormap with hard steps</sub></a></td><td align="center" valign="top"><a href="colors.md#colors-all-palettes"><img src="../images/cookbook/colors-all-palettes.png" width="250" alt="Palettes"><br><sub>Palettes</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="colors.md#colors-using-apalette"><img src="../images/cookbook/colors-using-apalette.png" width="250" alt="Choosing the palette of new plottables"><br><sub>Choosing the palette of new plottables</sub></a></td></tr>
 </table>
 
 ## [Custom plottables](custom.md)

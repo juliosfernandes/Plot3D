@@ -73,7 +73,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(11, "custom", "Custom plottables", "How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.")]
+    [CookbookCategory(12, "custom", "Custom plottables", "How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.")]
     public static class CustomPlottables
     {
         [Recipe("Quiver3D: velocity field of a vortex", "A user plottable (arrows colored by |u|) with hit testing, hover and a colorbar, added with plot.Add.Plottable.")]
@@ -208,7 +208,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(12, "cfd", "CFD and geometry", "Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.")]
+    [CookbookCategory(13, "cfd", "CFD and geometry", "Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.")]
     public static class Cfd
     {
         [Recipe("NACA 0012 wing with Cp", "A chord × span grid (both half-wings) with ColorValues = Cp; the Cp is illustrative (thin airfoil × elliptic loading).")]

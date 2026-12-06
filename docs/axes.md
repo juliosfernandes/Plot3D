@@ -1,4 +1,4 @@
-[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · **Axes** · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Colors](colors.md) · **Axes** · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
 # Axes, ticks, grids, legend and colorbar
 
@@ -99,7 +99,7 @@ colorbar.BarWidth = 16;
 ```
 
 The colorbar uses the source's colormap and color range (`IHasColorAxis`), is as tall as the plot area and reserves
-room on the right.
+room on the right. See [Colormaps and palettes](colors.md) to choose the colormap.
 
 <table><tr>
 <td><img src="images/cookbook/legend-colorbar-legend.png" width="380" alt="legend"></td>

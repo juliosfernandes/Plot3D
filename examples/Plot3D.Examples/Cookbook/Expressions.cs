@@ -52,7 +52,7 @@ namespace Plot3D.Examples
         }
     }
 
-    [CookbookCategory(13, "expression", "Typed functions", "ExpressionSurface3D: z = f(x, y) written as text ('sinc(sqrt(x^2 + y^2))') and compiled by AlgebraicParser; the expression, domain and resolution stay editable.")]
+    [CookbookCategory(14, "expression", "Typed functions", "ExpressionSurface3D: z = f(x, y) written as text ('sinc(sqrt(x^2 + y^2))') and compiled by AlgebraicParser; the expression, domain and resolution stay editable.")]
     public static class Expressions
     {
         private static ExpressionSurface3D Show(Plot plot, string preset, IColormap colormap, float elevation = 30)

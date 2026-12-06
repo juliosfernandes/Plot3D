@@ -1,4 +1,4 @@
-[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · **Plottables** · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · **Plottables** · [Colors](colors.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
 # Plottables
 
@@ -23,7 +23,7 @@ A regular grid in X and Y (spacing can be non-uniform). NaN values leave holes.
 
 | Property | Effect |
 |---|---|
-| `Colormap`, `ColormapRange` | color by height; optional fixed range |
+| `Colormap`, `ColormapRange` | color by height through any [colormap](colors.md); optional fixed range |
 | `SolidColor` | a single color (ignores the colormap) |
 | `Opacity` | below 1 enables transparency sorting |
 | `Ambient`, `IsLit` | ambient light (0–1) and lighting on/off (see [Lighting](lighting.md)) |
