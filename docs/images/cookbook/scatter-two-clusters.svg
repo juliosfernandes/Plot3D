@@ -369,41 +369,41 @@
   <line x1="85" y1="321.72" x2="74.3" y2="319.77" stroke-linecap="round" stroke="#262626" stroke-width="1" />
   <line x1="85" y1="263.39" x2="74.3" y2="261.44" stroke-linecap="round" stroke="#262626" stroke-width="1" />
   <line x1="85" y1="205.06" x2="74.3" y2="203.11" stroke-linecap="round" stroke="#262626" stroke-width="1" />
-  <polygon points="708,10 790,10 790,70" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
-  <polygon points="708,10 790,70 708,70" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
-  <line x1="708" y1="10" x2="790" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <line x1="790" y1="10" x2="790" y2="70" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <line x1="790" y1="70" x2="708" y2="70" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <line x1="708" y1="70" x2="708" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <polygon points="716,23 728,23 728,35" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="716,23 728,35 716,35" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="716,45 728,45 728,57" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="716,45 728,57 716,57" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="710,10 790,10 790,66" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
+  <polygon points="710,10 790,66 710,66" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
+  <line x1="710" y1="10" x2="790" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <line x1="790" y1="10" x2="790" y2="66" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <line x1="790" y1="66" x2="710" y2="66" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <line x1="710" y1="66" x2="710" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <polygon points="718,22 730,22 730,34" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="718,22 730,34 718,34" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="718,42 730,42 730,54" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="718,42 730,54 718,54" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
   <line x1="53" y1="547" x2="82.98" y2="555.65" stroke-linecap="round" stroke="#D62728" stroke-width="2" />
   <line x1="53" y1="547" x2="70.31" y2="532.01" stroke-linecap="round" stroke="#2CA02C" stroke-width="2" />
   <line x1="53" y1="547" x2="53" y2="517.02" stroke-linecap="round" stroke="#1F77B4" stroke-width="2" />
-  <text x="82.97" y="460.9" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">-2</text>
-  <text x="159.14" y="474.83" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">-1</text>
-  <text x="235.32" y="488.76" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">0</text>
-  <text x="311.5" y="502.7" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">1</text>
-  <text x="387.67" y="516.63" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">2</text>
-  <text x="463.85" y="530.56" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">3</text>
-  <text x="260.56" y="511.94" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">X</text>
-  <text x="560.37" y="514.67" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">-1</text>
-  <text x="611.29" y="486.73" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">0</text>
-  <text x="662.22" y="458.79" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">1</text>
-  <text x="713.14" y="430.85" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">2</text>
-  <text x="764.06" y="402.9" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">3</text>
-  <text x="675.7" y="469.39" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Y</text>
-  <text x="70.37" y="435.71" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-2</text>
-  <text x="70.37" y="377.38" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-1</text>
-  <text x="70.37" y="319.05" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">0</text>
-  <text x="70.37" y="260.72" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">1</text>
-  <text x="70.37" y="202.39" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">2</text>
-  <text transform="matrix(0 -0.21875 0.21875 0 37.5 307.46)" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="64" text-anchor="middle" dominant-baseline="central" fill="#1E1E1E">Z</text>
-  <text x="736" y="29" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Classe A</text>
-  <text x="736" y="51" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Classe B</text>
-  <text x="88.37" y="557.21" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#D62728">X</text>
-  <text x="73.42" y="529.31" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#2CA02C">Y</text>
-  <text x="53" y="511.63" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#1F77B4">Z</text>
+  <text x="82.97" y="460.9" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">-2</text>
+  <text x="159.14" y="474.83" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">-1</text>
+  <text x="235.32" y="488.76" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">0</text>
+  <text x="311.5" y="502.7" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">1</text>
+  <text x="387.67" y="516.63" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">2</text>
+  <text x="463.85" y="530.56" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">3</text>
+  <text x="262.17" y="511.05" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14" text-anchor="end" dominant-baseline="hanging" fill="#1E1E1E">X</text>
+  <text x="560.37" y="514.67" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">-1</text>
+  <text x="611.29" y="486.73" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">0</text>
+  <text x="662.22" y="458.79" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">1</text>
+  <text x="713.14" y="430.85" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">2</text>
+  <text x="764.06" y="402.9" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">3</text>
+  <text x="674.38" y="469.15" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Y</text>
+  <text x="70.37" y="435.71" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-2</text>
+  <text x="70.37" y="377.38" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-1</text>
+  <text x="70.37" y="319.05" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">0</text>
+  <text x="70.37" y="260.72" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">1</text>
+  <text x="70.37" y="202.39" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">2</text>
+  <text transform="matrix(0 -0.21875 0.21875 0 38.82 307.7)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="64" text-anchor="middle" dominant-baseline="central" fill="#1E1E1E">Z</text>
+  <text x="738" y="28" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Class A</text>
+  <text x="738" y="48" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Class B</text>
+  <text x="88.37" y="557.21" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#D62728">X</text>
+  <text x="73.42" y="529.31" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#2CA02C">Y</text>
+  <text x="53" y="511.63" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#1F77B4">Z</text>
 </svg>

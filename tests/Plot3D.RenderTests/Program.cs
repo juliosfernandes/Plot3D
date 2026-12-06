@@ -116,7 +116,7 @@ namespace Plot3D.RenderTests
             var bowl = plot.Add.Function((x, y) => 0.05 * (x * x + y * y), -4, 4, -4, 4, 30, 30);
             bowl.SolidColor = new Color(214, 39, 40);
             bowl.Opacity = 0.4f;
-            bowl.LegendText = "Paraboloide 40%";
+            bowl.LegendText = "Paraboloid 40%";
 
             int n = 120;
             var xs = new double[n];
@@ -395,7 +395,7 @@ namespace Plot3D.RenderTests
                 plot.Legend.IsVisible = false;
 
                 // 2D screen text
-                var title = plot.Add.Annotation("Textos: tela (2D), ponto 3D (billboard) e plano 3D", Alignment.UpperCenter);
+                var title = plot.Add.Annotation("Text: screen (2D), 3D point (billboard) and 3D plane", Alignment.UpperCenter);
                 title.FontSize = 16;
                 var note = plot.Add.Annotation("annotation in the lower right corner", Alignment.LowerRight);
                 note.FontSize = 12;
@@ -411,9 +411,9 @@ namespace Plot3D.RenderTests
                 hidden.FontColor = new Color(200, 0, 0);
 
                 // text lying in planes (data coordinates, rotates/foreshortens with the camera)
-                var floor = plot.Add.PlaneText("plano z = −1,1 (piso)", new Coordinates3D(-2.9, -3.0, -1.09), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.45);
+                var floor = plot.Add.PlaneText("plane z = −1.1 (floor)", new Coordinates3D(-2.9, -3.0, -1.09), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.45);
                 floor.FontColor = new Color(31, 119, 180);
-                var wall = plot.Add.PlaneText("plano x = −3,3 (parede)", new Coordinates3D(-3.29, -2.6, 0.6), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 0.18);
+                var wall = plot.Add.PlaneText("plane x = −3.3 (wall)", new Coordinates3D(-3.29, -2.6, 0.6), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 0.18);
                 wall.FontColor = new Color(214, 39, 40);
 
                 plot.Camera.Azimuth = azimuth;

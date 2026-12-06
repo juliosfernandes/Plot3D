@@ -174,59 +174,59 @@
   <line x1="85" y1="311.99" x2="68.12" y2="311.99" stroke-linecap="round" stroke="#262626" stroke-width="1" />
   <line x1="85" y1="214.02" x2="68.12" y2="214.02" stroke-linecap="round" stroke="#262626" stroke-width="1" />
   <line x1="85" y1="116.04" x2="68.12" y2="116.04" stroke-linecap="round" stroke="#262626" stroke-width="1" />
-  <polygon points="665,10 790,10 790,246" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
-  <polygon points="665,10 790,246 665,246" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
-  <line x1="665" y1="10" x2="790" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <line x1="790" y1="10" x2="790" y2="246" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <line x1="790" y1="246" x2="665" y2="246" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <line x1="665" y1="246" x2="665" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
-  <polygon points="673,23 685,23 685,35" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,23 685,35 673,35" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,45 685,45 685,57" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,45 685,57 673,57" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,67 685,67 685,79" fill="#2CA02C" stroke="#2CA02C" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,67 685,79 673,79" fill="#2CA02C" stroke="#2CA02C" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,89 685,89 685,101" fill="#D62728" stroke="#D62728" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,89 685,101 673,101" fill="#D62728" stroke="#D62728" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,111 685,111 685,123" fill="#9467BD" stroke="#9467BD" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,111 685,123 673,123" fill="#9467BD" stroke="#9467BD" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,133 685,133 685,145" fill="#8C564B" stroke="#8C564B" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,133 685,145 673,145" fill="#8C564B" stroke="#8C564B" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,155 685,155 685,167" fill="#E377C2" stroke="#E377C2" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,155 685,167 673,167" fill="#E377C2" stroke="#E377C2" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,177 685,177 685,189" fill="#7F7F7F" stroke="#7F7F7F" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,177 685,189 673,189" fill="#7F7F7F" stroke="#7F7F7F" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,199 685,199 685,211" fill="#BCBD22" stroke="#BCBD22" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,199 685,211 673,211" fill="#BCBD22" stroke="#BCBD22" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,221 685,221 685,233" fill="#17BECF" stroke="#17BECF" stroke-width="0.5" stroke-linejoin="round" />
-  <polygon points="673,221 685,233 673,233" fill="#17BECF" stroke="#17BECF" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="663,10 790,10 790,226" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
+  <polygon points="663,10 790,226 663,226" fill="#FFFFFF" fill-opacity="0.902" shape-rendering="crispEdges" />
+  <line x1="663" y1="10" x2="790" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <line x1="790" y1="10" x2="790" y2="226" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <line x1="790" y1="226" x2="663" y2="226" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <line x1="663" y1="226" x2="663" y2="10" stroke-linecap="round" stroke="#000000" stroke-width="1" stroke-opacity="0.471" />
+  <polygon points="671,22 683,22 683,34" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,22 683,34 671,34" fill="#1F77B4" stroke="#1F77B4" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,42 683,42 683,54" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,42 683,54 671,54" fill="#FF7F0E" stroke="#FF7F0E" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,62 683,62 683,74" fill="#2CA02C" stroke="#2CA02C" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,62 683,74 671,74" fill="#2CA02C" stroke="#2CA02C" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,82 683,82 683,94" fill="#D62728" stroke="#D62728" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,82 683,94 671,94" fill="#D62728" stroke="#D62728" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,102 683,102 683,114" fill="#9467BD" stroke="#9467BD" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,102 683,114 671,114" fill="#9467BD" stroke="#9467BD" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,122 683,122 683,134" fill="#8C564B" stroke="#8C564B" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,122 683,134 671,134" fill="#8C564B" stroke="#8C564B" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,142 683,142 683,154" fill="#E377C2" stroke="#E377C2" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,142 683,154 671,154" fill="#E377C2" stroke="#E377C2" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,162 683,162 683,174" fill="#7F7F7F" stroke="#7F7F7F" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,162 683,174 671,174" fill="#7F7F7F" stroke="#7F7F7F" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,182 683,182 683,194" fill="#BCBD22" stroke="#BCBD22" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,182 683,194 671,194" fill="#BCBD22" stroke="#BCBD22" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,202 683,202 683,214" fill="#17BECF" stroke="#17BECF" stroke-width="0.5" stroke-linejoin="round" />
+  <polygon points="671,202 683,214 671,214" fill="#17BECF" stroke="#17BECF" stroke-width="0.5" stroke-linejoin="round" />
   <line x1="53" y1="547" x2="87.62" y2="547" stroke-linecap="round" stroke="#D62728" stroke-width="2" />
   <line x1="53" y1="547" x2="53" y2="547" stroke-linecap="round" stroke="#2CA02C" stroke-width="2" />
   <line x1="53" y1="547" x2="53" y2="512.38" stroke-linecap="round" stroke="#1F77B4" stroke-width="2" />
-  <text x="115.68" y="24.13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">0</text>
-  <text x="238.41" y="24.13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">1</text>
-  <text x="361.14" y="24.13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">2</text>
-  <text x="483.86" y="24.13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">3</text>
-  <text x="606.59" y="24.13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">4</text>
-  <text x="729.32" y="24.13" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">5</text>
-  <text x="422.5" y="-1.87" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">X</text>
-  <text x="64.12" y="507.95" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-10</text>
-  <text x="64.12" y="409.97" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-8</text>
-  <text x="64.12" y="311.99" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-6</text>
-  <text x="64.12" y="214.02" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-4</text>
-  <text x="64.12" y="116.04" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-2</text>
-  <text transform="matrix(0 -0.21875 0.21875 0 27.72 287.5)" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="64" text-anchor="middle" dominant-baseline="central" fill="#1E1E1E">Z</text>
-  <text x="693" y="29" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledCircle</text>
-  <text x="693" y="51" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenCircle</text>
-  <text x="693" y="73" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledSquare</text>
-  <text x="693" y="95" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenSquare</text>
-  <text x="693" y="117" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledDiamond</text>
-  <text x="693" y="139" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenDiamond</text>
-  <text x="693" y="161" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledTriangleUp</text>
-  <text x="693" y="183" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenTriangleUp</text>
-  <text x="693" y="205" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Cross</text>
-  <text x="693" y="227" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Eks</text>
-  <text x="93.85" y="547" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#D62728">X</text>
-  <text x="53" y="547" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#2CA02C">Y</text>
-  <text x="53" y="506.15" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#1F77B4">Z</text>
+  <text x="115.68" y="24.13" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">0</text>
+  <text x="238.41" y="24.13" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">1</text>
+  <text x="361.14" y="24.13" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">2</text>
+  <text x="483.86" y="24.13" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">3</text>
+  <text x="606.59" y="24.13" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">4</text>
+  <text x="729.32" y="24.13" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">5</text>
+  <text x="422.5" y="0.13" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="text-after-edge" fill="#1E1E1E">X</text>
+  <text x="64.12" y="507.95" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-10</text>
+  <text x="64.12" y="409.97" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-8</text>
+  <text x="64.12" y="311.99" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-6</text>
+  <text x="64.12" y="214.02" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-4</text>
+  <text x="64.12" y="116.04" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#1E1E1E">-2</text>
+  <text transform="matrix(0 -0.21875 0.21875 0 27.72 287.5)" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="64" text-anchor="middle" dominant-baseline="central" fill="#1E1E1E">Z</text>
+  <text x="691" y="28" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledCircle</text>
+  <text x="691" y="48" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenCircle</text>
+  <text x="691" y="68" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledSquare</text>
+  <text x="691" y="88" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenSquare</text>
+  <text x="691" y="108" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledDiamond</text>
+  <text x="691" y="128" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenDiamond</text>
+  <text x="691" y="148" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">FilledTriangleUp</text>
+  <text x="691" y="168" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">OpenTriangleUp</text>
+  <text x="691" y="188" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Cross</text>
+  <text x="691" y="208" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="start" dominant-baseline="central" fill="#1E1E1E">Eks</text>
+  <text x="93.85" y="547" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#D62728">X</text>
+  <text x="53" y="547" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#2CA02C">Y</text>
+  <text x="53" y="506.15" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#1F77B4">Z</text>
 </svg>
