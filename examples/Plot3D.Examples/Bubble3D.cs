@@ -87,6 +87,7 @@ namespace Plot3D.Examples
                 Lit = true,
                 NormalScale = Axes.NormalScale,
                 LightDirection = Axes.Scene.LightDirection,
+                ViewDirection = Axes.Scene.ViewDirection,
                 Ambient = Ambient,
                 Opacity = Opacity,
                 Depth = Opacity < 1f ? DepthMode.ReadOnly : DepthMode.Normal,
