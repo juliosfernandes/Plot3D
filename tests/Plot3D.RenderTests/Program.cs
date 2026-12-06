@@ -45,6 +45,7 @@ namespace Plot3D.RenderTests
             PanZoomAnchoring();
             HitTestOcclusion();
             CookbookFigures(outDir);
+            BuiltInTextMetricsCheck();
             Headless(outDir);
 
             Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED");
@@ -891,6 +892,20 @@ namespace Plot3D.RenderTests
                 failures++;
                 Console.WriteLine("headless: EXCEPTION {0}", ex);
             }
+        }
+
+        /// <summary>Built-in text measurement (no System.Drawing): known Arial advance widths.</summary>
+        private static void BuiltInTextMetricsCheck()
+        {
+            var measurer = new Plot3D.Rendering.BuiltInTextMeasurer();
+            PixelSize hello = measurer.Measure("Hello", 100);           // H e l l o = 1479+1139+455+455+1139 = 4667 / 2048 em
+            PixelSize empty = measurer.Measure("", 12);
+            PixelSize accents = measurer.Measure("Ação α₃ −1", 14);
+            Console.WriteLine("text metrics: Hello@100 = {0}x{1}, accents@14 = {2}x{3}", hello.Width, hello.Height, accents.Width, accents.Height);
+            Check("text metrics", "Hello@100 is 228 px wide (+2 padding)", hello.Width == 230);
+            Check("text metrics", "line height = (ascent + descent) at 100 px", hello.Height == 114);
+            Check("text metrics", "empty text", empty.Width == 0 && empty.Height == 0);
+            Check("text metrics", "accents, Greek, subscripts, minus are measured", accents.Width > 40);
         }
 
         private static void Check(string name, string what, bool ok)

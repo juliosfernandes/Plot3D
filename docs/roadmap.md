@@ -68,7 +68,8 @@ Tamanhos: P (pequeno), M (médio), G (grande).
      triângulo e uma malha com o shader atual;
   2. StbTrueTypeSharp (C# puro, netstandard2.0) gerando um atlas de fonte;
   3. projeto `Plot3D.Standard.csproj` SDK-style compilando os fontes atuais pelo `dotnet build` no CI.
-- **Fonte embutida** de licença livre (ex.: DejaVu Sans) para o texto sair igual em todos os backends.
+- **Fonte embutida**: Liberation Sans (SIL OFL 1.1, mesmas larguras do Arial) para o texto sair igual em todos
+  os backends. Feito para o núcleo: tabela de larguras gerada por `tools/gen_text_metrics.py`.
 
 ### Fase 1 — Núcleo neutro (G, quebra a API)
 
@@ -76,11 +77,12 @@ Tamanhos: P (pequeno), M (médio), G (grande).
    `System.Numerics.Vectors` no net461). A convenção é a mesma do OpenTK 3 (vetor-linha, `v * M`), o que reduz
    o risco. `Vector3d` → `Coordinates3D` (já existe). `LookAt` e projeções → `Matrix4x4.CreateLookAt` etc., com
    testes unitários comparando com as matrizes atuais.
-2. **Texto sem System.Drawing**: interface `ITextMeasurer`; o núcleo traz a tabela de larguras da fonte
-   embutida (SVG headless sem nada instalado); o Skia fornece medição exata. As conversões
+2. **Texto sem System.Drawing** *(feito)*: interface `ITextMeasurer`; o núcleo mede com a tabela da
+   Liberation Sans (`BuiltInTextMeasurer`) e o SVG declara `Arial, Liberation Sans, …`; o Skia mede com a própria
+   fonte; o OpenGL usa `GdiTextMeasurer` (System.Drawing), que vai junto com ele para `Plot3D.OpenGL`. As conversões
    `Color` ↔ `System.Drawing.Color` vão para o pacote WinForms.
 3. **OpenGL fora do núcleo**: `Rendering/OpenGL` → projeto `Plot3D.OpenGL`. O `RenderManager.Backend` deixa
-   de ter o GL como padrão; o controle injeta o backend.
+   de ter o GL como padrão; o controle injeta o backend *(feito: o `FormsPlot3D` cria o `OpenGlBackend`)*.
 4. **Alvos**: net461 (formato antigo) e netstandard2.0 (SDK-style), C# 7.3.
 
 **Pronto quando**: o núcleo compila sem OpenTK e sem System.Drawing; os testes numéricos passam; as imagens
