@@ -181,7 +181,7 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - name: Install the wasm-tools workload (native SkiaSharp linking)
-        run: dotnet workload install wasm-tools
+        run: dotnet workload install wasm-tools wasm-tools-net8
       - name: Publish the Blazor demo
         run: dotnet publish demo/Plot3D.Blazor.Demo/Plot3D.Blazor.Demo.csproj -c Release -o blazor-publish
       - name: Open it in headless Chromium (screenshots, frame times, mouse rotation)
