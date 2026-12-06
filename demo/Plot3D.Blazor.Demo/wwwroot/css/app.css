@@ -27,7 +27,7 @@ header .title { margin: 0; font-size: 1.1rem; }
 .plot-wrap { position: relative; flex: 1; min-height: 300px; }
 .plot3d-view { background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; overflow: hidden; }
 /* frame time: fixed size, over the plot, never moves the layout */
-.stats { position: absolute; top: 8px; left: 8px; width: 4.5em; padding: 2px 6px; border-radius: 4px; text-align: right;
+.stats { position: absolute; top: 8px; left: 8px; width: 5.5em; white-space: nowrap; overflow: hidden; padding: 2px 6px; border-radius: 4px; text-align: right;
          font-size: .72rem; font-variant-numeric: tabular-nums; color: #888; background: rgba(255,255,255,.75); pointer-events: none; }
 .description { color: #555; font-size: .9rem; margin: .6rem 0 0; }
 .bottom-bar { display: none; }
@@ -40,8 +40,8 @@ header .title { margin: 0; font-size: 1.1rem; }
     header .title { font-size: 1rem; width: 100%; }
     .hint.desktop { display: none; }
     .hint.mobile { display: inline; font-size: .78rem; }
-    /* about square (a little wider than tall), never taller than the screen above the bar */
-    .plot-wrap { flex: none; width: 100%; aspect-ratio: 1 / 0.9; max-height: calc(100vh - 170px); min-height: 0; }
+    /* square, never taller than the screen above the bar */
+    .plot-wrap { flex: none; width: 100%; aspect-ratio: 1 / 1; max-height: calc(100vh - 170px); min-height: 0; }
     .description { font-size: .85rem; }
 
     aside { position: fixed; left: 0; right: 0; bottom: 0; top: 15vh; z-index: 30; border-right: 0; border-radius: 14px 14px 0 0;
