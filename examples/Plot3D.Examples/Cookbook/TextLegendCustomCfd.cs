@@ -167,6 +167,15 @@ namespace Plot3D.Examples.Recipes
             quiver.SizeMode = ArrowSizeMode.Data;
             quiver.Scale = 0.6;   // the longest arrow (at the minimum radius) is |u|max × 0.6 ≈ 0.32 units
         }
+
+        [Recipe("Vórtice de Biot–Savart: pixels proporcionais a |u|", "Quiver3D com SizeMode = Pixels e PixelLengthByMagnitude: a seta mais rápida tem 28 px e as outras |u|/|u|max disso, em qualquer zoom.")]
+        public static void BiotSavartPixelsByMagnitude(Plot plot)
+        {
+            Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
+            quiver.SizeMode = ArrowSizeMode.Pixels;
+            quiver.ArrowLengthPx = 28;
+            quiver.PixelLengthByMagnitude = true;
+        }
     }
 
     [CookbookCategory(12, "cfd", "CFD e geometria", "Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.")]

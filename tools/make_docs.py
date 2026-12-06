@@ -205,6 +205,30 @@ def write_index(categories):
     open(os.path.join(COOKBOOK, 'README.md'), 'w', encoding='utf-8').write('\n'.join(lines))
 
 
+def write_readme_gallery(categories):
+    """Every recipe, by category, in the repository README (between the cookbook markers), and the counts."""
+    path = os.path.join(ROOT, 'README.md')
+    text = open(path, encoding='utf-8').read()
+    total = sum(len(c['recipes']) for c in categories)
+    lines = ['<!-- cookbook:begin -->',
+             '%d receitas em %d categorias; clique numa figura para ver o código.' % (total, len(categories)), '']
+    for c in categories:
+        lines.append('**[%s](docs/cookbook/%s.md)**' % (c['title'], c['slug']))
+        lines.append('')
+        cells = ['<a href="docs/cookbook/%s.md#%s"><img src="docs/images/cookbook/%s.png" width="200" alt="%s"><br><sub>%s</sub></a>'
+                 % (c['slug'], r['slug'], r['slug'], r['title'], r['title']) for r in c['recipes']]
+        lines.append('<table>')
+        for i in range(0, len(cells), 4):
+            lines.append('<tr>' + ''.join('<td align="center" valign="top">%s</td>' % cell for cell in cells[i:i + 4]) + '</tr>')
+        lines.append('</table>')
+        lines.append('')
+    lines.append('<!-- cookbook:end -->')
+    text = re.sub(r'<!-- cookbook:begin -->.*?<!-- cookbook:end -->', lambda m: '\n'.join(lines), text, flags=re.S)
+    text = re.sub(r'\d+ receitas com código e figura, em \d+ categorias',
+                  '%d receitas com código e figura, em %d categorias' % (total, len(categories)), text)
+    open(path, 'w', encoding='utf-8').write(text)
+
+
 def main():
     render_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'render-output')
     os.makedirs(COOKBOOK, exist_ok=True)
@@ -213,6 +237,7 @@ def main():
     for c in categories:
         write_category(c, categories)
     write_index(categories)
+    write_readme_gallery(categories)
     update_page_navs()
     missing = [r['slug'] for c in categories for r in c['recipes'] if not os.path.exists(os.path.join(IMAGES, r['slug'] + '.png'))]
     print('%d categories, %d recipes; missing figures: %s' % (len(categories), sum(len(c['recipes']) for c in categories), missing or 'none'))

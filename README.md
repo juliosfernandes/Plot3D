@@ -106,28 +106,10 @@ plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 | [CFD e geometria](docs/cfd.md) | escala preservada, cor por campo escalar, malhas de painéis |
 | [Roadmap](docs/roadmap.md) | OpenGL separado; Linux, macOS, WPF nativo, Avalonia, Blazor e MAUI |
 
-### Cookbook por categoria
+### Cookbook completo
 
-<table>
-<tr>
-<td align="center"><a href="docs/cookbook/quickstart.md"><img src="docs/images/cookbook/quickstart-combined.png" width="200"><br>Primeiros passos</a></td>
-<td align="center"><a href="docs/cookbook/surfaces.md"><img src="docs/images/cookbook/surfaces-jet-with-edges.png" width="200"><br>Superfícies</a></td>
-<td align="center"><a href="docs/cookbook/parametric.md"><img src="docs/images/cookbook/parametric-vase.png" width="200"><br>Paramétricas</a></td>
-<td align="center"><a href="docs/cookbook/trisurface.md"><img src="docs/images/cookbook/trisurface-explicit-triangles.png" width="200"><br>Malhas de triângulos</a></td>
-</tr>
-<tr>
-<td align="center"><a href="docs/cookbook/scatter.md"><img src="docs/images/cookbook/scatter-two-clusters.png" width="200"><br>Pontos e linhas</a></td>
-<td align="center"><a href="docs/cookbook/axes.md"><img src="docs/images/cookbook/axes-minor-ticks-and-grid.png" width="200"><br>Eixos e grades</a></td>
-<td align="center"><a href="docs/cookbook/camera.md"><img src="docs/images/cookbook/camera-top-view.png" width="200"><br>Câmera e vistas</a></td>
-<td align="center"><a href="docs/cookbook/text.md"><img src="docs/images/cookbook/text-plane-text.png" width="200"><br>Textos</a></td>
-</tr>
-<tr>
-<td align="center"><a href="docs/cookbook/legend-colorbar.md"><img src="docs/images/cookbook/legend-colorbar-colorbar.png" width="200"><br>Legenda e colorbar</a></td>
-<td align="center"><a href="docs/cookbook/custom.md"><img src="docs/images/cookbook/custom-vortex-quiver.png" width="200"><br>Plottables customizados</a></td>
-<td align="center"><a href="docs/cookbook/cfd.md"><img src="docs/images/cookbook/cfd-panel-body.png" width="200"><br>CFD e geometria</a></td>
-<td align="center"><a href="docs/cookbook/lighting.md"><img src="docs/images/cookbook/lighting-fixed-in-scene.png" width="200"><br>Iluminação</a></td>
-</tr>
-</table>
+<!-- cookbook:begin -->
+<!-- cookbook:end -->
 
 ## Estrutura
 
