@@ -148,10 +148,15 @@ ficam dentro da tolerância da linha de base.
 | Fase 0 — `Plot3D.Standard.csproj` (SDK-style, netstandard2.0) compilando os mesmos fontes | feito; agora bloqueia o CI |
 | Fase 0 — fonte embutida (Liberation Sans) e medição de texto sem System.Drawing | feito |
 | Fase 1 — `RenderManager` sem OpenGL padrão (o `FormsPlot3D` injeta o backend) | feito |
-| Fase 0 — protótipo do carregador GL próprio sobre o GLControl | próximo |
-| Fase 0 — atlas de fonte com StbTrueTypeSharp | a fazer |
-| Fase 1 — matemática OpenTK → System.Numerics | a fazer |
-| Fase 1 — projeto `Plot3D.OpenGL` separado | a fazer |
+| Fase 1 — projeto `Plot3D.OpenGL` separado (formato antigo, abre no VS2017 Express) | feito |
+| Fase 1 — matemática OpenTK → System.Numerics; núcleo sem OpenTK | feito — figuras idênticas (diferença 0 em 54) |
+| Fase 0/2 — protótipo do carregador GL próprio sobre o GLControl | próximo (início da Fase 2) |
+| Fase 0/2 — atlas de fonte com StbTrueTypeSharp | a fazer |
+
+Fase 1 concluída: o núcleo (`Plot3D`) não depende mais de OpenTK, System.Drawing nem OpenGL, e compila como
+net461 (VS2017 Express) e netstandard2.0. As projeções em `MathUtil` copiam as fórmulas do OpenTK (profundidade
+em [−1, 1]); por isso as 54 figuras de referência saíram idênticas. O OpenTK fica restrito a `Plot3D.OpenGL`
+(chamadas GL) e `Plot3D.WinForms` (contexto do GLControl).
 
 Resultado do protótipo SDK-style: fora a pasta `Rendering/OpenGL`, só o `RenderManager` (backend padrão) e o
 `TextMeasurer` (System.Drawing) impediam o núcleo de compilar em netstandard2.0; os dois foram resolvidos. A

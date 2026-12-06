@@ -67,7 +67,7 @@ Mais em [Figuras sem interface](docs/headless.md): console, varredura de parâme
 - **Backends plugáveis**: OpenGL (VAO/VBO em cache: girar não refaz geometria), SVG (sem dependências) e
   Skia (PNG/JPEG/PDF). Cores suaves por vértice, transparência ordenada, marcadores em pixels de tela.
 - **Plottables customizados** com poucas linhas, herdando de `Plottable3DBase`.
-- C# 7.3 · .NET Framework 4.6.1 · Visual Studio 2017+ · OpenTK 3.3.3 · SkiaSharp 2.88.9 (opcional).
+- C# 7.3 · .NET Framework 4.6.1 (núcleo também netstandard2.0) · Visual Studio 2017 (inclusive Express) · OpenTK 3.3.3 só no OpenGL/WinForms · SkiaSharp 2.88.9 (opcional).
 
 ## Exemplo
 
@@ -132,7 +132,8 @@ plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
 ## Estrutura
 
 ```
-src/Plot3D               biblioteca: Plot, plottables, eixos, render actions, backends OpenGL e SVG
+src/Plot3D               núcleo: Plot, plottables, eixos, render actions, SVG (net461 + netstandard2.0, sem dependências)
+src/Plot3D.OpenGL        backend OpenGL (GPU)
 src/Plot3D.WinForms      FormsPlot3D (GLControl)
 src/Plot3D.Skia          PNG/JPEG/PDF com SkiaSharp
 examples/Plot3D.Examples receitas do cookbook + Quiver3D (plottable customizado)

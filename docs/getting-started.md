@@ -10,7 +10,7 @@
 | Framework | .NET Framework 4.6.1 |
 | IDE | Visual Studio 2017 (15.8+) ou mais novo, com o *targeting pack* do 4.6.1 |
 | OpenGL | 3.3 (core profile) |
-| Pacotes (NuGet, `packages.config`) | OpenTK 3.3.3, OpenTK.GLControl 3.3.3; SkiaSharp 2.88.9 (opcional, só `Plot3D.Skia`) |
+| Pacotes (NuGet, `packages.config`) | núcleo: nenhum; `Plot3D.OpenGL`/`Plot3D.WinForms`: OpenTK 3.3.3, OpenTK.GLControl 3.3.3; `Plot3D.Skia`: SkiaSharp 2.88.9 |
 
 No 4.6.1 o SkiaSharp usa o assembly `lib\netstandard2.0` (o pacote não tem build para 4.6.1). Num executável
 seu, deixe `<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>` para resolver as versões de
@@ -20,7 +20,8 @@ seu, deixe `<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>` p
 
 ```
 Plot3D.sln
-├─ src/Plot3D               biblioteca: Plot, plottables, eixos, render actions, backends OpenGL e SVG
+├─ src/Plot3D               núcleo: Plot, plottables, eixos, render actions, SVG (net461 e netstandard2.0, sem dependências)
+├─ src/Plot3D.OpenGL        backend OpenGL (GPU)
 ├─ src/Plot3D.WinForms      FormsPlot3D (GLControl) + encaminhamento de mouse/teclado
 ├─ src/Plot3D.Skia          SkiaBackend + plot.SavePng / SaveJpeg / SavePdf
 ├─ examples/Plot3D.Examples receitas do cookbook e o plottable de exemplo Quiver3D
@@ -29,7 +30,8 @@ Plot3D.sln
 └─ tools/                   gen_csproj.py (projetos VS2017), make_docs.py (páginas do cookbook)
 ```
 
-`Plot3D` não depende de UI nem do Skia: dá para gerar SVG num serviço ou num teste sem janela.
+`Plot3D` não depende de UI, OpenGL, OpenTK nem do Skia: dá para gerar SVG num serviço ou num teste sem janela.
+A matemática usa `System.Numerics` (`Vector3`, `Vector4`, `Matrix4x4`) e `Plot3D.Vector3d` (double).
 
 ## O controle WinForms
 

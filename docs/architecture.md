@@ -85,6 +85,8 @@ como no mplot3d/MATLAB. A mesma informação está disponível para plottables: 
 dados ──DataToWorld──▶ caixa [-BoxAspect, +BoxAspect] ──View──▶ câmera ──Projection (+ stretch)──▶ clip ──▶ pixel
 ```
 
+- Matrizes e vetores são do `System.Numerics` (`Matrix4x4`, `Vector3`, `Vector4`), na convenção de vetor-linha
+  (`v' = v * M`); as projeções seguem o espaço de recorte do OpenGL (z em [−w, w]).
 - `Axes3D.DataToWorld` é diagonal (translação + escala por eixo). Com `EqualScale`, a escala é a mesma nos
   três eixos.
 - As normais vão para o mundo multiplicadas por `Axes.NormalScale` (o inverso da escala).
