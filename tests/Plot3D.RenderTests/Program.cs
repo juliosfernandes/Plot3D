@@ -46,6 +46,7 @@ namespace Plot3D.RenderTests
             HitTestOcclusion();
             SkiaTextIsDrawn(outDir);
             ZoomAtKeepsThePixel();
+            SeamNormalsAreShared();
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -947,6 +948,62 @@ namespace Plot3D.RenderTests
                 Console.WriteLine("zoom at pixel {0}x{1}: scale {2:0.000}, fixed point ({3:0.0}, {4:0.0})", size[0], size[1], k, fx, fy);
                 Check("zoom at pixel " + size[0] + "x" + size[1], "the anchor stays fixed", Math.Abs(fx - 120) < 1 && Math.Abs(fy - 260) < 1);
             }
+        }
+
+        /// <summary>Records the meshes a plot draws.</summary>
+        private sealed class MeshRecorder : IRenderBackend
+        {
+            public readonly List<MeshData> Meshes = new List<MeshData>();
+            public string Name { get { return "recorder"; } }
+            public bool IsInteractive { get { return false; } }
+            public void BeginFrame(PixelSize size) { }
+            public void Clear(Color background) { }
+            public void EndFrame() { }
+            public void SetViewport(int x, int y, int width, int height) { }
+            public void ResetViewport() { }
+            public void Draw(MeshData mesh, PrimitiveKind kind, System.Numerics.Matrix4x4 toClip, DrawStyle style) { if (mesh.HasNormals) Meshes.Add(mesh); }
+            public void DrawText(string text, Pixel anchor, float fontSizePx, Color color, Alignment alignment) { }
+            public PixelSize MeasureText(string text, float fontSizePx) { return new PixelSize((int)(text.Length * fontSizePx * 0.5f), (int)fontSizePx); }
+            public void DrawTextInFrame(string text, TextFrame frame, Color color, Alignment alignment, DepthMode depth) { }
+            public void Dispose() { }
+        }
+
+        /// <summary>
+        /// Vertices that coincide on the seam of a closed surface (sphere, torus) must have the same normal, or
+        /// the shading shows a line. The torus seam has z = -7e-17 on one side and 0 on the other: a string key
+        /// split them on .NET Core, which formats -0 as "-0".
+        /// </summary>
+        private static void SeamNormalsAreShared()
+        {
+            var plot = Plot3D.Examples.Cookbook.Get("lighting-fixed-in-scene").CreatePlot();
+            var rec = new MeshRecorder();
+            plot.RenderScreen(rec, 400, 400);
+            int meshes = 0;
+            foreach (MeshData m in rec.Meshes)
+            {
+                meshes++;
+                var first = new Dictionary<string, int>();
+                double worst = 0;
+                int shared = 0;
+                for (int v = 0; v < m.VertexCount; v++)
+                {
+                    string key = (long)Math.Round(m.Positions[3 * v] * 1e4) + "," + (long)Math.Round(m.Positions[3 * v + 1] * 1e4) + "," + (long)Math.Round(m.Positions[3 * v + 2] * 1e4);
+                    int w;
+                    if (!first.TryGetValue(key, out w)) { first[key] = v; continue; }
+                    shared++;
+                    double dot = 0, la = 0, lb = 0;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double a = m.Normals[3 * v + k], b = m.Normals[3 * w + k];
+                        dot += a * b; la += a * a; lb += b * b;
+                    }
+                    double c = Math.Abs(dot) / Math.Sqrt(la * lb);
+                    worst = Math.Max(worst, 1 - c);
+                }
+                Console.WriteLine("seam normals, mesh {0}: {1} coincident vertices, worst 1-|cos| = {2:E2}", meshes, shared, worst);
+                Check("seam normals mesh " + meshes, "coincident vertices share the normal", shared > 0 && worst < 1e-6);
+            }
+            Check("seam normals", "two lit meshes recorded", meshes == 2);
         }
 
         /// <summary>
