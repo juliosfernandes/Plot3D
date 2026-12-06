@@ -35,6 +35,7 @@ PAGES = [
     ('axes.md', 'Eixos'),
     ('lighting.md', 'Iluminação'),
     ('interaction.md', 'Interação'),
+    ('avalonia.md', 'Avalonia'),
     ('rendering.md', 'Renderização e exportação'),
     ('custom-plottables.md', 'Plottables customizados'),
     ('cfd.md', 'CFD'),

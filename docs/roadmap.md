@@ -1,4 +1,4 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · **Roadmap**
+[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · **Roadmap**
 
 # Roadmap: OpenGL separado e outras plataformas
 
@@ -160,6 +160,8 @@ ficam dentro da tolerância da linha de base.
 | Fase 3 — projetos netstandard2.0 (Skia, exemplos) e net8.0 (testes de render e de OpenGL); job `linux-net8` no CI | feito — figuras Linux × Windows diferem até 1,9% (fonte) |
 | Fase 3 — `Plot3D.WebDemo` (ASP.NET Core minimal API, SVG/PNG/PDF) com Dockerfile, testado no CI (build, run, requisições) | feito |
 | Fase 3 — publicar o demo (Render ou Cloud Run) | depende de uma conta do usuário |
+| Fase 4 — `AvaPlot3D` (Avalonia 11): OpenGL com framebuffer MSAA próprio, perfil ES escolhido pelo contexto, Skia como alternativa automática | feito — testado headless (Skia) e o caminho GL com OSMesa; falta rodar numa máquina com tela |
+| Fase 4 — demo Avalonia com o menu de receitas | feito (compila no CI) |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
 | OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
 
