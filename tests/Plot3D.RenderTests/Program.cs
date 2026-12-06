@@ -833,6 +833,11 @@ namespace Plot3D.RenderTests
         /// Renders every cookbook recipe (examples/Plot3D.Examples) to render-output/cookbook: PNG always, SVG when
         /// the recipe asks for it. tools/make_docs.py turns these into docs/images and the docs pages.
         /// </summary>
+        private static readonly string[] FormatComparison =
+        {
+            "cfd-transparent-layers", "legend-colorbar-legend", "surfaces-transparency", "parametric-teacup", "axes-matlab-style",
+        };
+
         private static void CookbookFigures(string outDir)
         {
             string dir = Path.Combine(outDir, "cookbook");
@@ -844,6 +849,15 @@ namespace Plot3D.RenderTests
                     Plot plot = recipe.CreatePlot();
                     plot.SavePng(Path.Combine(dir, recipe.Slug + ".png"), 800, 600);
                     if (recipe.Svg) plot.SaveSvg(Path.Combine(dir, recipe.Slug + ".svg"), 800, 600);
+                    if (Array.IndexOf(FormatComparison, recipe.Slug) >= 0)
+                    {
+                        // the same figure in every software format, to compare with the OpenGL render (CI job gl-linux)
+                        string formats = Path.Combine(outDir, "formats");
+                        Directory.CreateDirectory(formats);
+                        plot.SavePng(Path.Combine(formats, recipe.Slug + "-skia.png"), 800, 600);
+                        plot.SaveSvg(Path.Combine(formats, recipe.Slug + ".svg"), 800, 600);
+                        plot.SavePdf(Path.Combine(formats, recipe.Slug + ".pdf"), 800, 600);
+                    }
                     Check("cookbook " + recipe.Slug, "plot has plottables", plot.PlottableList.Count > 0);
                     Console.WriteLine("cookbook {0}: ok ({1} plottables)", recipe.Slug, plot.PlottableList.Count);
 
