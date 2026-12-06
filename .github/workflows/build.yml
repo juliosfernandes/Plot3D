@@ -107,3 +107,51 @@ jobs:
         run: |
           cd gl-png && zip -q -r ../gl-png.zip . && cd ..
           base64 -w 4000 gl-png.zip | sed 's/^/GZ:/'
+
+  # roadmap phase 3: the same libraries on Linux with .NET 8 (dotnet SDK, no Mono, no WinForms, no System.Drawing)
+  linux-net8:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install OSMesa, fonts, fontconfig
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libosmesa6 libfontconfig1 fonts-liberation python3-pil
+      - name: Render tests on .NET 8 (Skia PNG/PDF, SVG)
+        run: dotnet run --project tests/Plot3D.RenderTests/Plot3D.RenderTests.Net8.csproj -c Release -- render-output
+      - name: Compare the Linux figures with the Windows baseline
+        if: always()
+        run: |
+          # text differs (Segoe UI on Windows, a Liberation/DejaVu fallback here): loose threshold, report the rest
+          python3 tools/compare_images.py docs/images/cookbook render-output/cookbook --diff-dir render-output/diff --fail-above 0.05
+      - name: OpenGL tests on .NET 8 (OSMesa; desktop and ES profiles)
+        run: |
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release -- gl-output 800 600
+          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-es 800 600 es
+          python3 tools/gl_frames_to_png.py gl-output gl-png
+          python3 tools/gl_frames_to_png.py gl-output-es gl-png-es
+          python3 tools/compare_images.py tests/baseline/gl gl-png --fail-above 0.01
+          python3 tools/compare_images.py tests/baseline/gl gl-png-es --fail-above 0.01
+      - name: Web demo in Docker (build, run, request SVG/PNG/PDF)
+        run: |
+          docker build -q -f examples/Plot3D.WebDemo/Dockerfile -t plot3d-web .
+          docker run -d -p 8080:8080 --name web plot3d-web
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/health && break; sleep 1; done
+          curl -sf http://localhost:8080/recipes | head -c 300; echo
+          curl -sf -o peaks.svg "http://localhost:8080/plot/axes-matlab-style.svg"
+          curl -sf -o peaks.png "http://localhost:8080/plot/axes-matlab-style.png?w=640&h=480&az=-30"
+          curl -sf -o peaks.pdf "http://localhost:8080/plot/axes-matlab-style.pdf"
+          curl -sf -o index.html http://localhost:8080/
+          head -c 120 peaks.svg; echo
+          file peaks.png peaks.pdf
+          python3 -c "from PIL import Image; im = Image.open('peaks.png'); print('png', im.size); assert im.size == (640, 480)"
+          grep -q "<svg" peaks.svg && head -c 5 peaks.pdf | grep -q "%PDF"
+          docker logs web | tail -5
+      - name: Dump Linux renders to log (base64 zip)
+        if: always()
+        run: |
+          mkdir -p linux-out && cp -r render-output/cookbook linux-out/ 2>/dev/null; cp peaks.* linux-out/ 2>/dev/null
+          (cd linux-out && zip -q -r ../linux-out.zip .) && base64 -w 4000 linux-out.zip | sed 's/^/LZ:/'
