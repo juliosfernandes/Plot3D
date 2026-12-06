@@ -19,14 +19,14 @@
             <div class="p3i-props-title">@selected.Label <span class="p3i-type">@TypeName(selected.Target)</span></div>
             @if (selected.Target == null)
             {
-                <p class="p3i-empty">Selecione um item da árvore.</p>
+                <p class="p3i-empty">Select an item in the tree.</p>
             }
             else
             {
                 var props = EditableProperties(selected.Target).ToList();
                 @if (props.Count == 0)
                 {
-                    <p class="p3i-empty">Sem propriedades editáveis; veja os itens abaixo dele na árvore.</p>
+                    <p class="p3i-empty">No editable properties; see the items under it in the tree.</p>
                 }
                 @foreach (var p in props)
                 {
@@ -86,7 +86,7 @@
     private Node Build(Plot plot)
     {
         var visited = new HashSet<object>(ReferenceEqualityComparer.Instance) { plot };
-        var r = new Node { Label = "Gráfico", Target = plot, Expanded = true };
+        var r = new Node { Label = "Plot", Target = plot, Expanded = true };
         var plottables = new Node { Label = "Plottables (" + plot.PlottableList.Count + ")", Parent = r, Expanded = true };
         r.Children.Add(plottables);
         foreach (var p in plot.PlottableList)
@@ -96,7 +96,7 @@
             plottables.Children.Add(n);
             AddChildren(n, visited, 1);
         }
-        foreach (var (label, value) in new (string, object)[] { ("Eixos", plot.Axes), ("Câmera", plot.Camera), ("Iluminação", plot.Lighting), ("Legenda", plot.Legend) })
+        foreach (var (label, value) in new (string, object)[] { ("Axes", plot.Axes), ("Camera", plot.Camera), ("Lighting", plot.Lighting), ("Legend", plot.Legend) })
         {
             if (value == null || !visited.Add(value)) continue;
             var n = new Node { Label = label, Target = value, Parent = r };
@@ -249,7 +249,7 @@
                     <label class="p3i-auto"><input type="checkbox" checked="@isNull" @onchange="e => Set(node, p, e.Value is bool v && v ? null : (object)c)" /> auto</label>
                 }
                 <input type="color" value="@Hex(c)" disabled="@isNull" @onchange="e => Set(node, p, (object)WithRgb(c, (string)e.Value))" />
-                <input type="number" min="0" max="255" step="1" value="@c.A" title="opacidade (0–255)" disabled="@isNull"
+                <input type="number" min="0" max="255" step="1" value="@c.A" title="opacity (0–255)" disabled="@isNull"
                        @onchange="e => { if (int.TryParse((string)e.Value, out int a)) Set(node, p, (object)c.WithAlpha((byte)Math.Max(0, Math.Min(255, a)))); }" />
             </span>
         }

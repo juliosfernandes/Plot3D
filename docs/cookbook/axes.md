@@ -1,32 +1,32 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Eixos, ticks e grades
+# Axes, ticks and grids
 
-Estilos MATLAB e matplotlib, direção e comprimento dos ticks, ticks menores, grades maior e menor, box, limites, escala igual e eixos ocultos.
+MATLAB and matplotlib styles, tick direction and length, minor ticks, major and minor grids, box, limits, equal scale, and hidden axes.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Estilo MATLAB](#axes-matlab-style)
-- [Estilo matplotlib](#axes-matplotlib-style)
-- [Ticks menores e grade menor](#axes-minor-ticks-and-grid)
-- [Ticks para dentro, longos, grade tracejada](#axes-ticks-in-dashed-grid)
-- [Box completo, ticks nos dois lados](#axes-full-box)
-- [Grade só em alguns eixos](#axes-selective-grid)
-- [Limites e rótulos](#axes-limits-and-labels)
-- [Escala igual](#axes-equal-scale)
-- [Sem eixos](#axes-frameless)
+- [MATLAB style](#axes-matlab-style)
+- [matplotlib style](#axes-matplotlib-style)
+- [Minor ticks and minor grid](#axes-minor-ticks-and-grid)
+- [Long inward ticks, dashed grid](#axes-ticks-in-dashed-grid)
+- [Full box, ticks on both sides](#axes-full-box)
+- [Grid on some axes only](#axes-selective-grid)
+- [Limits and labels](#axes-limits-and-labels)
+- [Equal scale](#axes-equal-scale)
+- [No axes](#axes-frameless)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="axes-matlab-style"></a>
 
-## Estilo MATLAB
+## MATLAB style
 
-ApplyStyle(Matlab): ticks para fora, box nos planos de trás, grade cinza clara, sem painéis.
+ApplyStyle(Matlab): outward ticks, a box on the back planes, a light gray grid, no panes.
 
-<img src="../images/cookbook/axes-matlab-style.png" alt="Estilo MATLAB">
+<img src="../images/cookbook/axes-matlab-style.png" alt="MATLAB style">
 
-<sub>[PNG](../images/cookbook/axes-matlab-style.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatlabStyle`</sub>
+<sub>[PNG](../images/cookbook/axes-matlab-style.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatlabStyle`</sub>
 
 ```cs
 var s = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
@@ -42,13 +42,13 @@ plot.Camera.Elevation = 30;
 
 <a id="axes-matplotlib-style"></a>
 
-## Estilo matplotlib
+## matplotlib style
 
-ApplyStyle(Matplotlib): painéis cinza nos planos de trás.
+ApplyStyle(Matplotlib): gray panes on the back planes.
 
-<img src="../images/cookbook/axes-matplotlib-style.png" alt="Estilo matplotlib">
+<img src="../images/cookbook/axes-matplotlib-style.png" alt="matplotlib style">
 
-<sub>[PNG](../images/cookbook/axes-matplotlib-style.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatplotlibStyle`</sub>
+<sub>[PNG](../images/cookbook/axes-matplotlib-style.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatplotlibStyle`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -58,13 +58,13 @@ plot.Axes.SetLabels("x", "y", "z");
 
 <a id="axes-minor-ticks-and-grid"></a>
 
-## Ticks menores e grade menor
+## Minor ticks and minor grid
 
-ShowMinorTicks em cada eixo e grade menor pontilhada (MATLAB: XMinorTick, XMinorGrid).
+ShowMinorTicks on each axis and a dotted minor grid (MATLAB: XMinorTick, XMinorGrid).
 
-<img src="../images/cookbook/axes-minor-ticks-and-grid.png" alt="Ticks menores e grade menor">
+<img src="../images/cookbook/axes-minor-ticks-and-grid.png" alt="Minor ticks and minor grid">
 
-<sub>[PNG](../images/cookbook/axes-minor-ticks-and-grid.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MinorTicksAndGrid`</sub>
+<sub>[PNG](../images/cookbook/axes-minor-ticks-and-grid.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MinorTicksAndGrid`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -76,13 +76,13 @@ plot.Axes.DefaultGrid.SetMinor(true);
 
 <a id="axes-ticks-in-dashed-grid"></a>
 
-## Ticks para dentro, longos, grade tracejada
+## Long inward ticks, dashed grid
 
-TickDirection.In, TickLength (fração do maior eixo na tela) e LinePattern.Dashed.
+TickDirection.In, TickLength (a fraction of the longest on-screen axis) and LinePattern.Dashed.
 
-<img src="../images/cookbook/axes-ticks-in-dashed-grid.png" alt="Ticks para dentro, longos, grade tracejada">
+<img src="../images/cookbook/axes-ticks-in-dashed-grid.png" alt="Long inward ticks, dashed grid">
 
-<sub>[PNG](../images/cookbook/axes-ticks-in-dashed-grid.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.TicksInDashedGrid`</sub>
+<sub>[PNG](../images/cookbook/axes-ticks-in-dashed-grid.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.TicksInDashedGrid`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -98,13 +98,13 @@ plot.Axes.DefaultGrid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
 
 <a id="axes-full-box"></a>
 
-## Box completo, ticks nos dois lados
+## Full box, ticks on both sides
 
-BoxStyle.Full fecha a caixa; TickDirection.Both.
+BoxStyle.Full closes the box; TickDirection.Both.
 
-<img src="../images/cookbook/axes-full-box.png" alt="Box completo, ticks nos dois lados">
+<img src="../images/cookbook/axes-full-box.png" alt="Full box, ticks on both sides">
 
-<sub>[PNG](../images/cookbook/axes-full-box.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.FullBox`</sub>
+<sub>[PNG](../images/cookbook/axes-full-box.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.FullBox`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -116,13 +116,13 @@ plot.Axes.DefaultGrid.BoxStyle = BoxStyle.Full;
 
 <a id="axes-selective-grid"></a>
 
-## Grade só em alguns eixos
+## Grid on some axes only
 
-Liga e desliga cada grade (XMajor, ZMajor, XMinor...).
+Turn each grid on or off (XMajor, ZMajor, XMinor...).
 
-<img src="../images/cookbook/axes-selective-grid.png" alt="Grade só em alguns eixos">
+<img src="../images/cookbook/axes-selective-grid.png" alt="Grid on some axes only">
 
-<sub>[PNG](../images/cookbook/axes-selective-grid.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.SelectiveGrid`</sub>
+<sub>[PNG](../images/cookbook/axes-selective-grid.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.SelectiveGrid`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -134,30 +134,30 @@ plot.Axes.DefaultGrid.YMinor = true;
 
 <a id="axes-limits-and-labels"></a>
 
-## Limites e rótulos
+## Limits and labels
 
-SetLimits fixa a caixa (o autoscale não muda mais esses eixos).
+SetLimits pins the box (autoscale no longer changes those axes).
 
-<img src="../images/cookbook/axes-limits-and-labels.png" alt="Limites e rótulos">
+<img src="../images/cookbook/axes-limits-and-labels.png" alt="Limits and labels">
 
-<sub>[PNG](../images/cookbook/axes-limits-and-labels.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.LimitsAndLabels`</sub>
+<sub>[PNG](../images/cookbook/axes-limits-and-labels.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.LimitsAndLabels`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
 plot.Axes.SetLimitsZ(-10, 10);
-plot.Axes.SetLabels("Raio [m]", "Profundidade [m]", "Intensidade [lux]");
+plot.Axes.SetLabels("Radius [m]", "Depth [m]", "Intensity [lux]");
 ```
 
 <a id="axes-equal-scale"></a>
 
-## Escala igual
+## Equal scale
 
-EqualScale: uma unidade de dado tem o mesmo comprimento em X, Y e Z (MATLAB: axis equal).
+EqualScale: one data unit has the same length in X, Y and Z (MATLAB: axis equal).
 
-<img src="../images/cookbook/axes-equal-scale.png" alt="Escala igual">
+<img src="../images/cookbook/axes-equal-scale.png" alt="Equal scale">
 
-<sub>[PNG](../images/cookbook/axes-equal-scale.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.EqualScale`</sub>
+<sub>[PNG](../images/cookbook/axes-equal-scale.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.EqualScale`</sub>
 
 ```cs
 plot.Add.Function((x, y) => 0.3 * Math.Sin(x) * Math.Cos(y), 0, 12, 0, 4, 80, 30);
@@ -167,13 +167,13 @@ plot.Axes.EqualScale = true;
 
 <a id="axes-frameless"></a>
 
-## Sem eixos
+## No axes
 
-Frameless esconde eixos e grades e reduz as margens: só os plottables.
+Frameless hides axes and grids and trims the margins: just the plottables.
 
-<img src="../images/cookbook/axes-frameless.png" alt="Sem eixos">
+<img src="../images/cookbook/axes-frameless.png" alt="No axes">
 
-<sub>[PNG](../images/cookbook/axes-frameless.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.Frameless`</sub>
+<sub>[PNG](../images/cookbook/axes-frameless.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.Frameless`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -182,4 +182,4 @@ plot.Axes.Frameless();
 
 ---
 
-← [Pontos e linhas](scatter.md) · [Índice do cookbook](README.md) · [Câmera e vistas](camera.md) →
+← [Points and lines](scatter.md) · [Cookbook index](README.md) · [Camera and views](camera.md) →

@@ -3,10 +3,10 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(2, "surfaces", "Superfícies z = f(x, y)", "Surface3D: grade regular em X e Y, com colormap ou cor sólida, arestas, marcadores, transparência e buracos.")]
+    [CookbookCategory(2, "surfaces", "Surfaces z = f(x, y)", "Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.")]
     public static class Surfaces
     {
-        [Recipe("Colormap", "A cor de cada nó vem da altura, pelo colormap (Viridis por padrão).")]
+        [Recipe("Colormap", "Each node is colored by its height through the colormap (Viridis by default).")]
         public static void Colormap(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -14,7 +14,7 @@ namespace Plot3D.Examples.Recipes
             plot.Add.Colorbar(surface);
         }
 
-        [Recipe("Jet com arestas", "ShowEdges desenha as arestas dos quadriláteros; a largura é em pixels.")]
+        [Recipe("Jet with edges", "ShowEdges draws the quad edges; the width is in pixels.")]
         public static void JetWithEdges(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 30, 30);
@@ -23,7 +23,7 @@ namespace Plot3D.Examples.Recipes
             surface.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
         }
 
-        [Recipe("Cor sólida", "SolidColor ignora o colormap; a iluminação dá o relevo.")]
+        [Recipe("Solid color", "SolidColor ignores the colormap; lighting reveals the shape.")]
         public static void SolidColor(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -32,7 +32,7 @@ namespace Plot3D.Examples.Recipes
             surface.EdgeLineStyle.Color = new Color(0, 30, 70, 110);
         }
 
-        [Recipe("Grade explícita", "plot.Add.Surface recebe os vetores X e Y e a matriz Z[i, j] (espaçamento não uniforme é permitido).")]
+        [Recipe("Explicit grid", "plot.Add.Surface takes the X and Y vectors and the Z[i, j] matrix (non-uniform spacing is allowed).")]
         public static void ExplicitGrid(Plot plot)
         {
             double[] xs = { 0, 0.1, 0.3, 0.6, 1.0, 1.5, 2.1, 2.8, 3.6, 4.5 };
@@ -44,10 +44,10 @@ namespace Plot3D.Examples.Recipes
 
             var surface = plot.Add.Surface(xs, ys, zs);
             surface.ShowEdges = true;
-            plot.Axes.SetLabels("x (não uniforme)", "y", "z");
+            plot.Axes.SetLabels("x (non-uniform)", "y", "z");
         }
 
-        [Recipe("Marcadores nos nós", "Marcadores em pixels de tela, a cada MarkerEvery nós, com a cor do colormap.")]
+        [Recipe("Markers on the nodes", "Screen-pixel markers every MarkerEvery nodes, in the colormap color.")]
         public static void Markers(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Sinc, -8, 8, -8, 8, 41, 41);
@@ -57,7 +57,7 @@ namespace Plot3D.Examples.Recipes
             surface.MarkerEvery = 2;
         }
 
-        [Recipe("Transparência", "Opacity < 1: os triângulos são ordenados de trás para frente a cada quadro.")]
+        [Recipe("Transparency", "Opacity < 1: triangles are sorted back to front every frame.")]
         public static void Transparency(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -66,16 +66,16 @@ namespace Plot3D.Examples.Recipes
             surface.EdgeLineStyle.Color = new Color(0, 0, 0, 90);
         }
 
-        [Recipe("Faixa fixa do colormap", "ColormapRange fixa os valores das cores extremas (útil para comparar figuras).")]
+        [Recipe("Fixed colormap range", "ColormapRange pins the values of the end colors (handy for comparing figures).")]
         public static void ColormapRange(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
             surface.Colormap = new Jet();
             surface.ColormapRange = new CoordinateRange(-2, 2);
-            plot.Add.Colorbar(surface, "z (saturado em ±2)");
+            plot.Add.Colorbar(surface, "z (clamped at ±2)");
         }
 
-        [Recipe("Buracos com NaN", "Nós com NaN não geram faces: recortes arbitrários na grade.")]
+        [Recipe("Holes with NaN", "NaN nodes produce no faces: cut arbitrary holes in the grid.")]
         public static void Holes(Plot plot)
         {
             var surface = plot.Add.Function((x, y) =>

@@ -5,10 +5,10 @@ using Plot3D.Plottables;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(3, "parametric", "Superfícies paramétricas", "ParametricSurface3D: grade (u, v) → (x, y, z), que pode dobrar e fechar. Esferas, toros, superfícies de revolução e objetos do mundo real.")]
+    [CookbookCategory(3, "parametric", "Parametric surfaces", "ParametricSurface3D: a (u, v) grid mapped to (x, y, z) that can fold and close. Spheres, tori, surfaces of revolution, and real-world objects.")]
     public static class Parametric
     {
-        [Recipe("Esfera", "plot.Add.Sphere cria uma esfera com longitudes × latitudes quadriláteros.")]
+        [Recipe("Sphere", "plot.Add.Sphere builds a sphere of longitudes × latitudes quads.")]
         public static void Sphere(Plot plot)
         {
             var sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1, 36, 24);
@@ -16,7 +16,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.EqualScale = true;
         }
 
-        [Recipe("Toro", "Qualquer função (u, v) → Coordinates3D.")]
+        [Recipe("Torus", "Any function (u, v) → Coordinates3D.")]
         public static void Torus(Plot plot)
         {
             var torus = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -28,7 +28,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.EqualScale = true;
         }
 
-        [Recipe("Faixa de Möbius", "Superfície não orientável: a iluminação usa as duas faces.")]
+        [Recipe("Möbius strip", "A non-orientable surface: lighting uses both sides.")]
         public static void Mobius(Plot plot)
         {
             var strip = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -41,7 +41,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.EqualScale = true;
         }
 
-        [Recipe("Cor por um escalar", "ColorValues colore por qualquer valor por nó (aqui um harmônico esférico), em vez de Z.")]
+        [Recipe("Color by a scalar", "ColorValues colors by any per-node value (here a spherical harmonic) instead of Z.")]
         public static void ColorValues(Plot plot)
         {
             const int nu = 73, nv = 37;
@@ -67,7 +67,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.EqualScale = true;
         }
 
-        [Recipe("Bule de Utah", "O clássico da computação gráfica (Martin Newell, 1975): 32 retalhos de Bézier bicúbicos numa malha única, com normais exatas.")]
+        [Recipe("Utah teapot", "The computer-graphics classic (Martin Newell, 1975): 32 bicubic Bézier patches in one mesh, with exact normals.")]
         public static void Teapot(Plot plot)
         {
             TriSurface3D teapot = UtahTeapot.Add(plot, segments: 12);
@@ -81,7 +81,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 25;
         }
 
-        [Recipe("Vaso (superfície de revolução com Shapes.Revolve)", "Um perfil (raio, altura) girado em torno de Z; o helper está em Shapes.cs.")]
+        [Recipe("Vase (surface of revolution with Shapes.Revolve)", "A (radius, height) profile revolved around Z; the helper lives in Shapes.cs.")]
         public static void Vase(Plot plot)
         {
             var profile = new List<double[]>();

@@ -1,7 +1,7 @@
 """
 Generates src/Plot3D/Rendering/BuiltInTextMetrics.cs: advance widths of Liberation Sans Regular (SIL OFL 1.1,
 metric-compatible with Arial) for the characters the plots use, so the core can measure text without
-System.Drawing or any installed font (roadmap, phase 1).
+System.Drawing or any installed font.
 
     python tools/gen_text_metrics.py [path/to/LiberationSans-Regular.ttf]
 """

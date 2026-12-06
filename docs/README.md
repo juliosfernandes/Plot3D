@@ -1,46 +1,48 @@
-**Início** · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+**Home** · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
-# Documentação do Plot3D
+# Plot3D documentation
 
-Plot3D é uma biblioteca C# de gráficos 3D interativos sobre **OpenTK (OpenGL)**, com as abstrações do
-**ScottPlot 5**: `Plot`, `plot.Add.*`, `IPlottable3D`, eixos que não são plottables, render actions,
-`RenderPack`, `UserInputProcessor`. Os mesmos plottables desenham na tela (OpenGL), em **SVG** e, com o
-pacote Skia, em **PNG, JPEG e PDF**.
+Plot3D is a C# library for interactive 3D plots with a ScottPlot-style API (`var plot = new Plot();`,
+`plot.Add.Surface(...)`). The same plot draws on screen and exports to **SVG**, **PNG**, **JPEG** and **PDF**, from
+WinForms, Avalonia, the browser or a console app.
+
+**[Open the live demo](https://juliosfernandes.github.io/Plot3D/)** to try every recipe in your browser.
 
 <table>
 <tr>
-<td><a href="cookbook/axes.md#axes-matlab-style"><img src="images/cookbook/axes-matlab-style.png" width="270"></a></td>
-<td><a href="cookbook/parametric.md#parametric-teapot"><img src="images/cookbook/parametric-teapot.png" width="270"></a></td>
-<td><a href="cookbook/cfd.md#cfd-wing-pressure"><img src="images/cookbook/cfd-wing-pressure.png" width="270"></a></td>
+<td><a href="cookbook/axes.md#axes-matlab-style"><img src="images/cookbook/axes-matlab-style.png" width="270" alt="MATLAB-style surface"></a></td>
+<td><a href="cookbook/parametric.md#parametric-teapot"><img src="images/cookbook/parametric-teapot.png" width="270" alt="Utah teapot"></a></td>
+<td><a href="cookbook/cfd.md#cfd-wing-pressure"><img src="images/cookbook/cfd-wing-pressure.png" width="270" alt="Wing pressure"></a></td>
 </tr>
 <tr>
-<td><a href="cookbook/custom.md#custom-vortex-quiver"><img src="images/cookbook/custom-vortex-quiver.png" width="270"></a></td>
-<td><a href="cookbook/scatter.md#scatter-lorenz"><img src="images/cookbook/scatter-lorenz.png" width="270"></a></td>
-<td><a href="cookbook/trisurface.md#trisurface-scattered-measurements"><img src="images/cookbook/trisurface-scattered-measurements.png" width="270"></a></td>
+<td><a href="cookbook/custom.md#custom-vortex-quiver"><img src="images/cookbook/custom-vortex-quiver.png" width="270" alt="Vortex quiver"></a></td>
+<td><a href="cookbook/scatter.md#scatter-lorenz"><img src="images/cookbook/scatter-lorenz.png" width="270" alt="Lorenz attractor"></a></td>
+<td><a href="cookbook/trisurface.md#trisurface-scattered-measurements"><img src="images/cookbook/trisurface-scattered-measurements.png" width="270" alt="Delaunay terrain"></a></td>
 </tr>
 </table>
 
-## Por onde começar
+## Where to start
 
-| Página | Conteúdo |
+| Page | What you will find |
 |---|---|
-| [Primeiros passos](getting-started.md) | Requisitos, projetos da solução, o controle WinForms, o primeiro gráfico, salvar arquivos |
-| [Figuras sem interface](headless.md) | Console, lote, quadros de vídeo, serviço web e testes: SVG/PNG/PDF sem Windows Forms nem OpenGL |
-| [Cookbook](cookbook/README.md) | Receitas com código e figura (superfícies, paramétricas, malhas, pontos, eixos, câmera, textos, legenda, CFD) |
-| [Arquitetura](architecture.md) | Correspondência com o ScottPlot 5, pipeline de render actions, `RenderPack`, câmera, coordenadas, cache de geometria |
-| [Plottables](plottables.md) | Catálogo dos plottables prontos e de suas propriedades |
-| [Eixos](axes.md) | Estilos MATLAB/matplotlib, ticks, grades, box, limites, autoscale, escala igual, preencher a janela, colorbar, legenda |
-| [Iluminação](lighting.md) | Luz presa à câmera ou fixa na cena, luz ambiente, superfícies sem luz, modelo de sombreado por backend |
-| [Interação](interaction.md) | Mouse e teclado, pan e zoom exatos, hit test com oclusão, seleção, hover, respostas customizadas |
-| [Renderização e exportação](rendering.md) | Backends (OpenGL, SVG, Skia), PNG/PDF, antialiasing, transparência, marcadores, textos, desempenho |
-| [Plottables customizados](custom-plottables.md) | Passo a passo para criar um plottable (exemplo completo: `Quiver3D`) |
-| [Roadmap](roadmap.md) | Plano para separar o OpenGL e levar o Plot3D a Linux, macOS, WPF, Avalonia, navegador e celular |
-| [CFD e geometria](cfd.md) | Escala preservada, sem eixos, cor por campo escalar, transparência, exportação |
+| [Getting started](getting-started.md) | Requirements, which projects to reference, the WinForms control, your first plot, saving files |
+| [Cookbook](cookbook/README.md) | Recipes with code and figure: surfaces, parametric surfaces, meshes, points, axes, camera, lighting, text, legend, custom plottables, CFD, typed functions |
+| [Plottables](plottables.md) | The built-in plottables and their properties |
+| [Axes](axes.md) | MATLAB/matplotlib styles, ticks, grids, box, limits, autoscale, equal scale, fill modes, colorbar, legend |
+| [Lighting](lighting.md) | Camera-attached or fixed light, ambient light, unlit surfaces, how each backend shades |
+| [Interaction](interaction.md) | Mouse, keyboard and touch, exact pan and zoom, hit testing with occlusion, selection, hover, custom responses |
+| [Headless](headless.md) | Console apps, batch jobs, animation frames, web services and tests, with no window |
+| [Avalonia](avalonia.md) | The `AvaPlot3D` control for Windows, Linux and macOS |
+| [Blazor](blazor.md) | The `<Plot3DView>` component and the property inspector, in the browser |
+| [Rendering & export](rendering.md) | Backends (OpenGL, SVG, Skia), PNG/PDF, antialiasing, transparency, intersections, markers, text, performance |
+| [Custom plottables](custom-plottables.md) | Build your own plottable, step by step (`Quiver3D`, `Bubble3D`) |
+| [CFD and geometry](cfd.md) | Preserved scale, no axes, scalar fields, transparency, export |
+| [Architecture](architecture.md) | How Plot3D maps to ScottPlot 5, the render pipeline, `RenderPack`, camera, coordinates, geometry caching |
 
-## Exemplo mínimo
+## Minimal example
 
 ```csharp
-var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };   // controle WinForms (OpenGL)
+var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };   // WinForms control (OpenGL)
 Controls.Add(formsPlot);
 
 Plot plot = formsPlot.Plot;
@@ -50,13 +52,13 @@ plot.Axes.ApplyStyle(AxesStyle.Matlab);
 plot.Axes.SetLabels("x", "y", "z");
 plot.Title("sin(x)·cos(y)");
 
-plot.SaveSvg("grafico.svg", 1000, 750);     // sem dependências
-plot.SavePng("grafico.png", 1000, 750);     // Plot3D.Skia
+plot.SaveSvg("plot.svg", 1000, 750);     // no dependencies
+plot.SavePng("plot.png", 1000, 750);     // Plot3D.Skia
 ```
 
-## Como a documentação é gerada
+## How these docs are built
 
-As figuras do cookbook não são capturas feitas à mão: cada receita é um método C# em
-[`examples/Plot3D.Examples/Cookbook`](../examples/Plot3D.Examples/Cookbook), os testes de render
-(`tests/Plot3D.RenderTests`) executam todas a cada commit no CI e `tools/make_docs.py` copia o código de
-cada método para a página, ao lado da figura. O demo mostra as mesmas receitas no menu **Exemplos**.
+The cookbook figures are not hand-made screenshots. Each recipe is a C# method in
+[`examples/Plot3D.Examples/Cookbook`](../examples/Plot3D.Examples/Cookbook). The render tests
+(`tests/Plot3D.RenderTests`) run them all on every commit, and `tools/make_docs.py` copies each method's code onto
+its page next to the figure. The demos (web, WinForms, Avalonia) list the same recipes.

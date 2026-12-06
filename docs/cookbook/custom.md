@@ -1,28 +1,28 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Plottables customizados
+# Custom plottables
 
-Como criar um plottable novo herdando de Plottable3DBase. O código completo do Quiver3D está em examples/Plot3D.Examples/Quiver3D.cs.
+How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Quiver3D: campo de velocidade de um vórtice](#custom-vortex-quiver)
-- [Vórtice de Biot–Savart: setas em pixels](#custom-biot-savart-pixels)
-- [Vórtice de Biot–Savart: setas na escala do modelo](#custom-biot-savart-data)
-- [Bolhas 5D: x, y, z, cor e tamanho](#custom-bubbles)
-- [Vórtice de Biot–Savart: pixels proporcionais a |u|](#custom-biot-savart-pixels-by-magnitude)
+- [Quiver3D: velocity field of a vortex](#custom-vortex-quiver)
+- [Biot–Savart vortex: arrows in pixels](#custom-biot-savart-pixels)
+- [Biot–Savart vortex: arrows in model units](#custom-biot-savart-data)
+- [5D bubbles: x, y, z, color and size](#custom-bubbles)
+- [Biot–Savart vortex: pixels proportional to |u|](#custom-biot-savart-pixels-by-magnitude)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="custom-vortex-quiver"></a>
 
-## Quiver3D: campo de velocidade de um vórtice
+## Quiver3D: velocity field of a vortex
 
-Plottable do usuário (setas coloridas por |u|) com hit test, hover e colorbar, adicionado com plot.Add.Plottable.
+A user plottable (arrows colored by |u|) with hit testing, hover and a colorbar, added with plot.Add.Plottable.
 
-<img src="../images/cookbook/custom-vortex-quiver.png" alt="Quiver3D: campo de velocidade de um vórtice">
+<img src="../images/cookbook/custom-vortex-quiver.png" alt="Quiver3D: velocity field of a vortex">
 
-<sub>[PNG](../images/cookbook/custom-vortex-quiver.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.VortexQuiver`</sub>
+<sub>[PNG](../images/cookbook/custom-vortex-quiver.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.VortexQuiver`</sub>
 
 ```cs
 // straight vortex filament along z (regularized core) + uniform flow along x
@@ -39,12 +39,12 @@ for (double x = -2; x <= 2.001; x += 0.5)
         }
 
 var quiver = plot.Add.Plottable(new Quiver3D(origins.ToArray(), vectors.ToArray()) { Scale = 0.35 });
-quiver.LegendText = "Velocidade";
+quiver.LegendText = "Velocity";
 quiver.IsHighlightEnabled = true;
 
 var filament = plot.Add.ScatterLine(new[] { 0.0, 0.0 }, new[] { 0.0, 0.0 }, new[] { -0.2, 2.2 }, Colors.Red);
 filament.LineWidth = 4;
-filament.LegendText = "Filamento";
+filament.LegendText = "Filament";
 
 plot.Add.Colorbar(quiver, "|u|");
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
@@ -57,13 +57,13 @@ plot.Camera.Elevation = 40;
 
 <a id="custom-biot-savart-pixels"></a>
 
-## Vórtice de Biot–Savart: setas em pixels
+## Biot–Savart vortex: arrows in pixels
 
-Quiver3D com SizeMode = Pixels: todas as setas têm 18 px na tela, em qualquer zoom; a cor mostra |u| = Γ/(2πr). Sem setas dentro do raio mínimo.
+Quiver3D with SizeMode = Pixels: every arrow is 18 px on screen at any zoom; color shows |u| = Γ/(2πr). No arrows inside the minimum radius.
 
-<img src="../images/cookbook/custom-biot-savart-pixels.png" alt="Vórtice de Biot–Savart: setas em pixels">
+<img src="../images/cookbook/custom-biot-savart-pixels.png" alt="Biot–Savart vortex: arrows in pixels">
 
-<sub>[PNG](../images/cookbook/custom-biot-savart-pixels.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixels`</sub>
+<sub>[PNG](../images/cookbook/custom-biot-savart-pixels.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixels`</sub>
 
 ```cs
 Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -73,13 +73,13 @@ quiver.ArrowLengthPx = 18;
 
 <a id="custom-biot-savart-data"></a>
 
-## Vórtice de Biot–Savart: setas na escala do modelo
+## Biot–Savart vortex: arrows in model units
 
-Quiver3D com SizeMode = Data: comprimento = |u| × Scale em unidades do gráfico (cresce com o zoom e cai com 1/r); o raio mínimo limita a seta mais longa.
+Quiver3D with SizeMode = Data: length = |u| × Scale in plot units (grows with zoom, falls off as 1/r); the minimum radius caps the longest arrow.
 
-<img src="../images/cookbook/custom-biot-savart-data.png" alt="Vórtice de Biot–Savart: setas na escala do modelo">
+<img src="../images/cookbook/custom-biot-savart-data.png" alt="Biot–Savart vortex: arrows in model units">
 
-<sub>[PNG](../images/cookbook/custom-biot-savart-data.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartData`</sub>
+<sub>[PNG](../images/cookbook/custom-biot-savart-data.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartData`</sub>
 
 ```cs
 Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -89,13 +89,13 @@ quiver.Scale = 0.6;   // the longest arrow (at the minimum radius) is |u|max × 
 
 <a id="custom-bubbles"></a>
 
-## Bolhas 5D: x, y, z, cor e tamanho
+## 5D bubbles: x, y, z, color and size
 
-Bubble3D (plottable do usuário): uma esfera iluminada por amostra; a cor mostra um valor e o volume outro. Raios em fração da caixa, redondos com eixos de unidades diferentes.
+Bubble3D (a user plottable): one lit sphere per sample; color shows one value and volume another. Radii are a fraction of the box, so spheres stay round on axes with different units.
 
-<img src="../images/cookbook/custom-bubbles.png" alt="Bolhas 5D: x, y, z, cor e tamanho">
+<img src="../images/cookbook/custom-bubbles.png" alt="5D bubbles: x, y, z, color and size">
 
-<sub>[PNG](../images/cookbook/custom-bubbles.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.Bubbles`</sub>
+<sub>[PNG](../images/cookbook/custom-bubbles.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.Bubbles`</sub>
 
 ```cs
 // synthetic "cities": position (km, km, altitude m), temperature (color) and population (size)
@@ -114,9 +114,9 @@ for (int i = 0; i < n; i++)
 }
 
 var bubbles = plot.Add.Plottable(new Bubble3D(centers, temperature, population) { Colormap = new Jet() });
-bubbles.LegendText = "Cidades (volume proporcional à população)";
+bubbles.LegendText = "Cities (volume proportional to population)";
 bubbles.IsHighlightEnabled = true;
-plot.Add.Colorbar(bubbles, "Temperatura [°C]");
+plot.Add.Colorbar(bubbles, "Temperature [°C]");
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
 plot.Axes.SetLabels("x [km]", "y [km]", "altitude [m]");
 plot.Legend.IsVisible = true;
@@ -127,13 +127,13 @@ plot.Camera.Elevation = 25;
 
 <a id="custom-biot-savart-pixels-by-magnitude"></a>
 
-## Vórtice de Biot–Savart: pixels proporcionais a |u|
+## Biot–Savart vortex: pixels proportional to |u|
 
-Quiver3D com SizeMode = Pixels e PixelLengthByMagnitude: a seta mais rápida tem 28 px e as outras |u|/|u|max disso, em qualquer zoom.
+Quiver3D with SizeMode = Pixels and PixelLengthByMagnitude: the fastest arrow is 28 px and the others |u|/|u|max of that, at any zoom.
 
-<img src="../images/cookbook/custom-biot-savart-pixels-by-magnitude.png" alt="Vórtice de Biot–Savart: pixels proporcionais a |u|">
+<img src="../images/cookbook/custom-biot-savart-pixels-by-magnitude.png" alt="Biot–Savart vortex: pixels proportional to |u|">
 
-<sub>[PNG](../images/cookbook/custom-biot-savart-pixels-by-magnitude.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixelsByMagnitude`</sub>
+<sub>[PNG](../images/cookbook/custom-biot-savart-pixels-by-magnitude.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixelsByMagnitude`</sub>
 
 ```cs
 Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -144,4 +144,4 @@ quiver.PixelLengthByMagnitude = true;
 
 ---
 
-← [Legenda e colorbar](legend-colorbar.md) · [Índice do cookbook](README.md) · [CFD e geometria](cfd.md) →
+← [Legend and colorbar](legend-colorbar.md) · [Cookbook index](README.md) · [CFD and geometry](cfd.md) →

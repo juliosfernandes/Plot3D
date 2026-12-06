@@ -1,26 +1,26 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# CFD e geometria
+# CFD and geometry
 
-Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.
+Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Asa NACA 0012 com Cp](#cfd-wing-pressure)
-- [Corpo com malha de painéis](#cfd-panel-body)
-- [Camadas transparentes](#cfd-transparent-layers)
+- [NACA 0012 wing with Cp](#cfd-wing-pressure)
+- [Body with a panel mesh](#cfd-panel-body)
+- [Transparent layers](#cfd-transparent-layers)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="cfd-wing-pressure"></a>
 
-## Asa NACA 0012 com Cp
+## NACA 0012 wing with Cp
 
-Grade (corda × envergadura, as duas semiasas) com ColorValues = Cp; o Cp é ilustrativo (aerofólio fino × carga elíptica).
+A chord × span grid (both half-wings) with ColorValues = Cp; the Cp is illustrative (thin airfoil × elliptic loading).
 
-<img src="../images/cookbook/cfd-wing-pressure.png" alt="Asa NACA 0012 com Cp">
+<img src="../images/cookbook/cfd-wing-pressure.png" alt="NACA 0012 wing with Cp">
 
-<sub>[PNG](../images/cookbook/cfd-wing-pressure.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.WingPressure`</sub>
+<sub>[PNG](../images/cookbook/cfd-wing-pressure.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.WingPressure`</sub>
 
 ```cs
 const double span = 3, alpha = 6 * Math.PI / 180;
@@ -57,7 +57,7 @@ wing.Colormap = new Jet();
 wing.ShowEdges = false;
 wing.IsHighlightEnabled = true;
 plot.Add.Colorbar(wing, "Cp");
-plot.Title("NACA 0012, α = 6° (Cp ilustrativo)");
+plot.Title("NACA 0012, α = 6° (illustrative Cp)");
 plot.Axes.Frameless();
 plot.Axes.EqualScale = true;
 plot.Axes.FillMode = AxesFillMode.Cube;
@@ -67,13 +67,13 @@ plot.Camera.Elevation = 28;
 
 <a id="cfd-panel-body"></a>
 
-## Corpo com malha de painéis
+## Body with a panel mesh
 
-Elipsoide 4 × 1 × 0.5 com as arestas dos painéis e uma esfera de referência: a escala é preservada.
+A 4 × 1 × 0.5 ellipsoid with its panel edges and a reference sphere: scale is preserved.
 
-<img src="../images/cookbook/cfd-panel-body.png" alt="Corpo com malha de painéis">
+<img src="../images/cookbook/cfd-panel-body.png" alt="Body with a panel mesh">
 
-<sub>[PNG](../images/cookbook/cfd-panel-body.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.PanelBody`</sub>
+<sub>[PNG](../images/cookbook/cfd-panel-body.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.PanelBody`</sub>
 
 ```cs
 var body = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -95,13 +95,13 @@ plot.Camera.Elevation = 25;
 
 <a id="cfd-transparent-layers"></a>
 
-## Camadas transparentes
+## Transparent layers
 
-Superfície opaca + duas translúcidas com arestas, ordenadas por profundidade a cada quadro.
+An opaque surface plus two translucent ones with edges, depth-sorted every frame.
 
-<img src="../images/cookbook/cfd-transparent-layers.png" alt="Camadas transparentes">
+<img src="../images/cookbook/cfd-transparent-layers.png" alt="Transparent layers">
 
-<sub>[PNG](../images/cookbook/cfd-transparent-layers.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.TransparentLayers`</sub>
+<sub>[PNG](../images/cookbook/cfd-transparent-layers.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.TransparentLayers`</sub>
 
 ```cs
 var bottom = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -112,14 +112,14 @@ plane.SolidColor = new Color(214, 39, 40);
 plane.Opacity = 0.35f;
 plane.ShowEdges = true;
 plane.EdgeLineStyle.Color = new Color(120, 0, 0, 120);
-plane.LegendText = "Plano (35%)";
+plane.LegendText = "Plane (35%)";
 
 var cap = plot.Add.Function((x, y) => 6 - 0.15 * (x * x + y * y), -3, 3, -3, 3, 24, 24);
 cap.SolidColor = new Color(31, 119, 180);
 cap.Opacity = 0.3f;
 cap.ShowEdges = true;
 cap.EdgeLineStyle.Color = new Color(0, 40, 90, 110);
-cap.LegendText = "Paraboloide (30%)";
+cap.LegendText = "Paraboloid (30%)";
 
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
 plot.Legend.IsVisible = true;
@@ -128,4 +128,4 @@ plot.Camera.Elevation = 25;
 
 ---
 
-← [Plottables customizados](custom.md) · [Índice do cookbook](README.md) · [Funções digitadas](expression.md) →
+← [Custom plottables](custom.md) · [Cookbook index](README.md) · [Typed functions](expression.md) →

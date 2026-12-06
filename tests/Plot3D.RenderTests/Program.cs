@@ -96,7 +96,7 @@ namespace Plot3D.RenderTests
             surface.ShowMarkers(MarkerShape.FilledCircle, 3);
             surface.MarkersUseColormap = false;
             surface.MarkerColor = new Color(20, 20, 20);
-            surface.LegendText = "Delaunay (" + surface.TriangleCount + " triângulos)";
+            surface.LegendText = "Delaunay (" + surface.TriangleCount + " triangles)";
             plot.Axes.SetLabels("X", "Y", "Z");
             plot.Legend.IsVisible = true;
 
@@ -133,7 +133,7 @@ namespace Plot3D.RenderTests
             helix.Colormap = new Jet();
             helix.MarkerShape = MarkerShape.OpenDiamond;
             helix.MarkerSize = 8;
-            helix.LegendText = "Hélice";
+            helix.LegendText = "Helix";
             plot.Legend.IsVisible = true;
             return plot;
         }
@@ -206,7 +206,7 @@ namespace Plot3D.RenderTests
             plot.Axes.EqualScale = true;
             ParametricSurface3D sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1.0, 24, 16);
             sphere.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
-            sphere.LegendText = "Esfera (24 × 16 quads)";
+            sphere.LegendText = "Sphere (24 × 16 quads)";
             plot.Axes.SetLabels("X", "Y", "Z");
             plot.Legend.IsVisible = true;
 
@@ -307,7 +307,7 @@ namespace Plot3D.RenderTests
                 var helix = plot.Add.Scatter(xs, ys, zs, new Color(31, 119, 180));
                 helix.IsHighlightEnabled = true;
                 helix.HighlightTarget = HighlightTarget.Plottable;
-                helix.LegendText = "Hélice (hover)";
+                helix.LegendText = "Helix (hover)";
                 plot.Legend.IsVisible = true;
 
                 plot.RenderManager.Backend = new SvgBackend();
@@ -397,16 +397,16 @@ namespace Plot3D.RenderTests
                 // 2D screen text
                 var title = plot.Add.Annotation("Textos: tela (2D), ponto 3D (billboard) e plano 3D", Alignment.UpperCenter);
                 title.FontSize = 16;
-                var note = plot.Add.Annotation("anotação no canto inferior direito", Alignment.LowerRight);
+                var note = plot.Add.Annotation("annotation in the lower right corner", Alignment.LowerRight);
                 note.FontSize = 12;
 
                 // billboards at data points (pixel-sized, face the screen)
-                var peak = plot.Add.Text("máximo (π/2, 0, 1)", Math.PI / 2, 0, 1);
+                var peak = plot.Add.Text("maximum (π/2, 0, 1)", Math.PI / 2, 0, 1);
                 peak.BackgroundColor = new Color(255, 255, 255, 210);
                 peak.BorderStyle.IsVisible = true;
-                var valley = plot.Add.Text("mínimo (−π/2, 0, −1)", -Math.PI / 2, 0, -1);
+                var valley = plot.Add.Text("minimum (−π/2, 0, −1)", -Math.PI / 2, 0, -1);
                 valley.FontColor = new Color(120, 0, 120);
-                var hidden = plot.Add.Text("oculto pela superfície", 0, 2, -0.9);
+                var hidden = plot.Add.Text("hidden by the surface", 0, 2, -0.9);
                 hidden.IsOccludable = true;
                 hidden.FontColor = new Color(200, 0, 0);
 
@@ -917,7 +917,7 @@ namespace Plot3D.RenderTests
             var measurer = new Plot3D.Rendering.BuiltInTextMeasurer();
             PixelSize hello = measurer.Measure("Hello", 100);           // H e l l o = 1479+1139+455+455+1139 = 4667 / 2048 em
             PixelSize empty = measurer.Measure("", 12);
-            PixelSize accents = measurer.Measure("Ação α₃ −1", 14);
+            PixelSize accents = measurer.Measure("Façade α₃ −1", 14);
             Console.WriteLine("text metrics: Hello@100 = {0}x{1}, accents@14 = {2}x{3}", hello.Width, hello.Height, accents.Width, accents.Height);
             Check("text metrics", "Hello@100 is 228 px wide (+2 padding)", hello.Width == 230);
             Check("text metrics", "line height = (ascent + descent) at 100 px", hello.Height == 114);
@@ -1016,7 +1016,7 @@ namespace Plot3D.RenderTests
             {
                 var plot = new Plot();
                 plot.Add.Function((x, y) => 0, -1, 1, -1, 1, 4, 4);
-                plot.Title("Texto de teste ÁÇÕ 0123");
+                plot.Title("Test text ÅÇÕ 0123");
                 var backend = new SkiaBackend { FontFamily = family };
                 plot.Render(backend, 400, 300);
                 int dark = 0;

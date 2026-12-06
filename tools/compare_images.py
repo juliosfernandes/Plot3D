@@ -1,5 +1,5 @@
 """
-Compares rendered figures with the approved baseline (roadmap, phase 0).
+Compares rendered figures with the approved baseline.
 
     python tools/compare_images.py <baseline-dir> <render-dir> [--diff-dir DIR] [--fail-above FRACTION]
 

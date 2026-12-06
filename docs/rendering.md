@@ -1,149 +1,93 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · **Renderização e exportação** · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · **Rendering & export** · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
-# Renderização e exportação
+# Rendering and export
 
-Nenhum plottable chama OpenGL: tudo passa por `rp.Graphics` (`IRenderBackend`), o papel do `SKCanvas` no
-ScottPlot. Por isso o mesmo código desenha na tela e exporta.
+A plot can be drawn by three backends, and the same code works with all of them:
 
-```
-IRenderBackend   BeginFrame · Clear · SetViewport · Draw(MeshData, PrimitiveKind, toClip, DrawStyle) · DrawText · DrawTextInFrame · MeasureText
- ├─ OpenGlBackend              tela: cada MeshData vira VAO/VBO, reenviado só quando muda de versão
- └─ SoftwareBackendBase        projeção na CPU + iluminação + algoritmo do pintor → primitivas 2D
-     ├─ SvgBackend             LINQ to XML, sem dependências
-     └─ SkiaBackend            Plot3D.Skia: PNG/JPEG (raster) e PDF (vetorial)
-```
+| Backend | Package | Used for |
+|---|---|---|
+| OpenGL | `Plot3D.OpenGL` | interactive controls on the desktop (WinForms, Avalonia) |
+| SVG | `Plot3D` | vector files, with no dependencies |
+| Skia | `Plot3D.Skia` | PNG, JPEG and PDF files; interactive drawing in the browser, and in Avalonia without OpenGL |
 
-- `MeshData`: posições, cores, normais e índices em unidades de dados, com `Version`.
-- `DrawStyle`: cor uniforme ou por vértice, iluminação (`Lit`, `Ambient`), `Opacity`, `DepthMode`
-  (`Normal`, `ReadOnly`, `Disabled`), `PushBack` (linhas sobre faces), forma e tamanho de marcador.
-
-## Exportar
+## Exporting
 
 ```csharp
-plot.SaveSvg("grafico.svg", 1200, 900);    // vetorial, sem dependências
-plot.SavePng("grafico.png", 1200, 900);    // Plot3D.Skia, supersampling 2× (GetImage(w, h, supersampling))
-plot.SaveJpeg("grafico.jpg", 1200, 900, quality: 90);
-plot.SavePdf("grafico.pdf", 1200, 900);    // vetorial
-plot.Render(new MeuBackend(), 800, 600);   // qualquer IRenderBackend
+plot.SaveSvg("plot.svg", 1200, 900);    // vector, no dependencies
+plot.SavePng("plot.png", 1200, 900);    // Plot3D.Skia, 2× supersampling (GetImage(w, h, supersampling))
+plot.SaveJpeg("plot.jpg", 1200, 900, quality: 90);
+plot.SavePdf("plot.pdf", 1200, 900);    // vector
+string svg = plot.GetSvgXml(800, 600);  // in memory; also GetPngBytes, GetPdfBytes
 ```
 
-Exportar não altera `plot.LastRender` (usado pela interação na tela) nem a câmera.
+Exporting does not change the camera or what is on screen, so you can export from an interactive control at any time.
+The size is the size of the figure; fonts, line widths and markers are in pixels of that size.
 
-| Formato | Pontos fortes | Cuidados |
+| Format | Strengths | Caveats |
 |---|---|---|
-| SVG | vetorial, sem dependências, abre em navegadores e no Inkscape | arquivos crescem com o número de triângulos (cada triângulo suave vira gradientes) |
-| PNG/JPEG | rápido, tamanho previsível, bom para muitas malhas | raster |
-| PDF | vetorial para artigos/relatórios | como no SVG, o tamanho cresce com a malha; o poppler (visualizadores Linux) desbota gradientes translúcidos |
+| SVG | vector, no dependencies, opens in browsers and Inkscape | files grow with the triangle count |
+| PNG / JPEG | fast, predictable size, best for large meshes | raster |
+| PDF | vector, for papers and reports | like SVG, size grows with the mesh; some Linux viewers (poppler) wash out translucent gradients |
 
-## Cores suaves por vértice
+## What to expect from vector output
 
-Cada vértice tem sua cor (colormap + iluminação). OpenGL interpola na GPU; o Skia raster usa `DrawVertices`;
-SVG e PDF não têm triângulo com três cores, então cada triângulo vira gradientes lineares (exatos quando a cor
-varia numa direção só; senão o triângulo é subdividido).
+SVG and PDF have no depth buffer, so Plot3D sorts the scene itself. These are the cases that usually go wrong in
+vector 3D output, and what Plot3D does about them:
+
+- **Smooth colors.** Each triangle's colors vary across it (colormap and lighting), and SVG/PDF reproduce that with
+  gradients, so surfaces look smooth rather than faceted.
+- **Intersecting surfaces.** Where two surfaces cross, triangles are split along the intersection and ordered by
+  their real in-front/behind relation, so the cut is clean instead of jagged. Only scenes with more than one surface
+  pay for this; for two 200×200 meshes it costs a few hundred milliseconds per export. Turn it off with
+  `new SvgBackend { ResolveIntersections = false }` and `plot.Render(backend, w, h)` if you need speed over accuracy.
+- **Transparency.** Transparent surfaces are drawn after opaque ones and sorted back to front, so overlaps darken
+  consistently, as in MATLAB.
+- **Seams.** Neighboring opaque triangles are drawn so that no hairline gaps show between them.
 
 <table><tr>
-<td><img src="images/tests/smooth-vertex-colors.png" width="380"><br><sub>um triângulo RGB e uma malha suave</sub></td>
-<td><img src="images/cookbook/surfaces-colormap.png" width="380"><br><sub>colormap</sub></td>
+<td><img src="images/cookbook/cfd-transparent-layers.png" width="380" alt="transparent layers"></td>
+<td><img src="images/tests/smooth-vertex-colors.png" width="380" alt="smooth vertex colors"></td>
 </tr></table>
+
+A surface that cuts through *itself* is not split, so its depth order can still be wrong where it does.
 
 ## Antialiasing
 
 | | OpenGL | SVG / Skia |
 |---|---|---|
-| Faces e linhas | MSAA (`new FormsPlot3D(samples)`, padrão 8) | antialiasing do motor 2D; costuras entre triângulos opacos escondidas (`HideSeams`) |
-| Faces translúcidas | MSAA | sem AA por triângulo (bordas compartilhadas cobrem cada pixel uma vez, sem costuras); o PNG sai em 2× e é reduzido |
-| Marcadores | SDF no shader com borda suavizada | formas vetoriais |
-| Texto | texturas com cobertura | texto nativo |
+| Faces and lines | MSAA (`new FormsPlot3D(samples)`, default 8; 4× in Avalonia) | the 2D engine's antialiasing |
+| Translucent faces | MSAA | PNGs render at 2× and are downscaled |
+| Markers and text | smoothed in the shader | vector shapes and native text |
 
-## Transparência
+## Markers
 
-- Plottables opacos primeiro; depois os transparentes, sem escrever profundidade.
-- Os triângulos de cada malha transparente são reordenados de trás para frente a cada quadro (OpenGL: só o
-  índice é reenviado). Nos backends de software, o algoritmo do pintor ordena a cena inteira.
-- Com opacidade constante, a cor de cada pixel depende só de quantas camadas há nele; as regiões mais escuras
-  são sobreposições, como no MATLAB.
+As in ScottPlot, marker size and outline width are **in screen pixels**: they do not change with zoom or rotation.
+Shapes: `FilledCircle`, `OpenCircle`, `FilledSquare`, `OpenSquare`, `FilledDiamond`, `OpenDiamond`,
+`FilledTriangleUp`, `OpenTriangleUp`, `Cross`, `Eks`. Surfaces can also show markers on their nodes.
 
-<table><tr>
-<td><img src="images/cookbook/surfaces-transparency.png" width="380"></td>
-<td><img src="images/cookbook/cfd-transparent-layers.png" width="380"></td>
-</tr></table>
+<img src="images/cookbook/scatter-marker-shapes.png" width="480" alt="marker shapes">
 
-## Cruzamentos entre superfícies (SVG, Skia, PDF)
+## Text
 
-Sem z-buffer, os backends de software pintam de trás para frente. Ordenar pelo centro de cada triângulo erra
-onde duas superfícies se cruzam (aparece uma "escada" no corte). Por isso, com `ResolveIntersections = true`
-(padrão), o pipeline de software faz como o OpenGL:
+There are three kinds (see [Plottables](plottables.md#text)): in pixels (`Annotation`), pinned to points (`Text3D`),
+and lying on 3D planes (`PlaneText3D`, which rotates with the scene and can be hidden by surfaces).
 
-1. **Divide os triângulos nas interseções.** Uma BVH por malha acha os pares que se cruzam (teste de Möller);
-   cada triângulo cortado vira pedaços que ficam inteiramente de um lado. Isso independe da câmera e fica em
-   cache até a malha mudar.
-2. **Ordena por relação real de frente e trás** (ideia de Newell). Uma grade na tela encontra os pares que se
-   sobrepõem e cuja ordem por profundidade pode estar errada; um teste de plano decide quem está atrás, e uma
-   ordenação topológica aplica essas relações (linhas inclusive). O resto segue a ordem por profundidade.
+Text looks the same in every backend: all of them lay it out with Liberation Sans metrics (the same widths as Arial).
+OpenGL uses an embedded font atlas, so it needs no installed font. Skia uses the font you ask for when it is
+installed and falls back to the embedded Liberation Sans otherwise (containers, the browser).
 
-Só cenas com mais de uma superfície pagam o custo. Medidas (Mono, duas superfícies que se cruzam, 800×600):
+<img src="images/tests/text-kinds.png" width="480" alt="text kinds">
 
-| Malha | Sem | Com, 1º quadro | Com, quadros seguintes |
-|---|---|---|---|
-| 2 × 40×40 | 8 ms | 67 ms | 28 ms |
-| 2 × 200×200 | 210 ms | 700 ms | 370 ms |
-| 2 × 500×500 | 1,4 s | 3,8 s | 1,9 s |
+## Performance tips
 
-A interação na janela usa OpenGL, então esse custo só aparece ao exportar.
+- Geometry is rebuilt only when data changes. After changing a plottable's data, call `Invalidate()` on it; rotating,
+  panning and zooming cost almost nothing.
+- For many or large figures, prefer PNG: SVG and PDF grow with the number of triangles.
+- In the browser, keep `FastWhileDragging` on (the default): the plot is simplified while you drag and drawn at full
+  quality when you let go.
 
-```csharp
-var svg = new SvgBackend { ResolveIntersections = false };   // ordem antiga (mais rápida)
-plot.Render(svg, 800, 600);
-Console.WriteLine(svg.LastIntersectionStats);                 // pares, cortes, tempos
-```
+## Known limitations
 
-## Iluminação
-
-Difusa com luz ambiente, nos dois lados das faces, calculada por pixel no OpenGL e por vértice em SVG/Skia/PDF.
-A luz (`plot.Lighting`) acompanha a câmera por padrão, 30° à direita e acima (como o `camlight right` do
-MATLAB), ou fica fixa na cena; `Ambient` e `IsLit` são ajustados por superfície. Detalhes e exemplos em
-[Iluminação](lighting.md).
-
-## Linhas e marcadores no OpenGL
-
-Linhas e marcadores viram quads na tela, montados no vertex shader (sem `glLineWidth`, sem point sprites e sem
-geometry shader, o que também serve a GLES/WebGL2): qualquer largura em pixels, pontas arredondadas como no
-SVG/Skia, bordas suavizadas pela distância ao segmento, e marcadores recortados por pixel em vez de sumirem
-quando o centro sai da tela. O desenho é em duas passadas (miolo gravando profundidade, depois a borda), para
-a borda de um segmento não esconder o vizinho. `OpenGlBackend.ScreenSpaceStrokes = false` volta ao modo antigo.
-
-## Marcadores
-
-Como no ScottPlot, tamanho e espessura dos marcadores são **em pixels de tela**: não mudam com zoom ou rotação.
-Formas: `FilledCircle`, `OpenCircle`, `FilledSquare`, `OpenSquare`, `FilledDiamond`, `OpenDiamond`,
-`FilledTriangleUp`, `OpenTriangleUp`, `Cross`, `Eks`. Superfícies também podem ter marcadores nos nós.
-
-<img src="images/cookbook/scatter-marker-shapes.png" width="480">
-
-## Textos
-
-Três tipos (ver [Plottables](plottables.md#textos)): em pixels (`Annotation`), presos a pontos (`Text3D`) e
-deitados em planos 3D (`PlaneText3D`, que gira com a cena e pode ser ocultado por superfícies).
-
-No OpenGL, o texto vem de um atlas de campo de distância (SDF) da Liberation Sans embutido no
-`Plot3D.OpenGL` (135 KB, gerado por `tools/gen_font_atlas.py`): uma textura serve a qualquer tamanho, rotação e
-perspectiva, sem System.Drawing nem fonte instalada. O layout usa as mesmas métricas do SVG/Skia, então caixas
-e alinhamentos coincidem. `Embolden` (padrão 0,25 px) engrossa um pouco o contorno para o texto pequeno ter o
-peso de um rasterizador com hinting.
-
-<img src="images/tests/text-kinds.png" width="480">
-
-## Desempenho
-
-- Geometria em unidades de dados, montada só quando os dados mudam (`Invalidate()`); pan/rotação/zoom só mudam
-  uma matriz.
-- Grade e textos em cache; render sob demanda.
-- Hit test em O(n) por plottable (a projeção dos vértices para oclusão fica em cache até a câmera mudar).
-
-## Limitações conhecidas
-
-- SVG/Skia: cruzamentos entre superfícies diferentes são resolvidos; uma superfície que corta a si mesma não é
-  dividida (a ordem por profundidade ainda pode errar nesse caso).
-- Vértices vão para a GPU como `float` em coordenadas de dados: dados com offset grande (1e6 ± 1) perdem precisão.
-- Só os eixos padrão desenham painéis; eixos secundários funcionam para transformação e autoscale.
-- Ainda não há controle WPF nativo (use `WindowsFormsHost`).
+- Vertices go to the GPU as `float` in data coordinates, so data with a large offset (1e6 ± 1) loses precision.
+  Subtract the offset before plotting.
+- There is no native WPF control yet; use `FormsPlot3D` in a `WindowsFormsHost`.

@@ -1,27 +1,30 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · **Plottables customizados** · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · **Custom plottables** · [CFD](cfd.md) · [Architecture](architecture.md)
 
-# Plottables customizados
+# Custom plottables
 
-Um plottable é qualquer classe que implementa `IPlottable3D`. O jeito recomendado é herdar de
-`Plottable3DBase`, que já cuida de visibilidade, eixos, texto da legenda, cache de geometria, seleção e hover.
-O exemplo completo deste guia é o [`Quiver3D`](../examples/Plot3D.Examples/Quiver3D.cs): setas 3D coloridas
-pela magnitude, com hit test, hover, seleção e colorbar.
+A plottable is any class that implements `IPlottable3D`. The recommended way is to derive from `Plottable3DBase`,
+which already handles visibility, axes, legend text, geometry caching, selection and hover. Your plottable then works
+in every backend (OpenGL, SVG, Skia, PDF) and every control.
 
-<img src="images/cookbook/custom-vortex-quiver.png" width="560">
+This guide builds [`Quiver3D`](../examples/Plot3D.Examples/Quiver3D.cs): 3D arrows colored by magnitude, with hit
+testing, hover, selection and a colorbar. A second complete example, [`Bubble3D`](../examples/Plot3D.Examples/Bubble3D.cs),
+is described at the end.
 
-## 1. O contrato mínimo
+<img src="images/cookbook/custom-vortex-quiver.png" width="560" alt="Quiver3D">
+
+## 1. The minimal contract
 
 ```csharp
 public class Quiver3D : Plottable3DBase
 {
-    public override AxisLimits3D GetAxisLimits() { ... }   // usado pelo autoscale
-    protected override void BuildGeometry() { ... }        // monta MeshData, só quando os dados mudam
-    public override void Render(RenderPack rp) { ... }     // desenha a cada quadro
-    protected override Coordinates3D GetElementCoordinates(int index) { ... } // para seleção/hover
+    public override AxisLimits3D GetAxisLimits() { ... }   // used by autoscale
+    protected override void BuildGeometry() { ... }        // builds MeshData, only when the data changes
+    public override void Render(RenderPack rp) { ... }     // draws every frame
+    protected override Coordinates3D GetElementCoordinates(int index) { ... } // for selection and hover
 }
 ```
 
-## 2. Limites dos dados
+## 2. Data limits
 
 ```csharp
 public override AxisLimits3D GetAxisLimits()
@@ -37,21 +40,21 @@ public override AxisLimits3D GetAxisLimits()
 }
 ```
 
-Plottables sem dados no espaço (como a colorbar) devolvem `AxisLimits3D.NoLimits` e não interferem no autoscale.
+Plottables with no data in space (like a colorbar) return `AxisLimits3D.NoLimits` and do not affect autoscale.
 
-## 3. Geometria em cache
+## 3. Cached geometry
 
-`BuildGeometry()` preenche um `MeshData` **em unidades de dados**. Ele só roda depois de `Invalidate()`; girar,
-dar zoom ou mudar os limites dos eixos não refaz nada (só muda a matriz `Axes.DataToClip`).
+`BuildGeometry()` fills a `MeshData` **in data units**. It only runs after `Invalidate()`; rotating, zooming or
+changing the axis limits rebuilds nothing.
 
 ```csharp
 private readonly MeshData arrows = new MeshData();
 
 protected override void BuildGeometry()
 {
-    var positions = new List<float>();   // x, y, z por vértice
-    var colors = new List<float>();      // r, g, b, a por vértice (0–1)
-    // ... dois vértices por segmento: haste e duas linhas da ponta, cor pelo colormap ...
+    var positions = new List<float>();   // x, y, z per vertex
+    var colors = new List<float>();      // r, g, b, a per vertex (0–1)
+    // ... two vertices per segment: the shaft and the two head lines, colored by the colormap ...
     arrows.Set(positions.ToArray(), colors.ToArray());
 }
 
@@ -59,156 +62,150 @@ public void SetData(Coordinates3D[] origins, Coordinates3D[] vectors)
 {
     this.origins = origins;
     this.vectors = vectors;
-    Invalidate();   // a geometria é refeita uma vez, no início do próximo quadro
+    Invalidate();   // the geometry is rebuilt once, at the start of the next frame
 }
 ```
 
-`MeshData.Set(positions, colors, normals, indices)`: cores, normais (para iluminação) e índices são opcionais.
+`MeshData.Set(positions, colors, normals, indices)`: colors, normals (for lighting) and indices are optional.
 
-## 4. Desenhar
+## 4. Drawing
 
 ```csharp
 public override void Render(RenderPack rp)
 {
-    Prepare(rp);   // não faz nada se os dados não mudaram
+    Prepare(rp);   // does nothing if the data has not changed
     rp.Graphics.Draw(arrows, PrimitiveKind.Lines, Axes.DataToClip, new DrawStyle { LineWidth = LineWidth });
-    RenderInteractionOverlays(rp);   // anel de hover + marcadores de seleção (da classe base)
+    RenderInteractionOverlays(rp);   // hover ring + selection markers (from the base class)
 }
 ```
 
-`PrimitiveKind`: `Points` (marcadores em pixels, com `PointShape`/`PointSize`), `Lines`, `LineStrip`,
-`Triangles` (com `Lit = true` e normais para iluminação). O mesmo `Draw` funciona em OpenGL, SVG, Skia e PDF.
+`PrimitiveKind`: `Points` (pixel-sized markers, with `PointShape`/`PointSize`), `Lines`, `LineStrip`, `Triangles`
+(with `Lit = true` and normals for lighting).
 
-Opções úteis do `DrawStyle`:
+Useful `DrawStyle` fields:
 
-| Campo | Uso |
+| Field | Use |
 |---|---|
-| `Color` | cor uniforme (sem ela, usa as cores por vértice) |
-| `Lit`, `NormalScale`, `LightDirection`, `Ambient` | iluminação: `NormalScale = Axes.NormalScale`, `LightDirection = Axes.Scene.LightDirection` |
-| `Opacity` + `Depth = DepthMode.ReadOnly` | transparência (implemente também `ITransparent`) |
-| `PushBack` | faces um pouco atrás, para linhas na mesma superfície aparecerem por cima |
-| `Depth = DepthMode.Disabled` | desenhar por cima de tudo (overlays) |
+| `Color` | a uniform color (without it, per-vertex colors are used) |
+| `Lit`, `NormalScale`, `LightDirection`, `ViewDirection`, `Ambient` | lighting: set them from `Axes.NormalScale` and `Axes.Scene` (see [Lighting](lighting.md#custom-plottables)) |
+| `Opacity` + `Depth = DepthMode.ReadOnly` | transparency (also implement `ITransparent`) |
+| `PushBack` | push faces slightly back so lines on the same surface show on top |
+| `Depth = DepthMode.Disabled` | draw on top of everything (overlays) |
 
-## 5. Interação (opcional)
+## 5. Interaction (optional)
 
 ```csharp
 public class Quiver3D : Plottable3DBase, IHitTestable, ISelectable, IHasColorAxis
 {
     public HitTestResult HitTest(Pixel pixel, float tolerancePx)
     {
-        return HitTestElements(pixel, tolerancePx, origins.Length);   // usa GetElementCoordinates(i)
+        return HitTestElements(pixel, tolerancePx, origins.Length);   // uses GetElementCoordinates(i)
     }
 
     protected override Coordinates3D GetElementCoordinates(int index) { return origins[index]; }
 }
 ```
 
-- `HitTestElements` projeta os elementos, respeita a tolerância e ignora os escondidos por superfícies opacas.
-- `ISelectable` já é implementado por `Plottable3DBase` (`Select`, `ClearSelection`, `IsSelected`).
-- Hover: `quiver.IsHighlightEnabled = true` usa o anel padrão; sobrescreva `RenderElementHighlight` ou
-  `RenderPlottableHighlight` para outro destaque. O `HitTestResult.Tag` pode carregar o que você precisar.
+- `HitTestElements` projects the elements, applies the tolerance and skips those hidden behind opaque surfaces.
+- `Plottable3DBase` already implements `ISelectable` (`Select`, `ClearSelection`, `IsSelected`).
+- Hover: `quiver.IsHighlightEnabled = true` uses the default ring. Override `RenderElementHighlight` or
+  `RenderPlottableHighlight` for another highlight. `HitTestResult.Tag` can carry anything you need.
 
-## 6. Colorbar, legenda e outras capacidades
+## 6. Colorbar, legend and other capabilities
 
-| Interface | Para quê |
+| Interface | Purpose |
 |---|---|
-| `IHasColorAxis` (`Colormap`, `GetColorRange()`) | ser fonte de `plot.Add.Colorbar(...)` |
-| `CreateLegendItem()` (override) / `LegendText` | item de legenda com linha, marcador ou preenchimento |
-| `ITransparent` | entrar na fila de transparentes (desenhados depois, de trás para frente) |
-| `IOccluder` | esconder elementos atrás de você no hit test (superfícies opacas) |
-| `IRenderLast` | desenhar depois de tudo (overlays em pixels, como colorbar e anotações) |
-| `IReservesPlotArea` | reservar margem em pixels (a caixa dos eixos encolhe) |
-| `IManagesAxisLimits` | ajustar limites dos eixos a cada quadro (ex.: janela deslizante) |
-| `IGpuResource` | liberar caches de backend (já em `Plottable3DBase`) |
+| `IHasColorAxis` (`Colormap`, `GetColorRange()`) | be a source for `plot.Add.Colorbar(...)` |
+| `CreateLegendItem()` (override) / `LegendText` | a legend entry with a line, marker or fill |
+| `ITransparent` | join the transparent queue (drawn last, back to front) |
+| `IOccluder` | hide elements behind you from hit testing (opaque surfaces) |
+| `IRenderLast` | draw after everything else (pixel overlays, like colorbars and annotations) |
+| `IReservesPlotArea` | reserve a margin in pixels (the axes box shrinks) |
+| `IManagesAxisLimits` | adjust axis limits every frame (for example, a sliding window) |
 
-## 7. Usar
+## 7. Using it
 
 ```csharp
 var quiver = plot.Add.Plottable(new Quiver3D(origins, vectors) { Scale = 0.35 });
-quiver.LegendText = "Velocidade";
+quiver.LegendText = "Velocity";
 quiver.IsHighlightEnabled = true;
 plot.Add.Colorbar(quiver, "|u|");
 ```
 
-A receita completa está no [cookbook](cookbook/custom.md); o teste de render confirma que o `Quiver3D`
-participa do hit test como os plottables prontos.
+The full recipe is in the [cookbook](cookbook/custom.md).
 
-## 8. Exemplo: vórtice de Biot–Savart, setas em pixels ou na escala do modelo
+## 8. Example: Biot–Savart vortex, arrows in pixels or in model units
 
-O `Quiver3D` do exemplo tem dois modos de tamanho (`SizeMode`):
+`Quiver3D` has two size modes (`SizeMode`):
 
-| Modo | Comprimento da seta | Com zoom |
+| Mode | Arrow length | When you zoom |
 |---|---|---|
-| `ArrowSizeMode.Data` | $\lvert\mathbf{u}\rvert \times$ `Scale`, em unidades do gráfico | cresce junto com o modelo |
-| `ArrowSizeMode.Pixels` | `ArrowLengthPx` pixels (opcional: $\times \lvert\mathbf{u}\rvert/\lvert\mathbf{u}\rvert_{max}$ com `PixelLengthByMagnitude`) | igual em qualquer zoom; a cor mostra $\lvert\mathbf{u}\rvert$ |
+| `ArrowSizeMode.Data` | $\lvert\mathbf{u}\rvert \times$ `Scale`, in plot units | arrows grow with the model |
+| `ArrowSizeMode.Pixels` | `ArrowLengthPx` pixels (optionally $\times \lvert\mathbf{u}\rvert/\lvert\mathbf{u}\rvert_{max}$ with `PixelLengthByMagnitude`) | arrows keep their size; color shows $\lvert\mathbf{u}\rvert$ |
 
 <table><tr>
-<td><img src="images/cookbook/custom-biot-savart-pixels.png" width="380"><br><sub>setas em pixels</sub></td>
-<td><img src="images/cookbook/custom-biot-savart-data.png" width="380"><br><sub>setas na escala do modelo</sub></td>
+<td><img src="images/cookbook/custom-biot-savart-pixels.png" width="380" alt="arrows in pixels"><br><sub>arrows in pixels</sub></td>
+<td><img src="images/cookbook/custom-biot-savart-data.png" width="380" alt="arrows in model units"><br><sub>arrows in model units</sub></td>
 </tr></table>
 
-**O campo.** A velocidade induzida por um filamento de vórtice de circulação $\Gamma$ vem da lei de Biot–Savart:
+**The field.** The velocity induced by a vortex filament of circulation $\Gamma$ follows the Biot–Savart law:
 
 $$\mathbf{u}(\mathbf{x}) = \frac{\Gamma}{4\pi} \int_C \frac{d\mathbf{l}' \times (\mathbf{x} - \mathbf{x}')}{\lvert \mathbf{x} - \mathbf{x}' \rvert^{3}}$$
 
-Para um filamento reto e infinito ao longo de $z$, a integral dá um escoamento circular no plano $xy$:
+For a straight, infinite filament along $z$, the integral gives a circular flow in the $xy$ plane:
 
 $$u_\theta = \frac{\Gamma}{2\pi r}, \qquad \mathbf{u} = \frac{\Gamma}{2\pi r^{2}}\,(-y,\; x,\; 0), \qquad r = \sqrt{x^2 + y^2}$$
 
-**Raio mínimo.** O campo é singular em $r = 0$ ($\lvert\mathbf{u}\rvert \to \infty$). Os exemplos não desenham setas com
-$r < r_{min}$ (o círculo vermelho), o que também limita a maior velocidade desenhada a
-$\lvert\mathbf{u}\rvert_{max} = \Gamma / (2\pi r_{min})$; com $\Gamma = 1$ e $r_{min} = 0{,}3$, cerca de $0{,}53$. Outra opção, comum em
-CFD, é regularizar o núcleo (vórtice de Rankine ou de Lamb–Oseen) em vez de cortar.
+**Minimum radius.** The field is singular at $r = 0$ ($\lvert\mathbf{u}\rvert \to \infty$). The examples draw no arrows
+with $r < r_{min}$ (the red circle), which also caps the largest drawn speed at
+$\lvert\mathbf{u}\rvert_{max} = \Gamma / (2\pi r_{min})$: about $0.53$ for $\Gamma = 1$ and $r_{min} = 0.3$. A common
+alternative in CFD is to regularize the core (a Rankine or Lamb–Oseen vortex) instead of cutting it out.
 
 ```csharp
 for (double x = -2; x <= 2; x += 0.25)
     for (double y = -2; y <= 2; y += 0.25)
     {
         double r2 = x * x + y * y;
-        if (r2 < rMin * rMin) continue;                 // sem setas dentro do raio mínimo
+        if (r2 < rMin * rMin) continue;                 // no arrows inside the minimum radius
         double k = gamma / (2 * Math.PI * r2);          // u = Γ/(2π r²) (−y, x, 0)
         origins.Add(new Coordinates3D(x, y, 0));
         vectors.Add(new Coordinates3D(-k * y, k * x, 0));
     }
 var quiver = plot.Add.Plottable(new Quiver3D(origins.ToArray(), vectors.ToArray()));
-quiver.SizeMode = ArrowSizeMode.Pixels;    // ou Data, com quiver.Scale = 0.6
+quiver.SizeMode = ArrowSizeMode.Pixels;    // or Data, with quiver.Scale = 0.6
 quiver.ArrowLengthPx = 18;
 ```
 
-**Como o modo em pixels funciona.** A geometria continua em unidades do gráfico, mas é refeita a cada quadro, porque
-depende da câmera. No `Render`, cada origem $\mathbf{o}$ e um ponto a um passo curto $\delta$ na direção
-$\hat{\mathbf{u}}$ são projetados na tela com `rp.Scene.Project(Axes.DataToClip, ...)`. Isso dá quantos pixels uma unidade
-mede naquela direção, e daí o comprimento em unidades do gráfico:
+**How pixel mode works.** In pixel mode the geometry depends on the camera, so `Render` rebuilds it every frame. For
+each arrow, it projects the origin $\mathbf{o}$ and a nearby point along the arrow with
+`rp.Scene.Project(Axes.DataToClip, ...)` to learn how many pixels one plot unit spans there, $s$, and draws the arrow
+$L_{px} / s$ units long. Arrow heads are built perpendicular to both the arrow and the line of sight, so they always
+face the camera. In `Data` mode the geometry is built once and reused until the data changes.
 
-$$s = \frac{\lVert P(\mathbf{o} + \delta\,\hat{\mathbf{u}}) - P(\mathbf{o}) \rVert}{\delta} \;\;[\text{px por unidade}], \qquad L_{dados} = \frac{L_{px}}{s}$$
+## 9. Example: 5D bubbles (`Bubble3D`)
 
-Setas apontadas para a câmera ($s \approx 0$) são puladas. No modo `Data`, a geometria é montada uma vez só e
-reaproveitada até os dados mudarem (`Invalidate`).
+Five dimensions per sample: position $(x, y, z)$, **color** (one value through the colormap, with a colorbar) and
+**size** (another value). Each sample is a lit sphere (a 320-face icosphere), all in a single mesh.
 
-## 9. Exemplo: bolhas 5D (`Bubble3D`)
-
-Cinco dimensões por amostra: posição $(x, y, z)$, **cor** (um valor no colormap, com colorbar) e **tamanho** (outro
-valor). Cada amostra vira uma esfera iluminada (icosfera com 320 faces), todas numa malha só.
-
-<img src="images/cookbook/custom-bubbles.png" width="520">
+<img src="images/cookbook/custom-bubbles.png" width="520" alt="5D bubbles">
 
 ```csharp
 var bubbles = plot.Add.Plottable(new Bubble3D(centers, temperature, population) { Colormap = new Jet() });
-plot.Add.Colorbar(bubbles, "Temperatura [°C]");
+plot.Add.Colorbar(bubbles, "Temperature [°C]");
 ```
 
-- **Raio em fração da caixa, não em unidades dos dados.** Num gráfico de bolhas, $x$, $y$ e $z$ costumam ter unidades
-  diferentes (km e m, no exemplo): uma esfera em unidades dos dados viraria um elipsoide. A cada quadro, a esfera
-  unitária é escalada pelo inverso da escala de cada eixo (`Axes.DataScale`), e as normais pela escala direta, então
-  ela sai redonda na tela qualquer que seja a faixa dos eixos.
-- **Tamanho.** O valor é levado linearmente para `[MinRadius, MaxRadius]`. Com `VolumeProportional` (padrão), o
-  **volume** é que fica proporcional ao valor ($r \propto \sqrt[3]{v}$), a leitura natural de uma esfera; sem ele,
-  o raio.
-- Hit test, hover, seleção e legenda vêm da classe base, como no `Quiver3D`.
+- **Radius as a fraction of the box, not in data units.** In a bubble plot, $x$, $y$ and $z$ often have different
+  units (km and m in the example), so a sphere in data units would become an ellipsoid. Each frame, the unit sphere is
+  scaled by the inverse of each axis scale (`Axes.DataScale`) and its normals by the direct scale, so it stays round on
+  screen whatever the axis ranges.
+- **Size.** The value maps linearly to `[MinRadius, MaxRadius]`. With `VolumeProportional` (the default), the
+  sphere's **volume** is proportional to the value ($r \propto \sqrt[3]{v}$), which is how people read spheres;
+  without it, the radius is.
+- Hit testing, hover, selection and the legend come from the base class, as in `Quiver3D`.
 
-## Sem a classe base
+## Without the base class
 
-Para algo muito simples, implemente `IPlottable3D` diretamente:
+For something very simple, implement `IPlottable3D` directly:
 
 ```csharp
 public class Marker3D : IPlottable3D

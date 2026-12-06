@@ -26,21 +26,20 @@ IMAGES = os.path.join(DOCS, 'images', 'cookbook')
 
 # Navigation bar shared by every page (first line of each page is rewritten by this script).
 PAGES = [
-    ('README.md', 'Início'),
-    ('getting-started.md', 'Primeiros passos'),
-    ('headless.md', 'Sem interface'),
+    ('README.md', 'Home'),
+    ('getting-started.md', 'Getting started'),
     ('cookbook/README.md', 'Cookbook'),
-    ('architecture.md', 'Arquitetura'),
     ('plottables.md', 'Plottables'),
-    ('axes.md', 'Eixos'),
-    ('lighting.md', 'Iluminação'),
-    ('interaction.md', 'Interação'),
+    ('axes.md', 'Axes'),
+    ('lighting.md', 'Lighting'),
+    ('interaction.md', 'Interaction'),
+    ('headless.md', 'Headless'),
     ('avalonia.md', 'Avalonia'),
-    ('blazor.md', 'Navegador (Blazor)'),
-    ('rendering.md', 'Renderização e exportação'),
-    ('custom-plottables.md', 'Plottables customizados'),
+    ('blazor.md', 'Blazor'),
+    ('rendering.md', 'Rendering & export'),
+    ('custom-plottables.md', 'Custom plottables'),
     ('cfd.md', 'CFD'),
-    ('roadmap.md', 'Roadmap'),
+    ('architecture.md', 'Architecture'),
 ]
 
 
@@ -140,13 +139,14 @@ def write_category(c, categories):
     prev_c = categories[index - 1] if index > 0 else None
     next_c = categories[index + 1] if index + 1 < len(categories) else None
     lines = [NAV, '', '# %s' % c['title'], '', c['description'], '']
-    lines.append('Receitas desta página:')
+    lines.append('Recipes on this page:')
     lines.append('')
     for r in c['recipes']:
         lines.append('- [%s](#%s)' % (r['title'], r['slug']))
     lines.append('')
-    lines.append('Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois '
-                 '`plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).')
+    lines.append('Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then '
+                 '`plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) '
+                 'run exactly this code.')
     lines.append('')
     for r in c['recipes']:
         lines.append('<a id="%s"></a>' % r['slug'])
@@ -161,7 +161,7 @@ def write_category(c, categories):
         if os.path.exists(svg):
             formats += ' · [SVG](../images/cookbook/%s.svg)' % r['slug']
         lines.append('')
-        lines.append('<sub>%s · fonte: [`%s`](../../%s) → `%s.%s`</sub>' % (formats, os.path.basename(r['file']), r['file'], c['cls'], r['method']))
+        lines.append('<sub>%s · source: [`%s`](../../%s) → `%s.%s`</sub>' % (formats, os.path.basename(r['file']), r['file'], c['cls'], r['method']))
         lines.append('')
         lines.append('```cs')
         lines.append(r['code'])
@@ -170,7 +170,7 @@ def write_category(c, categories):
     pager = []
     if prev_c:
         pager.append('← [%s](%s.md)' % (prev_c['title'], prev_c['slug']))
-    pager.append('[Índice do cookbook](README.md)')
+    pager.append('[Cookbook index](README.md)')
     if next_c:
         pager.append('[%s](%s.md) →' % (next_c['title'], next_c['slug']))
     lines.append('---')
@@ -183,8 +183,9 @@ def write_category(c, categories):
 def write_index(categories):
     total = sum(len(c['recipes']) for c in categories)
     lines = [nav('cookbook/README.md', 'cookbook'), '', '# Cookbook', '',
-             '%d receitas em %d categorias. Cada figura foi gerada pelo próprio código mostrado na página '
-             '(os testes de render executam todas as receitas a cada commit; `tools/make_docs.py` monta as páginas).'
+             '%d recipes in %d categories. Every figure is rendered by the exact code shown on its page: the render '
+             'tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures '
+             'never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).'
              % (total, len(categories)), '']
     for c in categories:
         lines.append('- [%s](%s.md) — %s' % (c['title'], c['slug'], c['description']))
@@ -211,7 +212,7 @@ def write_readme_gallery(categories):
     text = open(path, encoding='utf-8').read()
     total = sum(len(c['recipes']) for c in categories)
     lines = ['<!-- cookbook:begin -->',
-             '%d receitas em %d categorias; clique numa figura para ver o código.' % (total, len(categories)), '']
+             '%d recipes in %d categories. Click a figure to see its code.' % (total, len(categories)), '']
     for c in categories:
         lines.append('**[%s](docs/cookbook/%s.md)**' % (c['title'], c['slug']))
         lines.append('')
@@ -224,8 +225,8 @@ def write_readme_gallery(categories):
         lines.append('')
     lines.append('<!-- cookbook:end -->')
     text = re.sub(r'<!-- cookbook:begin -->.*?<!-- cookbook:end -->', lambda m: '\n'.join(lines), text, flags=re.S)
-    text = re.sub(r'\d+ receitas com código e figura, em \d+ categorias',
-                  '%d receitas com código e figura, em %d categorias' % (total, len(categories)), text)
+    text = re.sub(r'\d+ recipes with code and figure, in \d+ categories',
+                  '%d recipes with code and figure, in %d categories' % (total, len(categories)), text)
     open(path, 'w', encoding='utf-8').write(text)
 
 

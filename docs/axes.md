@@ -1,109 +1,110 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · **Eixos** · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · **Axes** · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
-# Eixos, ticks, grades, legenda e colorbar
+# Axes, ticks, grids, legend and colorbar
 
-Os eixos são estado em `plot.Axes` (`AxisManager3D`), não plottables. `XAxis`, `YAxis` e `ZAxis` (`IAxis3D`)
-guardam faixa, rótulo, gerador de ticks e estilo; `DefaultGrid` (`DefaultGrid3D`) desenha painéis, grades e box.
+Everything about the axes box is configured through `plot.Axes`: `XAxis`, `YAxis` and `ZAxis` hold the range, label,
+ticks and style, and `DefaultGrid` controls the panes, grids and box.
 
-## Estilos prontos
+## Built-in styles
 
 ```csharp
-plot.Axes.ApplyStyle(AxesStyle.Matlab);       // ticks para fora, box nos planos de trás, sem painéis
-plot.Axes.ApplyStyle(AxesStyle.Matplotlib);   // painéis cinza nos planos de trás (mplot3d)
+plot.Axes.ApplyStyle(AxesStyle.Matlab);       // outward ticks, a box on the back planes, no panes
+plot.Axes.ApplyStyle(AxesStyle.Matplotlib);   // gray panes on the back planes (mplot3d)
 ```
 
 <table><tr>
-<td><img src="images/cookbook/axes-matlab-style.png" width="380"><br><sub>MATLAB</sub></td>
-<td><img src="images/cookbook/axes-matplotlib-style.png" width="380"><br><sub>matplotlib</sub></td>
+<td><img src="images/cookbook/axes-matlab-style.png" width="380" alt="MATLAB style"><br><sub>MATLAB</sub></td>
+<td><img src="images/cookbook/axes-matplotlib-style.png" width="380" alt="matplotlib style"><br><sub>matplotlib</sub></td>
 </tr></table>
 
 ## Ticks
 
-As opções seguem as propriedades do MATLAB (`TickDir`, `TickLength`, `XMinorTick`):
+The options follow MATLAB's properties (`TickDir`, `TickLength`, `XMinorTick`):
 
-| Propriedade (`IAxis3D`) | Padrão | Efeito |
+| Property (`IAxis3D`) | Default | Effect |
 |---|---|---|
-| `TickDirection` | `Out` | `In`, `Out`, `Both` ou `None` |
-| `TickLength` | 0.025 | fração do maior eixo na tela (como o MATLAB) |
-| `ShowMinorTicks` | `false` | ticks menores (4 ou 5 divisões, automático) |
-| `MinorTickLengthRatio` | 0.5 | comprimento dos menores em relação aos maiores |
-| `TickLabelPadding` | 4 px | distância entre a ponta do tick e o número |
-| `LabelPadding` | 8 px | distância entre os números e o título do eixo |
-| `TickGenerator` | `NumericAutomatic` | troque para posições/rótulos próprios |
+| `TickDirection` | `Out` | `In`, `Out`, `Both` or `None` |
+| `TickLength` | 0.025 | a fraction of the longest on-screen axis (as in MATLAB) |
+| `ShowMinorTicks` | `false` | minor ticks (4 or 5 divisions, automatic) |
+| `MinorTickLengthRatio` | 0.5 | minor tick length relative to major ticks |
+| `TickLabelPadding` | 4 px | gap between the tick tip and the number |
+| `LabelPadding` | 8 px | gap between the numbers and the axis title |
+| `TickGenerator` | `NumericAutomatic` | replace it for your own positions and labels |
 
-Como no MATLAB, os ticks saem da aresta do eixo na direção do eixo vizinho mais horizontal na tela, os números
-ficam além das pontas dos ticks, alinhados por essa direção, e o título fica além dos números (o de Z, girado).
+As in MATLAB, ticks leave the axis edge toward the neighboring axis that is most horizontal on screen. The numbers sit
+beyond the tick tips, aligned along that direction, and the title sits beyond the numbers (rotated for Z).
 
 <table><tr>
-<td><img src="images/cookbook/axes-minor-ticks-and-grid.png" width="250"><br><sub>ticks e grade menores</sub></td>
-<td><img src="images/cookbook/axes-ticks-in-dashed-grid.png" width="250"><br><sub>ticks para dentro, grade tracejada</sub></td>
-<td><img src="images/cookbook/axes-full-box.png" width="250"><br><sub>ticks nos dois lados, box completo</sub></td>
+<td><img src="images/cookbook/axes-minor-ticks-and-grid.png" width="250" alt="minor ticks"><br><sub>minor ticks and grid</sub></td>
+<td><img src="images/cookbook/axes-ticks-in-dashed-grid.png" width="250" alt="inward ticks"><br><sub>inward ticks, dashed grid</sub></td>
+<td><img src="images/cookbook/axes-full-box.png" width="250" alt="full box"><br><sub>ticks on both sides, full box</sub></td>
 </tr></table>
 
-## Grades e box
+## Grids and box
 
-| Propriedade (`DefaultGrid3D`) | Efeito |
+| Property (`DefaultGrid3D`) | Effect |
 |---|---|
-| `XMajor`, `YMajor`, `ZMajor` | grade maior por eixo (MATLAB `XGrid`) |
-| `XMinor`, `YMinor`, `ZMinor` / `SetMinor(bool)` | grade menor por eixo (MATLAB `XMinorGrid`) |
-| `MajorLineStyle`, `MinorLineStyle` | cor, largura e `Pattern` (`Solid`, `Dashed`, `Dotted`, `DashDot`) |
-| `BoxStyle` | `None`, `Back` (arestas dos planos de trás) ou `Full` |
-| `ShowPanes`, `PaneFillColor` | painéis de fundo (matplotlib) |
+| `XMajor`, `YMajor`, `ZMajor` | major grid per axis (MATLAB `XGrid`) |
+| `XMinor`, `YMinor`, `ZMinor` / `SetMinor(bool)` | minor grid per axis (MATLAB `XMinorGrid`) |
+| `MajorLineStyle`, `MinorLineStyle` | color, width and `Pattern` (`Solid`, `Dashed`, `Dotted`, `DashDot`) |
+| `BoxStyle` | `None`, `Back` (edges of the back planes) or `Full` |
+| `ShowPanes`, `PaneFillColor` | background panes (matplotlib) |
 
-<img src="images/cookbook/axes-selective-grid.png" width="380">
+<img src="images/cookbook/axes-selective-grid.png" width="380" alt="selective grid">
 
-## Limites e autoscale
+## Limits and autoscale
 
 ```csharp
 plot.Axes.SetLimits(xMin, xMax, yMin, yMax, zMin, zMax);
-plot.Axes.SetLimitsZ(-10, 10);   // o autoscale não muda mais o Z
-plot.Axes.AutoScale();           // ajusta aos dados (com margem fracionária)
-plot.AutoZoom();                 // reenquadra a câmera na caixa
+plot.Axes.SetLimitsZ(-10, 10);   // autoscale no longer changes Z
+plot.Axes.AutoScale();           // fit the data (with a fractional margin)
+plot.AutoZoom();                 // reframe the camera on the box
 ```
 
-Adicionar plottables sem limites de dados (colorbar, anotações) não apaga limites definidos por você.
+Adding plottables that have no data limits (colorbars, annotations) does not reset limits you have set.
 
-## Proporções: preencher a janela, caixa cúbica, escala igual
+## Aspect ratio: fill the window, cubic box, equal scale
 
-| Opção | Efeito |
+| Option | Effect |
 |---|---|
-| `FillMode = StretchToFill` (padrão) | a caixa projetada é esticada para ocupar a área do gráfico, como no MATLAB |
-| `FillMode = Cube` | a caixa mantém as proporções (`BoxAspect`); o enquadramento não muda ao girar |
-| `EqualScale = true` | uma unidade de dado tem o mesmo comprimento em X, Y e Z (MATLAB `axis equal`); funciona nos dois modos |
-| `PlotAreaPadding` | margens (pixels) em volta da área do gráfico |
-| `Frameless()` | esconde eixos e grades e reduz as margens |
+| `FillMode = StretchToFill` (default) | the projected box is stretched to fill the plot area, as in MATLAB |
+| `MaxStretch` (default 1.8) | caps how much StretchToFill may distort the box, so tall or wide windows (phones) keep sensible proportions |
+| `FillMode = Cube` | the box keeps its proportions (`BoxAspect`); the framing does not change as you rotate |
+| `EqualScale = true` | one data unit has the same length in X, Y and Z (MATLAB `axis equal`); works in both modes |
+| `PlotAreaPadding` | margins (pixels) around the plot area |
+| `Frameless()` | hides axes and grids and trims the margins |
 
 <table><tr>
-<td><img src="images/cookbook/camera-cube-box.png" width="250"><br><sub>Cube</sub></td>
-<td><img src="images/cookbook/axes-equal-scale.png" width="250"><br><sub>EqualScale</sub></td>
-<td><img src="images/cookbook/axes-frameless.png" width="250"><br><sub>Frameless</sub></td>
+<td><img src="images/cookbook/camera-cube-box.png" width="250" alt="cube"><br><sub>Cube</sub></td>
+<td><img src="images/cookbook/axes-equal-scale.png" width="250" alt="equal scale"><br><sub>EqualScale</sub></td>
+<td><img src="images/cookbook/axes-frameless.png" width="250" alt="frameless"><br><sub>Frameless</sub></td>
 </tr></table>
 
-## Legenda
+## Legend
 
 ```csharp
-surface.LegendText = "Medição";
+surface.LegendText = "Measurement";
 plot.Legend.IsVisible = true;
 plot.Legend.Alignment = Alignment.UpperLeft;
 ```
 
-Os itens vêm de `LegendItems` de cada plottable (`LegendText` nos prontos).
+The entries come from each plottable's `LegendItems` (`LegendText` on the built-in ones).
 
 ## Colorbar
 
 ```csharp
 var surface = plot.Add.Function(f, -3, 3, -3, 3);
-var colorbar = plot.Add.Colorbar(surface, "Pressão [kPa]");
+var colorbar = plot.Add.Colorbar(surface, "Pressure [kPa]");
 colorbar.BarWidth = 16;
 ```
 
-A colorbar usa o colormap e a faixa de cor da fonte (`IHasColorAxis`), fica com a altura da área do gráfico e
-reserva espaço à direita.
+The colorbar uses the source's colormap and color range (`IHasColorAxis`), is as tall as the plot area and reserves
+room on the right.
 
 <table><tr>
-<td><img src="images/cookbook/legend-colorbar-legend.png" width="380"></td>
-<td><img src="images/cookbook/legend-colorbar-colorbar.png" width="380"></td>
+<td><img src="images/cookbook/legend-colorbar-legend.png" width="380" alt="legend"></td>
+<td><img src="images/cookbook/legend-colorbar-colorbar.png" width="380" alt="colorbar"></td>
 </tr></table>
 
-Mais exemplos: [cookbook de eixos](cookbook/axes.md), [legenda e colorbar](cookbook/legend-colorbar.md),
-[câmera e vistas](cookbook/camera.md).
+More examples: [axes cookbook](cookbook/axes.md), [legend and colorbar](cookbook/legend-colorbar.md),
+[camera and views](cookbook/camera.md).

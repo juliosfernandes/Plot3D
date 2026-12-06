@@ -1,27 +1,27 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Primeiros passos
+# Quickstart
 
-Os plots mais simples: uma superfície, uma linha, uma nuvem de pontos e várias coisas juntas.
+The simplest plots: a surface, a line, a point cloud, and several things together.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Superfície a partir de uma função](#quickstart-surface-from-function)
-- [Linha 3D](#quickstart-line)
-- [Nuvem de pontos](#quickstart-point-cloud)
-- [Vários plottables, rótulos e legenda](#quickstart-combined)
+- [Surface from a function](#quickstart-surface-from-function)
+- [3D line](#quickstart-line)
+- [Point cloud](#quickstart-point-cloud)
+- [Several plottables, labels and a legend](#quickstart-combined)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="quickstart-surface-from-function"></a>
 
-## Superfície a partir de uma função
+## Surface from a function
 
-plot.Add.Function amostra z = f(x, y) numa grade regular e colore pela altura.
+plot.Add.Function samples z = f(x, y) on a regular grid and colors it by height.
 
-<img src="../images/cookbook/quickstart-surface-from-function.png" alt="Superfície a partir de uma função">
+<img src="../images/cookbook/quickstart-surface-from-function.png" alt="Surface from a function">
 
-<sub>[PNG](../images/cookbook/quickstart-surface-from-function.png) · fonte: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.SurfaceFromFunction`</sub>
+<sub>[PNG](../images/cookbook/quickstart-surface-from-function.png) · source: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.SurfaceFromFunction`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Sinc, -10, 10, -10, 10, 60, 60);
@@ -29,13 +29,13 @@ plot.Add.Function(SampleData.Sinc, -10, 10, -10, 10, 60, 60);
 
 <a id="quickstart-line"></a>
 
-## Linha 3D
+## 3D line
 
-plot.Add.ScatterLine liga os pontos na ordem dada.
+plot.Add.ScatterLine connects the points in the given order.
 
-<img src="../images/cookbook/quickstart-line.png" alt="Linha 3D">
+<img src="../images/cookbook/quickstart-line.png" alt="3D line">
 
-<sub>[PNG](../images/cookbook/quickstart-line.png) · [SVG](../images/cookbook/quickstart-line.svg) · fonte: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.Line`</sub>
+<sub>[PNG](../images/cookbook/quickstart-line.png) · [SVG](../images/cookbook/quickstart-line.svg) · source: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.Line`</sub>
 
 ```cs
 int n = 400;
@@ -55,13 +55,13 @@ helix.LineWidth = 2;
 
 <a id="quickstart-point-cloud"></a>
 
-## Nuvem de pontos
+## Point cloud
 
-plot.Add.ScatterPoints desenha só marcadores; o tamanho é em pixels de tela.
+plot.Add.ScatterPoints draws markers only; their size is in screen pixels.
 
-<img src="../images/cookbook/quickstart-point-cloud.png" alt="Nuvem de pontos">
+<img src="../images/cookbook/quickstart-point-cloud.png" alt="Point cloud">
 
-<sub>[PNG](../images/cookbook/quickstart-point-cloud.png) · [SVG](../images/cookbook/quickstart-point-cloud.svg) · fonte: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.PointCloud`</sub>
+<sub>[PNG](../images/cookbook/quickstart-point-cloud.png) · [SVG](../images/cookbook/quickstart-point-cloud.svg) · source: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.PointCloud`</sub>
 
 ```cs
 var random = new Random(0);
@@ -74,13 +74,13 @@ cloud.MarkerSize = 5;
 
 <a id="quickstart-combined"></a>
 
-## Vários plottables, rótulos e legenda
+## Several plottables, labels and a legend
 
-Cada plot.Add.* cria um plottable; a legenda lista os que têm LegendText.
+Each plot.Add.* call creates a plottable; the legend lists those with a LegendText.
 
-<img src="../images/cookbook/quickstart-combined.png" alt="Vários plottables, rótulos e legenda">
+<img src="../images/cookbook/quickstart-combined.png" alt="Several plottables, labels and a legend">
 
-<sub>[PNG](../images/cookbook/quickstart-combined.png) · fonte: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.Combined`</sub>
+<sub>[PNG](../images/cookbook/quickstart-combined.png) · source: [`Quickstart.cs`](../../examples/Plot3D.Examples/Cookbook/Quickstart.cs) → `Quickstart.Combined`</sub>
 
 ```cs
 var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 40, 40);
@@ -98,13 +98,13 @@ for (int i = 0; i < 100; i++)
 }
 var cut = plot.Add.ScatterLine(xs, ys, zs, Colors.Red);
 cut.LineWidth = 3;
-cut.LegendText = "Corte y = 0";
+cut.LegendText = "Slice y = 0";
 
 plot.Axes.SetLabels("x", "y", "z");
-plot.Title("Superfície e corte");
+plot.Title("Surface and slice");
 plot.Legend.IsVisible = true;
 ```
 
 ---
 
-[Índice do cookbook](README.md) · [Superfícies z = f(x, y)](surfaces.md) →
+[Cookbook index](README.md) · [Surfaces z = f(x, y)](surfaces.md) →

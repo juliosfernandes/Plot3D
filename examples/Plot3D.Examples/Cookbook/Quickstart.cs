@@ -3,16 +3,16 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(1, "quickstart", "Primeiros passos", "Os plots mais simples: uma superfície, uma linha, uma nuvem de pontos e várias coisas juntas.")]
+    [CookbookCategory(1, "quickstart", "Quickstart", "The simplest plots: a surface, a line, a point cloud, and several things together.")]
     public static class Quickstart
     {
-        [Recipe("Superfície a partir de uma função", "plot.Add.Function amostra z = f(x, y) numa grade regular e colore pela altura.")]
+        [Recipe("Surface from a function", "plot.Add.Function samples z = f(x, y) on a regular grid and colors it by height.")]
         public static void SurfaceFromFunction(Plot plot)
         {
             plot.Add.Function(SampleData.Sinc, -10, 10, -10, 10, 60, 60);
         }
 
-        [Recipe("Linha 3D", "plot.Add.ScatterLine liga os pontos na ordem dada.", Svg = true)]
+        [Recipe("3D line", "plot.Add.ScatterLine connects the points in the given order.", Svg = true)]
         public static void Line(Plot plot)
         {
             int n = 400;
@@ -30,7 +30,7 @@ namespace Plot3D.Examples.Recipes
             helix.LineWidth = 2;
         }
 
-        [Recipe("Nuvem de pontos", "plot.Add.ScatterPoints desenha só marcadores; o tamanho é em pixels de tela.", Svg = true)]
+        [Recipe("Point cloud", "plot.Add.ScatterPoints draws markers only; their size is in screen pixels.", Svg = true)]
         public static void PointCloud(Plot plot)
         {
             var random = new Random(0);
@@ -41,7 +41,7 @@ namespace Plot3D.Examples.Recipes
             cloud.MarkerSize = 5;
         }
 
-        [Recipe("Vários plottables, rótulos e legenda", "Cada plot.Add.* cria um plottable; a legenda lista os que têm LegendText.")]
+        [Recipe("Several plottables, labels and a legend", "Each plot.Add.* call creates a plottable; the legend lists those with a LegendText.")]
         public static void Combined(Plot plot)
         {
             var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 40, 40);
@@ -59,10 +59,10 @@ namespace Plot3D.Examples.Recipes
             }
             var cut = plot.Add.ScatterLine(xs, ys, zs, Colors.Red);
             cut.LineWidth = 3;
-            cut.LegendText = "Corte y = 0";
+            cut.LegendText = "Slice y = 0";
 
             plot.Axes.SetLabels("x", "y", "z");
-            plot.Title("Superfície e corte");
+            plot.Title("Surface and slice");
             plot.Legend.IsVisible = true;
         }
     }

@@ -1,69 +1,69 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · **CFD** · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · **CFD** · [Architecture](architecture.md)
 
-# CFD e geometria
+# CFD and geometry
 
-Para visualizar geometrias e campos (malhas de painéis, asas, corpos), normalmente se quer a escala real
-preservada, sem eixos e com cor por um campo escalar.
+To show geometry and fields (panel meshes, wings, bodies), you usually want the real scale preserved, no axes, and
+color from a scalar field.
 
 <table><tr>
-<td><img src="images/cookbook/cfd-wing-pressure.png" width="380"></td>
-<td><img src="images/cookbook/cfd-panel-body.png" width="380"></td>
+<td><img src="images/cookbook/cfd-wing-pressure.png" width="380" alt="wing pressure"></td>
+<td><img src="images/cookbook/cfd-panel-body.png" width="380" alt="panel body"></td>
 </tr></table>
 
-## Configuração recomendada
+## Recommended setup
 
 ```csharp
-plot.Axes.Frameless();                     // sem eixos e grades, margens mínimas
-plot.Axes.EqualScale = true;               // 1 unidade = mesmo comprimento em X, Y e Z
-plot.Axes.FillMode = AxesFillMode.Cube;    // enquadramento fixo ao girar
+plot.Axes.Frameless();                     // no axes or grids, minimal margins
+plot.Axes.EqualScale = true;               // 1 unit is the same length in X, Y and Z
+plot.Axes.FillMode = AxesFillMode.Cube;    // the framing stays fixed as you rotate
 plot.AutoZoom();
 ```
 
-- **`Cube` + `EqualScale`**: o enquadramento é calculado uma vez pelo `AutoZoom` e não muda ao girar.
-- **`StretchToFill` + `EqualScale`**: ocupa o máximo da janela sem distorcer, mas o tamanho varia um pouco ao
-  girar (a projeção da geometria muda), como no MATLAB.
+With `FillMode = StretchToFill` instead of `Cube`, the geometry uses more of the window without distortion, but its
+on-screen size changes a little as you rotate. Either way, a sphere stays round.
 
-Nos dois casos uma esfera continua redonda.
+## Color by a scalar field
 
-## Cor por campo escalar
-
-`ParametricSurface3D.ColorValues` recebe um valor por nó (Cp, pressão, temperatura, vorticidade...) e o
-colormap mapeia esses valores. A colorbar usa a mesma faixa.
+`ParametricSurface3D.ColorValues` takes one value per node (Cp, pressure, temperature, vorticity...), mapped through
+the colormap. The colorbar uses the same range.
 
 ```csharp
-var wing = plot.Add.ParametricSurface(xs, ys, zs);   // grade (corda × envergadura)
+var wing = plot.Add.ParametricSurface(xs, ys, zs);   // chord × span grid
 wing.ColorValues = cp;                               // double[nu, nv]
 wing.Colormap = new Jet();
 plot.Add.Colorbar(wing, "Cp");
 ```
 
-Para malhas não estruturadas (triângulos), use `TriSurface3D` com índices e `VertexColors`. Para campos
-vetoriais, o [`Quiver3D`](custom-plottables.md) do exemplo é um ponto de partida.
+For unstructured (triangle) meshes, use `TriSurface3D` with indices and `VertexColors`. For vector fields, start from
+the [`Quiver3D`](custom-plottables.md#8-example-biotsavart-vortex-arrows-in-pixels-or-in-model-units) example.
 
-## Malha de painéis
+To read values off the colorbar, turn lighting off (`IsLit = false`) or raise `Ambient`: lighting darkens tilted
+faces, so a shaded color no longer matches the colorbar exactly (see [Lighting](lighting.md)).
 
-Arestas visíveis (`ShowEdges`, `EdgeLineStyle`) mostram a discretização; o hit test devolve o quad sob o mouse
-com índices `(i, j)` em `QuadHitInfo`, útil para inspecionar valores de um painel:
+## Panel meshes
+
+`ShowEdges` and `EdgeLineStyle` show the discretization. Hit testing returns the quad under the mouse, with its
+`(i, j)` indices in `QuadHitInfo`, which makes it easy to inspect a panel's values:
 
 ```csharp
 plot.HoverChanged += (s, e) =>
 {
     var quad = e.Current?.Tag as QuadHitInfo;
-    if (quad != null) status.Text = $"painel ({quad.I}, {quad.J}): Cp = {cp[quad.I, quad.J]:0.000}";
+    if (quad != null) status.Text = $"panel ({quad.I}, {quad.J}): Cp = {cp[quad.I, quad.J]:0.000}";
 };
 ```
 
-## Transparência e camadas
+## Transparent layers
 
-Superfícies translúcidas (isosuperfícies, esteiras, domínios) com `Opacity < 1` são ordenadas por
-profundidade a cada quadro; vértices atrás de superfícies **opacas** não são escolhidos pelo hit test.
+Translucent surfaces (isosurfaces, wakes, domains) with `Opacity < 1` are depth-sorted every frame. Opaque surfaces
+hide what is behind them from hit testing; translucent ones do not.
 
-<img src="images/cookbook/cfd-transparent-layers.png" width="480">
+<img src="images/cookbook/cfd-transparent-layers.png" width="480" alt="transparent layers">
 
-## Exportação para relatórios
+## Figures for reports
 
-- PNG para figuras com malhas grandes (tamanho previsível).
-- PDF/SVG para figuras vetoriais; com malhas muito finas, os arquivos crescem (cada triângulo com gradiente vira
-  objetos no arquivo).
+- PNG for large meshes (predictable file size).
+- PDF or SVG for vector figures. With very fine meshes these files grow, because every triangle becomes objects in
+  the file.
 
-Receitas: [CFD e geometria](cookbook/cfd.md).
+Recipes: [CFD and geometry](cookbook/cfd.md).

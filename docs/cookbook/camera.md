@@ -1,28 +1,28 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Câmera e vistas
+# Camera and views
 
-Vistas predefinidas, octantes, projeção ortográfica (padrão) ou perspectiva, preencher a janela ou caixa cúbica.
+Preset views, octants, orthographic (default) or perspective projection, fill the window or a cubic box.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Vista de cima (XY)](#camera-top-view)
-- [Vista lateral (XZ)](#camera-side-view)
-- [Octante (azimute e elevação)](#camera-from-below)
-- [Perspectiva](#camera-perspective)
-- [Caixa cúbica](#camera-cube-box)
+- [Top view (XY)](#camera-top-view)
+- [Side view (XZ)](#camera-side-view)
+- [Octant (azimuth and elevation)](#camera-from-below)
+- [Perspective](#camera-perspective)
+- [Cubic box](#camera-cube-box)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="camera-top-view"></a>
 
-## Vista de cima (XY)
+## Top view (XY)
 
-SetView(ViewPreset.XY): olhando ao longo de -Z.
+SetView(ViewPreset.XY): looking along -Z.
 
-<img src="../images/cookbook/camera-top-view.png" alt="Vista de cima (XY)">
+<img src="../images/cookbook/camera-top-view.png" alt="Top view (XY)">
 
-<sub>[PNG](../images/cookbook/camera-top-view.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.TopView`</sub>
+<sub>[PNG](../images/cookbook/camera-top-view.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.TopView`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -32,13 +32,13 @@ plot.SetView(ViewPreset.XY);
 
 <a id="camera-side-view"></a>
 
-## Vista lateral (XZ)
+## Side view (XZ)
 
-SetView(ViewPreset.XZ): perfil da superfície.
+SetView(ViewPreset.XZ): the surface profile.
 
-<img src="../images/cookbook/camera-side-view.png" alt="Vista lateral (XZ)">
+<img src="../images/cookbook/camera-side-view.png" alt="Side view (XZ)">
 
-<sub>[PNG](../images/cookbook/camera-side-view.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.SideView`</sub>
+<sub>[PNG](../images/cookbook/camera-side-view.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.SideView`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -47,13 +47,13 @@ plot.SetView(ViewPreset.XZ);
 
 <a id="camera-from-below"></a>
 
-## Octante (azimute e elevação)
+## Octant (azimuth and elevation)
 
-Camera.Azimuth/Elevation em graus; elevação negativa olha de baixo.
+Camera.Azimuth/Elevation in degrees; a negative elevation looks from below.
 
-<img src="../images/cookbook/camera-from-below.png" alt="Octante (azimute e elevação)">
+<img src="../images/cookbook/camera-from-below.png" alt="Octant (azimuth and elevation)">
 
-<sub>[PNG](../images/cookbook/camera-from-below.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.FromBelow`</sub>
+<sub>[PNG](../images/cookbook/camera-from-below.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.FromBelow`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -63,13 +63,13 @@ plot.Camera.Elevation = -25;
 
 <a id="camera-perspective"></a>
 
-## Perspectiva
+## Perspective
 
-Camera.Orthographic = false (FieldOfView em graus).
+Camera.Orthographic = false (FieldOfView in degrees).
 
-<img src="../images/cookbook/camera-perspective.png" alt="Perspectiva">
+<img src="../images/cookbook/camera-perspective.png" alt="Perspective">
 
-<sub>[PNG](../images/cookbook/camera-perspective.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.Perspective`</sub>
+<sub>[PNG](../images/cookbook/camera-perspective.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.Perspective`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -80,13 +80,13 @@ plot.Axes.FillMode = AxesFillMode.Cube;
 
 <a id="camera-cube-box"></a>
 
-## Caixa cúbica
+## Cubic box
 
-FillMode.Cube mantém a caixa com proporções fixas, em vez de esticar para preencher a janela.
+FillMode.Cube keeps the box proportions fixed instead of stretching it to fill the window.
 
-<img src="../images/cookbook/camera-cube-box.png" alt="Caixa cúbica">
+<img src="../images/cookbook/camera-cube-box.png" alt="Cubic box">
 
-<sub>[PNG](../images/cookbook/camera-cube-box.png) · fonte: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.CubeBox`</sub>
+<sub>[PNG](../images/cookbook/camera-cube-box.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.CubeBox`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -95,4 +95,4 @@ plot.Axes.FillMode = AxesFillMode.Cube;
 
 ---
 
-← [Eixos, ticks e grades](axes.md) · [Índice do cookbook](README.md) · [Iluminação](lighting.md) →
+← [Axes, ticks and grids](axes.md) · [Cookbook index](README.md) · [Lighting](lighting.md) →

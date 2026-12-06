@@ -1,111 +1,151 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · **Plottables** · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · **Plottables** · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
 # Plottables
 
-Todo plottable implementa `IPlottable3D` (`IsVisible`, `Axes`, `LegendItems`, `GetAxisLimits()`, `Render(rp)`).
-Os prontos herdam de `Plottable3DBase` e implementam as interfaces de capacidade conforme o caso:
+Every plottable implements `IPlottable3D` (`IsVisible`, `Axes`, `LegendItems`, `GetAxisLimits()`, `Render(rp)`). The
+built-in ones derive from `Plottable3DBase` and implement capability interfaces as needed:
 
-| Plottable | Criado com | `IHitTestable` | `ISelectable` | `IHasColorAxis` | `IOccluder` | `ITransparent` |
+| Plottable | Created with | `IHitTestable` | `ISelectable` | `IHasColorAxis` | `IOccluder` | `ITransparent` |
 |---|---|:-:|:-:|:-:|:-:|:-:|
-| `Surface3D` | `Add.Function`, `Add.Surface` | vértices | ✓ | ✓ | opaca | `Opacity` |
-| `ParametricSurface3D` | `Add.ParametricSurface`, `Add.Sphere` | faces (quad mais próximo) | ✓ | ✓ | opaca | `Opacity` |
-| `TriSurface3D` | `Add.TriSurface` | vértices | ✓ | ✓ | opaca | `Opacity` |
-| `Scatter3D` | `Add.Scatter`, `ScatterLine`, `ScatterPoints` | pontos | ✓ | ✓ (com colormap) | | alfa das cores |
+| `Surface3D` | `Add.Function`, `Add.Surface` | vertices | ✓ | ✓ | opaque | `Opacity` |
+| `ExpressionSurface3D` | `Add.Expression` | vertices | ✓ | ✓ | opaque | `Opacity` |
+| `ParametricSurface3D` | `Add.ParametricSurface`, `Add.Sphere` | faces (nearest quad) | ✓ | ✓ | opaque | `Opacity` |
+| `TriSurface3D` | `Add.TriSurface` | vertices | ✓ | ✓ | opaque | `Opacity` |
+| `Scatter3D` | `Add.Scatter`, `ScatterLine`, `ScatterPoints` | points | ✓ | ✓ (with a colormap) | | color alpha |
 | `Colorbar` | `Add.Colorbar` | | | | | |
 | `Annotation` | `Add.Annotation`, `plot.Title` | | | | | |
 | `Text3D` | `Add.Text` | | | | | |
 | `PlaneText3D` | `Add.PlaneText` | | | | | |
 
-## Surface3D — z = f(x, y)
+## Surface3D: z = f(x, y)
 
-Grade regular em X e Y (espaçamento pode ser não uniforme). NaN deixa buracos.
+A regular grid in X and Y (spacing can be non-uniform). NaN values leave holes.
 
-| Propriedade | Efeito |
+| Property | Effect |
 |---|---|
-| `Colormap`, `ColormapRange` | cor pela altura; faixa fixa opcional |
-| `SolidColor` | cor única (ignora o colormap) |
-| `Opacity` | < 1 ativa a ordenação de transparência |
-| `Ambient`, `IsLit` | luz ambiente (0–1) e iluminação ligada/desligada (ver [Iluminação](lighting.md)) |
-| `ShowEdges`, `EdgeLineStyle` | arestas dos quadriláteros (largura em pixels) |
-| `ShowMarkers(shape, size)`, `MarkerEvery`, `MarkersUseColormap` | marcadores nos nós (tamanho em pixels) |
-| `LegendText`, `IsHighlightEnabled`, `HighlightTarget`, `HighlightColor` | legenda e hover |
+| `Colormap`, `ColormapRange` | color by height; optional fixed range |
+| `SolidColor` | a single color (ignores the colormap) |
+| `Opacity` | below 1 enables transparency sorting |
+| `Ambient`, `IsLit` | ambient light (0–1) and lighting on/off (see [Lighting](lighting.md)) |
+| `ShowEdges`, `EdgeLineStyle` | quad edges (width in pixels) |
+| `ShowMarkers(shape, size)`, `MarkerEvery`, `MarkersUseColormap` | markers on the nodes (size in pixels) |
+| `LegendText`, `IsHighlightEnabled`, `HighlightTarget`, `HighlightColor` | legend and hover |
 
 <table><tr>
-<td><img src="images/cookbook/surfaces-colormap.png" width="250"></td>
-<td><img src="images/cookbook/surfaces-markers.png" width="250"></td>
-<td><img src="images/cookbook/surfaces-holes.png" width="250"></td>
+<td><img src="images/cookbook/surfaces-colormap.png" width="250" alt="colormap"></td>
+<td><img src="images/cookbook/surfaces-markers.png" width="250" alt="markers"></td>
+<td><img src="images/cookbook/surfaces-holes.png" width="250" alt="holes"></td>
 </tr></table>
 
-Receitas: [Superfícies](cookbook/surfaces.md).
+Recipes: [Surfaces](cookbook/surfaces.md).
 
-## ParametricSurface3D — (u, v) → (x, y, z)
+## ExpressionSurface3D: z = f(x, y) typed as text
 
-Superfícies que dobram ou fecham (esferas, toros, revolução, tubos). Além das propriedades da `Surface3D`:
+A `Surface3D` whose function is a string, compiled to IL by the built-in `AlgebraicParser`. It is handy for
+calculators, teaching tools and any UI where users type their own function. The live demo has an editor for it.
 
-| Propriedade | Efeito |
+```csharp
+var surface = plot.Add.Expression("sinc(sqrt(x^2 + y^2))", -15, 15, -15, 15, resolution: 120);
+
+string error;
+if (!surface.TrySetExpression(textBox.Text, out error))   // keeps the old function on error
+    status.Text = error;
+surface.SetDomain(-5, 5, -5, 5);
+surface.Resolution = 200;
+```
+
+| Property / method | Effect |
 |---|---|
-| `ColorValues` | escalar por nó (pressão, temperatura...) mapeado pelo colormap; `null` = colorir por Z |
-| `HitTestAllFaces(pixel)` | todos os quads sob o pixel, do mais próximo ao mais distante |
-| `QuadHitInfo` (no `HitTestResult.Tag`) | índices (i, j), triângulo e pesos baricêntricos do ponto atingido |
+| `Expression` | the function text; setting an invalid one throws (use `TrySetExpression` for user input) |
+| `TrySetExpression(text, out error)`, `LastError` | validate and apply, or report the parse error |
+| `XMin`, `XMax`, `YMin`, `YMax`, `SetDomain(...)` | the sampled domain |
+| `Resolution` | samples per axis (2–400) |
+
+Syntax: `+ - * / % ^`, parentheses, `sin cos tan asin acos atan sinh cosh tanh sqrt abs exp ln log ceil floor sinc`,
+`max(a, b) min(a, b) pow(a, b) atan2(y, x)` and the constants `pi` and `e`. Points where the function is not finite
+(for example `ln` of a negative number) become holes.
 
 <table><tr>
-<td><img src="images/cookbook/parametric-torus.png" width="250"></td>
-<td><img src="images/cookbook/parametric-color-values.png" width="250"></td>
-<td><img src="images/cookbook/parametric-teapot.png" width="250"></td>
+<td><img src="images/cookbook/expression-sombrero.png" width="250" alt="sombrero"></td>
+<td><img src="images/cookbook/expression-spiral.png" width="250" alt="spiral"></td>
+<td><img src="images/cookbook/expression-rose.png" width="250" alt="polar rose"></td>
 </tr></table>
 
-Receitas: [Superfícies paramétricas](cookbook/parametric.md).
+Recipes: [Typed functions](cookbook/expression.md).
 
-## TriSurface3D — malha de triângulos
+## ParametricSurface3D: (u, v) → (x, y, z)
 
-Sem índices, os pontos (x, y) são triangulados por Delaunay; com índices (3 por triângulo), qualquer malha.
-`VertexColors` permite uma cor por vértice (interpolada suavemente em todos os backends).
+Surfaces that fold or close (spheres, tori, surfaces of revolution, tubes). On top of the `Surface3D` properties:
 
-<table><tr>
-<td><img src="images/cookbook/trisurface-scattered-measurements.png" width="250"></td>
-<td><img src="images/cookbook/trisurface-explicit-triangles.png" width="250"></td>
-</tr></table>
-
-Receitas: [Malhas de triângulos](cookbook/trisurface.md).
-
-## Scatter3D — pontos e linhas
-
-| Propriedade | Efeito |
+| Property | Effect |
 |---|---|
-| `LineStyle`, `LineWidth`, `LineColor` | linha ligando os pontos (largura em pixels) |
-| `MarkerStyle`, `MarkerShape`, `MarkerSize`, `MarkerColor` | marcadores (formas do ScottPlot, tamanho em pixels) |
-| `Colormap` | cor por vértice ao longo da série (e fonte de colorbar) |
+| `ColorValues` | a scalar per node (pressure, temperature...) mapped through the colormap; `null` colors by Z |
+| `HitTestAllFaces(pixel)` | every quad under the pixel, nearest first |
+| `QuadHitInfo` (in `HitTestResult.Tag`) | the (i, j) indices, triangle and barycentric weights of the hit point |
+
+Vertices that coincide on a seam (the closing meridian of a sphere, the seams of a torus) share one normal, so
+closed bodies shade without a visible seam.
 
 <table><tr>
-<td><img src="images/cookbook/scatter-marker-shapes.png" width="250"></td>
-<td><img src="images/cookbook/scatter-lorenz.png" width="250"></td>
-<td><img src="images/cookbook/scatter-two-clusters.png" width="250"></td>
+<td><img src="images/cookbook/parametric-torus.png" width="250" alt="torus"></td>
+<td><img src="images/cookbook/parametric-color-values.png" width="250" alt="color values"></td>
+<td><img src="images/cookbook/parametric-teapot.png" width="250" alt="teapot"></td>
 </tr></table>
 
-Receitas: [Pontos e linhas](cookbook/scatter.md).
+Recipes: [Parametric surfaces](cookbook/parametric.md).
+
+## TriSurface3D: triangle meshes
+
+Without indices, the (x, y) points are triangulated by Delaunay. With indices (3 per triangle), any mesh works.
+`VertexColors` sets one color per vertex (smoothly interpolated in every backend), and `SetVertexNormals` supplies
+exact normals for imported or analytic meshes (the Utah teapot recipe uses it).
+
+<table><tr>
+<td><img src="images/cookbook/trisurface-scattered-measurements.png" width="250" alt="scattered measurements"></td>
+<td><img src="images/cookbook/trisurface-explicit-triangles.png" width="250" alt="explicit triangles"></td>
+</tr></table>
+
+Recipes: [Triangle meshes](cookbook/trisurface.md).
+
+## Scatter3D: points and lines
+
+| Property | Effect |
+|---|---|
+| `LineStyle`, `LineWidth`, `LineColor` | the line through the points (width in pixels) |
+| `MarkerStyle`, `MarkerShape`, `MarkerSize`, `MarkerColor` | markers (ScottPlot shapes, size in pixels) |
+| `Colormap` | per-vertex color along the series (and a colorbar source) |
+
+<table><tr>
+<td><img src="images/cookbook/scatter-marker-shapes.png" width="250" alt="marker shapes"></td>
+<td><img src="images/cookbook/scatter-lorenz.png" width="250" alt="Lorenz attractor"></td>
+<td><img src="images/cookbook/scatter-two-clusters.png" width="250" alt="two clusters"></td>
+</tr></table>
+
+Recipes: [Points and lines](cookbook/scatter.md).
 
 ## Colorbar
 
-`plot.Add.Colorbar(fonte, "título")` para qualquer `IHasColorAxis` (superfícies, scatters com colormap ou um
-plottable seu). Fica à direita, com a altura da área do gráfico, e reserva espaço (`IReservesPlotArea`), então
-a caixa dos eixos encolhe. Propriedades: `Label`, `TickLabelStyle`, `BarWidth`, `Gap`, `TickLength`,
-`TickGenerator`, `Resolution`.
+`plot.Add.Colorbar(source, "title")` works for any `IHasColorAxis` (surfaces, scatters with a colormap, or your own
+plottable). It sits on the right, as tall as the plot area, and reserves room (`IReservesPlotArea`), so the axes box
+shrinks to make space. Properties: `Label`, `TickLabelStyle`, `BarWidth`, `Gap`, `TickLength`, `TickGenerator`,
+`Resolution`.
 
-## Textos
+## Text
 
-| Tipo | Coordenadas | Uso |
+| Type | Coordinates | Use |
 |---|---|---|
-| `Annotation` / `plot.Title` | pixels, alinhado a um canto ou borda | títulos, notas |
-| `Text3D` | ponto 3D (segue o ponto na tela, tamanho em pixels) | rótulos de pontos |
-| `PlaneText3D` | plano 3D (direções `Right`, `Up`, altura em unidades de dados) | textos "pintados" na cena |
+| `Annotation` / `plot.Title` | pixels, aligned to a corner or an edge | titles, notes |
+| `Text3D` | a 3D point (follows it on screen; size in pixels) | point labels |
+| `PlaneText3D` | a 3D plane (`Right` and `Up` directions, height in data units) | text "painted" into the scene |
 
 <table><tr>
-<td><img src="images/cookbook/text-annotations.png" width="250"></td>
-<td><img src="images/cookbook/text-point-labels.png" width="250"></td>
-<td><img src="images/cookbook/text-plane-text.png" width="250"></td>
+<td><img src="images/cookbook/text-annotations.png" width="250" alt="annotations"></td>
+<td><img src="images/cookbook/text-point-labels.png" width="250" alt="point labels"></td>
+<td><img src="images/cookbook/text-plane-text.png" width="250" alt="plane text"></td>
 </tr></table>
 
-## Seus próprios plottables
+## Your own plottables
 
-Veja [Plottables customizados](custom-plottables.md): herdando de `Plottable3DBase`, um plottable novo tem
-cache de geometria, hit test, seleção, hover e exportação para todos os backends com poucas linhas.
+See [Custom plottables](custom-plottables.md). By deriving from `Plottable3DBase`, a new plottable gets geometry
+caching, hit testing, selection, hover and export to every backend in a few lines. The repository includes two
+complete examples: `Quiver3D` (vector fields) and `Bubble3D` (5D bubble plots).

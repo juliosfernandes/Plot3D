@@ -1,29 +1,29 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Superfícies paramétricas
+# Parametric surfaces
 
-ParametricSurface3D: grade (u, v) → (x, y, z), que pode dobrar e fechar. Esferas, toros, superfícies de revolução e objetos do mundo real.
+ParametricSurface3D: a (u, v) grid mapped to (x, y, z) that can fold and close. Spheres, tori, surfaces of revolution, and real-world objects.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Esfera](#parametric-sphere)
-- [Toro](#parametric-torus)
-- [Faixa de Möbius](#parametric-mobius)
-- [Cor por um escalar](#parametric-color-values)
-- [Bule de Utah](#parametric-teapot)
-- [Vaso (superfície de revolução com Shapes.Revolve)](#parametric-vase)
+- [Sphere](#parametric-sphere)
+- [Torus](#parametric-torus)
+- [Möbius strip](#parametric-mobius)
+- [Color by a scalar](#parametric-color-values)
+- [Utah teapot](#parametric-teapot)
+- [Vase (surface of revolution with Shapes.Revolve)](#parametric-vase)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="parametric-sphere"></a>
 
-## Esfera
+## Sphere
 
-plot.Add.Sphere cria uma esfera com longitudes × latitudes quadriláteros.
+plot.Add.Sphere builds a sphere of longitudes × latitudes quads.
 
-<img src="../images/cookbook/parametric-sphere.png" alt="Esfera">
+<img src="../images/cookbook/parametric-sphere.png" alt="Sphere">
 
-<sub>[PNG](../images/cookbook/parametric-sphere.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Sphere`</sub>
+<sub>[PNG](../images/cookbook/parametric-sphere.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Sphere`</sub>
 
 ```cs
 var sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1, 36, 24);
@@ -33,13 +33,13 @@ plot.Axes.EqualScale = true;
 
 <a id="parametric-torus"></a>
 
-## Toro
+## Torus
 
-Qualquer função (u, v) → Coordinates3D.
+Any function (u, v) → Coordinates3D.
 
-<img src="../images/cookbook/parametric-torus.png" alt="Toro">
+<img src="../images/cookbook/parametric-torus.png" alt="Torus">
 
-<sub>[PNG](../images/cookbook/parametric-torus.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Torus`</sub>
+<sub>[PNG](../images/cookbook/parametric-torus.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Torus`</sub>
 
 ```cs
 var torus = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -53,13 +53,13 @@ plot.Axes.EqualScale = true;
 
 <a id="parametric-mobius"></a>
 
-## Faixa de Möbius
+## Möbius strip
 
-Superfície não orientável: a iluminação usa as duas faces.
+A non-orientable surface: lighting uses both sides.
 
-<img src="../images/cookbook/parametric-mobius.png" alt="Faixa de Möbius">
+<img src="../images/cookbook/parametric-mobius.png" alt="Möbius strip">
 
-<sub>[PNG](../images/cookbook/parametric-mobius.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Mobius`</sub>
+<sub>[PNG](../images/cookbook/parametric-mobius.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Mobius`</sub>
 
 ```cs
 var strip = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -74,13 +74,13 @@ plot.Axes.EqualScale = true;
 
 <a id="parametric-color-values"></a>
 
-## Cor por um escalar
+## Color by a scalar
 
-ColorValues colore por qualquer valor por nó (aqui um harmônico esférico), em vez de Z.
+ColorValues colors by any per-node value (here a spherical harmonic) instead of Z.
 
-<img src="../images/cookbook/parametric-color-values.png" alt="Cor por um escalar">
+<img src="../images/cookbook/parametric-color-values.png" alt="Color by a scalar">
 
-<sub>[PNG](../images/cookbook/parametric-color-values.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.ColorValues`</sub>
+<sub>[PNG](../images/cookbook/parametric-color-values.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.ColorValues`</sub>
 
 ```cs
 const int nu = 73, nv = 37;
@@ -108,13 +108,13 @@ plot.Axes.EqualScale = true;
 
 <a id="parametric-teapot"></a>
 
-## Bule de Utah
+## Utah teapot
 
-O clássico da computação gráfica (Martin Newell, 1975): 32 retalhos de Bézier bicúbicos numa malha única, com normais exatas.
+The computer-graphics classic (Martin Newell, 1975): 32 bicubic Bézier patches in one mesh, with exact normals.
 
-<img src="../images/cookbook/parametric-teapot.png" alt="Bule de Utah">
+<img src="../images/cookbook/parametric-teapot.png" alt="Utah teapot">
 
-<sub>[PNG](../images/cookbook/parametric-teapot.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Teapot`</sub>
+<sub>[PNG](../images/cookbook/parametric-teapot.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Teapot`</sub>
 
 ```cs
 TriSurface3D teapot = UtahTeapot.Add(plot, segments: 12);
@@ -130,13 +130,13 @@ plot.Camera.Elevation = 25;
 
 <a id="parametric-vase"></a>
 
-## Vaso (superfície de revolução com Shapes.Revolve)
+## Vase (surface of revolution with Shapes.Revolve)
 
-Um perfil (raio, altura) girado em torno de Z; o helper está em Shapes.cs.
+A (radius, height) profile revolved around Z; the helper lives in Shapes.cs.
 
-<img src="../images/cookbook/parametric-vase.png" alt="Vaso (superfície de revolução com Shapes.Revolve)">
+<img src="../images/cookbook/parametric-vase.png" alt="Vase (surface of revolution with Shapes.Revolve)">
 
-<sub>[PNG](../images/cookbook/parametric-vase.png) · fonte: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Vase`</sub>
+<sub>[PNG](../images/cookbook/parametric-vase.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Vase`</sub>
 
 ```cs
 var profile = new List<double[]>();
@@ -155,4 +155,4 @@ plot.Axes.Frameless();
 
 ---
 
-← [Superfícies z = f(x, y)](surfaces.md) · [Índice do cookbook](README.md) · [Malhas de triângulos](trisurface.md) →
+← [Surfaces z = f(x, y)](surfaces.md) · [Cookbook index](README.md) · [Triangle meshes](trisurface.md) →

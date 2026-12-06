@@ -35,7 +35,7 @@ jobs:
         run: Get-ChildItem demo/Plot3D.Demo/bin/Release -Recurse -Include *.dll,*.exe | ForEach-Object { $_.FullName }
       - name: Render tests (SVG, no GPU)
         run: tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
-      # roadmap phase 0: compare every cookbook figure with the approved baseline (docs/images/cookbook);
+      # compare every cookbook figure with the approved baseline (docs/images/cookbook);
       # diff images go to render-output/diff. Intentional visual changes: run tools/make_docs.py to approve.
       - name: Compare figures with the baseline
         continue-on-error: true
@@ -71,7 +71,7 @@ jobs:
           for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("RZ:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
           Write-Output "RENDER-ZIP-END"
 
-  # roadmap phase 2: the OpenGL backend rendered for real, offscreen, with Mesa (llvmpipe) through OSMesa
+  # the OpenGL backend rendered for real, offscreen, with Mesa (llvmpipe) through OSMesa
   gl-linux:
     needs: build
     runs-on: ubuntu-24.04
@@ -108,7 +108,7 @@ jobs:
           cd gl-png && zip -q -r ../gl-png.zip . && cd ..
           base64 -w 4000 gl-png.zip | sed 's/^/GZ:/'
 
-  # roadmap phase 3: the same libraries on Linux with .NET 8 (dotnet SDK, no Mono, no WinForms, no System.Drawing)
+  # the same libraries on Linux with .NET 8 (dotnet SDK, no Mono, no WinForms, no System.Drawing)
   linux-net8:
     runs-on: ubuntu-24.04
     steps:
@@ -170,7 +170,7 @@ jobs:
           mkdir -p linux-out && cp -r render-output/cookbook linux-out/ 2>/dev/null; cp peaks.* linux-out/ 2>/dev/null; cp avalonia-output/*.png linux-out/ 2>/dev/null; mkdir -p linux-out/fbo && cp gl-png-fbo/*.png linux-out/fbo/ 2>/dev/null
           (cd linux-out && zip -q -r ../linux-out.zip .) && base64 -w 4000 linux-out.zip | sed 's/^/LZ:/'
 
-  # roadmap phase 6: the cookbook in the browser (Blazor WebAssembly + SkiaSharp), smoke-tested in headless Chromium
+  # the cookbook in the browser (Blazor WebAssembly + SkiaSharp), smoke-tested in headless Chromium
   blazor:
     runs-on: ubuntu-24.04
     permissions:

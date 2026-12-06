@@ -1,31 +1,31 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Superfícies z = f(x, y)
+# Surfaces z = f(x, y)
 
-Surface3D: grade regular em X e Y, com colormap ou cor sólida, arestas, marcadores, transparência e buracos.
+Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
 
-Receitas desta página:
+Recipes on this page:
 
 - [Colormap](#surfaces-colormap)
-- [Jet com arestas](#surfaces-jet-with-edges)
-- [Cor sólida](#surfaces-solid-color)
-- [Grade explícita](#surfaces-explicit-grid)
-- [Marcadores nos nós](#surfaces-markers)
-- [Transparência](#surfaces-transparency)
-- [Faixa fixa do colormap](#surfaces-colormap-range)
-- [Buracos com NaN](#surfaces-holes)
+- [Jet with edges](#surfaces-jet-with-edges)
+- [Solid color](#surfaces-solid-color)
+- [Explicit grid](#surfaces-explicit-grid)
+- [Markers on the nodes](#surfaces-markers)
+- [Transparency](#surfaces-transparency)
+- [Fixed colormap range](#surfaces-colormap-range)
+- [Holes with NaN](#surfaces-holes)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="surfaces-colormap"></a>
 
 ## Colormap
 
-A cor de cada nó vem da altura, pelo colormap (Viridis por padrão).
+Each node is colored by its height through the colormap (Viridis by default).
 
 <img src="../images/cookbook/surfaces-colormap.png" alt="Colormap">
 
-<sub>[PNG](../images/cookbook/surfaces-colormap.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Colormap`</sub>
+<sub>[PNG](../images/cookbook/surfaces-colormap.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Colormap`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -35,13 +35,13 @@ plot.Add.Colorbar(surface);
 
 <a id="surfaces-jet-with-edges"></a>
 
-## Jet com arestas
+## Jet with edges
 
-ShowEdges desenha as arestas dos quadriláteros; a largura é em pixels.
+ShowEdges draws the quad edges; the width is in pixels.
 
-<img src="../images/cookbook/surfaces-jet-with-edges.png" alt="Jet com arestas">
+<img src="../images/cookbook/surfaces-jet-with-edges.png" alt="Jet with edges">
 
-<sub>[PNG](../images/cookbook/surfaces-jet-with-edges.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.JetWithEdges`</sub>
+<sub>[PNG](../images/cookbook/surfaces-jet-with-edges.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.JetWithEdges`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 30, 30);
@@ -52,13 +52,13 @@ surface.EdgeLineStyle.Color = new Color(0, 0, 0, 120);
 
 <a id="surfaces-solid-color"></a>
 
-## Cor sólida
+## Solid color
 
-SolidColor ignora o colormap; a iluminação dá o relevo.
+SolidColor ignores the colormap; lighting reveals the shape.
 
-<img src="../images/cookbook/surfaces-solid-color.png" alt="Cor sólida">
+<img src="../images/cookbook/surfaces-solid-color.png" alt="Solid color">
 
-<sub>[PNG](../images/cookbook/surfaces-solid-color.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.SolidColor`</sub>
+<sub>[PNG](../images/cookbook/surfaces-solid-color.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.SolidColor`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -69,13 +69,13 @@ surface.EdgeLineStyle.Color = new Color(0, 30, 70, 110);
 
 <a id="surfaces-explicit-grid"></a>
 
-## Grade explícita
+## Explicit grid
 
-plot.Add.Surface recebe os vetores X e Y e a matriz Z[i, j] (espaçamento não uniforme é permitido).
+plot.Add.Surface takes the X and Y vectors and the Z[i, j] matrix (non-uniform spacing is allowed).
 
-<img src="../images/cookbook/surfaces-explicit-grid.png" alt="Grade explícita">
+<img src="../images/cookbook/surfaces-explicit-grid.png" alt="Explicit grid">
 
-<sub>[PNG](../images/cookbook/surfaces-explicit-grid.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ExplicitGrid`</sub>
+<sub>[PNG](../images/cookbook/surfaces-explicit-grid.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ExplicitGrid`</sub>
 
 ```cs
 double[] xs = { 0, 0.1, 0.3, 0.6, 1.0, 1.5, 2.1, 2.8, 3.6, 4.5 };
@@ -87,18 +87,18 @@ for (int i = 0; i < xs.Length; i++)
 
 var surface = plot.Add.Surface(xs, ys, zs);
 surface.ShowEdges = true;
-plot.Axes.SetLabels("x (não uniforme)", "y", "z");
+plot.Axes.SetLabels("x (non-uniform)", "y", "z");
 ```
 
 <a id="surfaces-markers"></a>
 
-## Marcadores nos nós
+## Markers on the nodes
 
-Marcadores em pixels de tela, a cada MarkerEvery nós, com a cor do colormap.
+Screen-pixel markers every MarkerEvery nodes, in the colormap color.
 
-<img src="../images/cookbook/surfaces-markers.png" alt="Marcadores nos nós">
+<img src="../images/cookbook/surfaces-markers.png" alt="Markers on the nodes">
 
-<sub>[PNG](../images/cookbook/surfaces-markers.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Markers`</sub>
+<sub>[PNG](../images/cookbook/surfaces-markers.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Markers`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Sinc, -8, 8, -8, 8, 41, 41);
@@ -110,13 +110,13 @@ surface.MarkerEvery = 2;
 
 <a id="surfaces-transparency"></a>
 
-## Transparência
+## Transparency
 
-Opacity < 1: os triângulos são ordenados de trás para frente a cada quadro.
+Opacity < 1: triangles are sorted back to front every frame.
 
-<img src="../images/cookbook/surfaces-transparency.png" alt="Transparência">
+<img src="../images/cookbook/surfaces-transparency.png" alt="Transparency">
 
-<sub>[PNG](../images/cookbook/surfaces-transparency.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Transparency`</sub>
+<sub>[PNG](../images/cookbook/surfaces-transparency.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Transparency`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -127,30 +127,30 @@ surface.EdgeLineStyle.Color = new Color(0, 0, 0, 90);
 
 <a id="surfaces-colormap-range"></a>
 
-## Faixa fixa do colormap
+## Fixed colormap range
 
-ColormapRange fixa os valores das cores extremas (útil para comparar figuras).
+ColormapRange pins the values of the end colors (handy for comparing figures).
 
-<img src="../images/cookbook/surfaces-colormap-range.png" alt="Faixa fixa do colormap">
+<img src="../images/cookbook/surfaces-colormap-range.png" alt="Fixed colormap range">
 
-<sub>[PNG](../images/cookbook/surfaces-colormap-range.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ColormapRange`</sub>
+<sub>[PNG](../images/cookbook/surfaces-colormap-range.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ColormapRange`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
 surface.Colormap = new Jet();
 surface.ColormapRange = new CoordinateRange(-2, 2);
-plot.Add.Colorbar(surface, "z (saturado em ±2)");
+plot.Add.Colorbar(surface, "z (clamped at ±2)");
 ```
 
 <a id="surfaces-holes"></a>
 
-## Buracos com NaN
+## Holes with NaN
 
-Nós com NaN não geram faces: recortes arbitrários na grade.
+NaN nodes produce no faces: cut arbitrary holes in the grid.
 
-<img src="../images/cookbook/surfaces-holes.png" alt="Buracos com NaN">
+<img src="../images/cookbook/surfaces-holes.png" alt="Holes with NaN">
 
-<sub>[PNG](../images/cookbook/surfaces-holes.png) · fonte: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Holes`</sub>
+<sub>[PNG](../images/cookbook/surfaces-holes.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Holes`</sub>
 
 ```cs
 var surface = plot.Add.Function((x, y) =>
@@ -163,4 +163,4 @@ surface.Colormap = new Viridis();
 
 ---
 
-← [Primeiros passos](quickstart.md) · [Índice do cookbook](README.md) · [Superfícies paramétricas](parametric.md) →
+← [Quickstart](quickstart.md) · [Cookbook index](README.md) · [Parametric surfaces](parametric.md) →

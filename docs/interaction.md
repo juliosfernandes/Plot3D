@@ -1,82 +1,90 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · **Interação** · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · **Interaction** · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
-# Interação
+# Interaction
 
-Como no ScottPlot 5, o controle só encaminha eventos: um `UserInputProcessor` transforma-os em ações
-(`IUserAction`) e passa por uma lista de respostas (`IUserActionResponse`), que você pode editar.
+Every control (WinForms, Avalonia, Blazor) has the same default interactions. They are a list of responses in
+`UserInputProcessor.UserActionResponses` that you can remove, remap or extend, as in ScottPlot 5.
 
-## Padrões
+## Defaults
 
-| Entrada | Resposta | Ação |
+| Input | Response | Action |
 |---|---|---|
-| Arrastar com o botão esquerdo | `MouseDragRotate` | girar (azimute/elevação) |
-| Arrastar com o botão do meio, ou Shift + esquerdo | `MouseDragPan` | pan 1:1 |
-| Roda | `MouseWheelZoom` | zoom mantendo fixo o ponto sob o cursor |
-| Arrastar com o botão direito | `MouseDragZoom` | zoom em torno do ponto clicado |
-| Duplo clique, **A** | `DoubleClickAutoScale`, `KeyboardAutoscale` | autoscale + autozoom |
-| **F** | `KeyboardAutoZoom` | reenquadrar a câmera |
-| **R** / Home, **0–3**, **P** | | reset, vistas (iso, XY, XZ, YZ), ortográfica ↔ perspectiva |
-| Clique (Ctrl = adicionar), **Esc** | `SingleClickSelect` | seleção |
-| Mover o mouse | `MouseMoveHover` | hover |
+| Left drag | `MouseDragRotate` | rotate (azimuth/elevation) |
+| Middle drag, or Shift + left drag | `MouseDragPan` | 1:1 pan |
+| Wheel | `MouseWheelZoom` | zoom, keeping the point under the cursor fixed |
+| Right drag | `MouseDragZoom` | zoom around the clicked point |
+| Double-click, **A** | `DoubleClickAutoScale`, `KeyboardAutoscale` | autoscale + autozoom |
+| **F** | `KeyboardAutoZoom` | reframe the camera |
+| **R** / Home, **0–3**, **P** | | reset, views (iso, XY, XZ, YZ), orthographic ↔ perspective |
+| Click (Ctrl = add), **Esc** | `SingleClickSelect` | selection |
+| Mouse move | `MouseMoveHover` | hover |
 
 ```csharp
 var responses = formsPlot.UserInputProcessor.UserActionResponses;
-responses.RemoveAll(r => r is MouseDragZoom);                          // tirar uma resposta
-responses.Add(new MouseDragRotate(StandardMouseButtons.Right));        // ou mapear outro botão
+responses.RemoveAll(r => r is MouseDragZoom);                          // remove a response
+responses.Add(new MouseDragRotate(StandardMouseButtons.Right));        // or map another button
 formsPlot.UserInputProcessor.RestoreDefaults();
 ```
 
-## Pan e zoom exatos
+## Touch (Blazor)
 
-`plot.PanBy(dx, dy)` e `plot.ZoomAt(pixel, fator)` usam a mesma projeção do render, inclusive o
-stretch-to-fill. O pan resolve a relação 2×2 entre um passo da câmera (direita/cima) e o deslocamento em pixels,
-então o ponto agarrado fica sob o cursor; o zoom aplica o fator e faz o pan que devolve o ponto sob o cursor ao
-mesmo pixel. Nos testes, o erro fica abaixo de 0,0001 px (projeção ortográfica).
+`<Plot3DView>` handles touch directly. One finger rotates. Two fingers zoom and pan at the same time: the zoom is
+centered between the fingers, and moving both fingers pans the plot.
 
-## Hit test
+## Exact pan and zoom
+
+Panning keeps the point you grab exactly under the cursor, and zooming keeps the point under the cursor (or between
+your fingers) on the same pixel. You can drive both from code, for example from your own buttons or gestures:
+
+```csharp
+plot.PanBy(dx, dy);              // pixels
+plot.ZoomAt(pixel, 0.8f);        // < 1 zooms in
+```
+
+If you write a control for another platform, render each frame with `plot.RenderScreen(backend, width, height)` so
+pan, zoom and hit testing know the real canvas size.
+
+## Hit testing
 
 ```csharp
 HitTestResult hit = plot.HitTest(pixel, tolerancePx: 8);
 // hit.Plottable, hit.Index, hit.Kind (Point/Vertex/Face), hit.Coordinates, hit.DistancePx, hit.Depth, hit.Tag
 ```
 
-- Cada `IHitTestable` devolve o seu melhor candidato; o `Plot` escolhe o mais próximo em pixels e, empatando,
-  o mais próximo da câmera.
-- `Tag` é livre para o plottable guardar o que precisar no render (a `ParametricSurface3D` guarda `QuadHitInfo`
-  com índices e pesos baricêntricos).
-- **Oclusão**: superfícies opacas (`IOccluder`) escondem o que está atrás. Um vértice atrás de uma face — da mesma
-  superfície ou de outra — não é escolhido; ganha o vértice visível mais próximo. Superfícies transparentes não
-  escondem nada. Desligue com `plot.HitTestOcclusion = false`.
+- Each `IHitTestable` returns its best candidate. The `Plot` picks the nearest in pixels and, on a tie, the one
+  nearest the camera.
+- `Tag` is free for the plottable to store whatever it needs (`ParametricSurface3D` stores a `QuadHitInfo` with
+  indices and barycentric weights).
+- **Occlusion**: opaque surfaces (`IOccluder`) hide what is behind them. A vertex behind a face, of the same surface
+  or another, is never picked; the nearest visible vertex wins. Transparent surfaces hide nothing. Turn this off with
+  `plot.HitTestOcclusion = false`.
 
-Hit test numa esfera, marcando só o quadrilátero mais próximo da câmera:
+Hit testing a sphere, marking only the quad nearest the camera:
 
-<img src="images/tests/sphere-hit-test.png" width="480">
+<img src="images/tests/sphere-hit-test.png" width="480" alt="sphere hit test">
 
-## Seleção
+## Selection
 
-`plot.SelectAt(pixel, additive)` (ou o clique) chama `ISelectable.Select(hit, additive)` no plottable atingido
-e dispara `plot.SelectionChanged`. Os plottables prontos desenham os elementos selecionados por cima.
+`plot.SelectAt(pixel, additive)` (or a click) calls `ISelectable.Select(hit, additive)` on the plottable that was hit
+and raises `plot.SelectionChanged`. Built-in plottables draw the selected elements on top.
 
 ## Hover
 
-Não existe interface de destaque: o estado fica no `Plot`, e cada plottable decide o que fazer.
-
-1. `MouseMoveHover` chama `plot.HoverAt(pixel)` a cada movimento; o resultado fica em `plot.CurrentHover`, e só
-   há redesenho quando o elemento sob o cursor muda.
-2. `plot.HoverChanged` avisa a aplicação (tooltip, barra de status...).
-3. No `Render`, o plottable consulta `rp.Plot.CurrentHover`. Os prontos usam `IsHighlightEnabled`,
-   `HighlightTarget` (`Element` ou `Plottable`) e `HighlightColor`.
+As the mouse moves, `plot.CurrentHover` holds what is under the cursor and `plot.HoverChanged` fires when it changes
+(use it for tooltips or a status bar). The plot is only redrawn when the hovered element changes. Built-in
+plottables can highlight what is under the mouse with `IsHighlightEnabled`, `HighlightTarget` (`Element` or
+`Plottable`) and `HighlightColor`; custom plottables read `rp.Plot.CurrentHover` in `Render`.
 
 ```csharp
-sphere.IsHighlightEnabled = true;                     // contorna o quad sob o mouse
+sphere.IsHighlightEnabled = true;                     // outlines the quad under the mouse
 helix.IsHighlightEnabled = true;
-helix.HighlightTarget = HighlightTarget.Plottable;    // destaca a linha inteira
+helix.HighlightTarget = HighlightTarget.Plottable;    // highlights the whole line
 var hover = formsPlot.UserInputProcessor.UserActionResponses.OfType<MouseMoveHover>().First();
-hover.Filter = p => p is ParametricSurface3D;         // só algumas plottables participam
+hover.Filter = p => p is ParametricSurface3D;         // only some plottables take part
 plot.HoverChanged += (s, e) => status.Text = e.Current?.ToString() ?? "";
 ```
 
 <table><tr>
-<td><img src="images/tests/hover-sphere-face.png" width="380"><br><sub>hover de face</sub></td>
-<td><img src="images/tests/hover-scatter-whole.png" width="380"><br><sub>hover do objeto inteiro</sub></td>
+<td><img src="images/tests/hover-sphere-face.png" width="380" alt="face hover"><br><sub>face hover</sub></td>
+<td><img src="images/tests/hover-scatter-whole.png" width="380" alt="whole-object hover"><br><sub>whole-object hover</sub></td>
 </tr></table>

@@ -57,7 +57,7 @@ namespace Plot3D.Demo
             if (plot != null)
             {
                 var visited = new HashSet<object>(new ReferenceComparer()) { plot };
-                var root = new TreeNode("Gráfico") { Tag = plot };
+                var root = new TreeNode("Plot") { Tag = plot };
                 var plottables = new TreeNode("Plottables (" + plot.PlottableList.Count + ")");
                 root.Nodes.Add(plottables);
                 foreach (var p in plot.PlottableList)
@@ -67,10 +67,10 @@ namespace Plot3D.Demo
                     plottables.Nodes.Add(n);
                     AddChildren(n, visited, 1);
                 }
-                AddTop(root, "Eixos", plot.Axes, visited);
-                AddTop(root, "Câmera", plot.Camera, visited);
-                AddTop(root, "Iluminação", plot.Lighting, visited);
-                AddTop(root, "Legenda", plot.Legend, visited);
+                AddTop(root, "Axes", plot.Axes, visited);
+                AddTop(root, "Camera", plot.Camera, visited);
+                AddTop(root, "Lighting", plot.Lighting, visited);
+                AddTop(root, "Legend", plot.Legend, visited);
                 tree.Nodes.Add(root);
                 root.Expand();
                 plottables.Expand();
@@ -232,7 +232,7 @@ namespace Plot3D.Demo
 
         public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
         {
-            if (destinationType == typeof(string)) return value == null ? "(nenhum)" : value.GetType().Name;
+            if (destinationType == typeof(string)) return value == null ? "(none)" : value.GetType().Name;
             return base.ConvertTo(context, culture, value, destinationType);
         }
 

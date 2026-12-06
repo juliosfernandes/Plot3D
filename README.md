@@ -1,243 +1,285 @@
 # Plot3D
 
-**Gráficos 3D interativos para C#**, sobre OpenTK (OpenGL), com as abstrações do **ScottPlot 5**: `plot.Add.*`,
-plottables, eixos que não são plottables, render actions, `RenderPack` e `UserInputProcessor`. O mesmo código
-desenha na tela e exporta para **SVG**, **PNG**, **JPEG** e **PDF**.
+**Interactive 3D plots for .NET, with the API you already know from ScottPlot.**
+
+Surfaces, meshes, point clouds, vector fields and annotated geometry: rotate, pan and zoom them on screen, and export
+the exact same plot to **SVG, PNG, JPEG or PDF**. Run it in **WinForms, Avalonia, the browser (Blazor WebAssembly),
+ASP.NET Core** or a plain console app.
+
+### [▶ Try the live demo](https://juliosfernandes.github.io/Plot3D/)
+
+All 67 cookbook recipes run in your browser, on desktop or phone. You can rotate them, pinch-zoom and edit any
+property in the inspector.
 
 <table>
 <tr>
-<td><a href="docs/cookbook/axes.md#axes-matlab-style"><img src="docs/images/cookbook/axes-matlab-style.png" width="270"></a></td>
-<td><a href="docs/cookbook/parametric.md#parametric-teapot"><img src="docs/images/cookbook/parametric-teapot.png" width="270"></a></td>
-<td><a href="docs/cookbook/cfd.md#cfd-wing-pressure"><img src="docs/images/cookbook/cfd-wing-pressure.png" width="270"></a></td>
+<td><a href="docs/cookbook/axes.md#axes-matlab-style"><img src="docs/images/cookbook/axes-matlab-style.png" width="270" alt="MATLAB-style peaks surface"></a></td>
+<td><a href="docs/cookbook/parametric.md#parametric-teapot"><img src="docs/images/cookbook/parametric-teapot.png" width="270" alt="Utah teapot"></a></td>
+<td><a href="docs/cookbook/cfd.md#cfd-wing-pressure"><img src="docs/images/cookbook/cfd-wing-pressure.png" width="270" alt="Wing colored by pressure coefficient"></a></td>
 </tr>
 <tr>
-<td><a href="docs/cookbook/custom.md#custom-vortex-quiver"><img src="docs/images/cookbook/custom-vortex-quiver.png" width="270"></a></td>
-<td><a href="docs/cookbook/scatter.md#scatter-lorenz"><img src="docs/images/cookbook/scatter-lorenz.png" width="270"></a></td>
-<td><a href="docs/cookbook/trisurface.md#trisurface-scattered-measurements"><img src="docs/images/cookbook/trisurface-scattered-measurements.png" width="270"></a></td>
+<td><a href="docs/cookbook/custom.md#custom-biot-savart-data"><img src="docs/images/cookbook/custom-biot-savart-data.png" width="270" alt="Biot-Savart vortex quiver plot"></a></td>
+<td><a href="docs/cookbook/scatter.md#scatter-lorenz"><img src="docs/images/cookbook/scatter-lorenz.png" width="270" alt="Lorenz attractor"></a></td>
+<td><a href="docs/cookbook/custom.md#custom-bubbles"><img src="docs/images/cookbook/custom-bubbles.png" width="270" alt="5D bubble plot"></a></td>
 </tr>
 <tr>
-<td><a href="docs/cookbook/cfd.md#cfd-transparent-layers"><img src="docs/images/cookbook/cfd-transparent-layers.png" width="270"></a></td>
-<td><a href="docs/cookbook/parametric.md#parametric-color-values"><img src="docs/images/cookbook/parametric-color-values.png" width="270"></a></td>
-<td><a href="docs/cookbook/parametric.md#parametric-torus"><img src="docs/images/cookbook/parametric-torus.png" width="270"></a></td>
+<td><a href="docs/cookbook/cfd.md#cfd-transparent-layers"><img src="docs/images/cookbook/cfd-transparent-layers.png" width="270" alt="Transparent layers"></a></td>
+<td><a href="docs/cookbook/expression.md#expression-rose"><img src="docs/images/cookbook/expression-rose.png" width="270" alt="Typed function: polar rose"></a></td>
+<td><a href="docs/cookbook/trisurface.md#trisurface-scattered-measurements"><img src="docs/images/cookbook/trisurface-scattered-measurements.png" width="270" alt="Delaunay terrain from scattered points"></a></td>
 </tr>
 </table>
 
-<sub>Cada figura é gerada pelo código da receita correspondente, a cada commit, pelos testes de render. Clique para ver o código.</sub>
+<sub>The render tests produce every figure from its recipe's code on each commit. Click a figure to see the code.</sub>
 
-## Figuras sem Windows Forms
+## Why Plot3D
 
-O núcleo não depende de janela nem de OpenGL: um aplicativo de console, um serviço web ou um job em lote monta o
-`Plot` e exporta. É assim que o CI gera todas as figuras desta página.
+- **Familiar API.** `plot.Add.Surface(...)`, `plot.Axes`, `plot.Legend`, `plot.Title(...)`. If you have used
+  ScottPlot 5, you already know how to use it.
+- **Publication-quality output.** MATLAB- and matplotlib-style axes, minor ticks and grids, colorbars, legends, and
+  text on 3D planes. Vector SVG/PDF export handles transparency correctly, and surfaces that cross are split where
+  they meet.
+- **Exact interaction.** 1:1 pan (the point you grab stays under the cursor), zoom at the cursor or between two
+  fingers, hit testing with occlusion, selection and hover.
+- **One plot, many targets.** The core has no dependencies and targets .NET Framework 4.6.1 and .NET Standard 2.0.
+  GPU rendering uses OpenGL 3.3 / ES 3.0; vector and raster export use the software renderer.
+- **Easy to extend.** A new plottable is one class deriving from `Plottable3DBase`. It gets cached geometry, every
+  backend, hit testing and hover for free. Examples: a quiver plot and a 5D bubble plot.
+- **Docs you can trust.** Every figure in the cookbook is rendered from the code printed next to it, on every
+  commit, and compared with a reference image.
+
+## Quick start
+
+There are no NuGet packages yet: clone the repository and reference the projects you need (see
+[Getting started](docs/getting-started.md)).
+
+**Export a figure, no window needed** (`Plot3D` + `Plot3D.Skia`):
 
 ```csharp
-var plot = new Plot();                                    // nenhum controle, nenhuma janela
-var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
+using Plot3D;
+using Plot3D.Skia;
+
+var plot = new Plot();
+var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 60, 60);
 plot.Add.Colorbar(surface, "z");
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
-plot.Title("peaks(49)");
+plot.Title("sin(x)·cos(y)");
 
-plot.SaveSvg("peaks.svg", 1000, 750);                     // só Plot3D
-plot.SavePng("peaks.png", 1000, 750);                     // Plot3D.Skia
-plot.SavePdf("peaks.pdf", 1000, 750);
-byte[] png = plot.GetPngBytes(800, 600);                  // em memória (ex.: resposta HTTP)
+plot.SaveSvg("plot.svg", 1000, 750);   // core only
+plot.SavePng("plot.png", 1000, 750);   // Plot3D.Skia
+plot.SavePdf("plot.pdf", 1000, 750);   // Plot3D.Skia, vector
+```
 
-plot.Axes.FillMode = AxesFillMode.Cube;                   // quadros para vídeo, enquadramento fixo
+**WinForms** (`Plot3D.WinForms`, OpenGL):
+
+```csharp
+var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
+Controls.Add(formsPlot);
+formsPlot.Plot.Add.Function((x, y) => Math.Exp(-(x * x + y * y)), -2, 2, -2, 2, 50, 50);
+```
+
+**Avalonia** (`Plot3D.Avalonia`; OpenGL with automatic Skia fallback):
+
+```csharp
+var view = new AvaPlot3D();
+view.Plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1);
+window.Content = view;
+```
+
+**Blazor WebAssembly** (`Plot3D.Blazor`):
+
+```razor
+<Plot3DView Plot="@plot" Style="width:100%;height:600px" />
+
+@code {
+    Plot plot = new Plot();
+    protected override void OnInitialized() => plot.Add.Expression("sinc(sqrt(x^2 + y^2))", -15, 15, -15, 15, 120);
+}
+```
+
+**Animation frames** (no window; same framing in every frame):
+
+```csharp
+plot.Axes.FillMode = AxesFillMode.Cube;
 plot.AutoZoom();
 for (int frame = 0; frame < 72; frame++)
 {
     plot.Camera.Azimuth = -60 + 5 * frame;
-    plot.SavePng(string.Format("frame_{0:00}.png", frame), 800, 600);
+    plot.SavePng($"frame_{frame:00}.png", 800, 600);
 }
 ```
 
-<img src="docs/images/headless/peaks.gif" width="480">
+<img src="docs/images/headless/peaks.gif" width="440" alt="Turntable animation of the peaks surface">
 
-Mais em [Figuras sem interface](docs/headless.md): console, varredura de parâmetros, serviço web e testes.
+## What's in the box
 
-## Destaques
+| Plottable | Created with | Use it for |
+|---|---|---|
+| `Surface3D` | `Add.Function`, `Add.Surface` | z = f(x, y) on a grid: colormaps, edges, markers, holes (NaN), transparency |
+| `ExpressionSurface3D` | `Add.Expression` | z = f(x, y) typed as text (`"sinc(sqrt(x^2 + y^2))"`), editable at run time |
+| `ParametricSurface3D` | `Add.ParametricSurface`, `Add.Sphere` | surfaces that fold and close: spheres, tori, wings, bodies, colored by any scalar |
+| `TriSurface3D` | `Add.TriSurface` | scattered points (Delaunay) or any triangle mesh |
+| `Scatter3D` | `Add.Scatter`, `ScatterLine`, `ScatterPoints` | lines and pixel-sized markers, colored by a colormap |
+| `Colorbar`, `Annotation`, `Text3D`, `PlaneText3D` | `Add.Colorbar`, `Add.Annotation`, `Add.Text`, `Add.PlaneText` | colorbars, titles, labels on points, text lying on planes |
 
-- **API no estilo ScottPlot 5**: `plot.Add.Function`, `Surface`, `ParametricSurface`, `Sphere`, `TriSurface`,
-  `Scatter`, `Colorbar`, `Annotation`, `Text`, `PlaneText`; `plot.Axes`, `plot.Legend`, `plot.Title()`.
-- **Eixos como no MATLAB**: ticks para dentro/fora/ambos, comprimento normalizado, ticks e grades menores,
-  linhas tracejadas, box, rótulos posicionados pela câmera, colorbar; estilo matplotlib também.
-- **Preencher a janela** (stretch-to-fill) ou **caixa cúbica**, **escala igual** e **sem eixos** para geometria e CFD.
-- **Iluminação** configurável: luz presa à câmera (camlight) ou fixa na cena, ambiente e `IsLit` por superfície.
-- **Sem interface**: SVG, PNG, JPEG e PDF num console, serviço ou teste, sem Windows Forms nem OpenGL.
-- **Interação**: girar, pan 1:1 e zoom no cursor exatos, autoscale, vistas, seleção, hover e hit test com oclusão.
-- **Backends plugáveis**: OpenGL (VAO/VBO em cache: girar não refaz geometria), SVG (sem dependências) e
-  Skia (PNG/JPEG/PDF). Cores suaves por vértice, transparência ordenada, marcadores em pixels de tela.
-- **Plottables customizados** com poucas linhas, herdando de `Plottable3DBase`.
-- C# 7.3 · .NET Framework 4.6.1 (núcleo também netstandard2.0) · Visual Studio 2017 (inclusive Express) · OpenTK 3.3.3 só no OpenGL/WinForms · SkiaSharp 2.88.9 (opcional).
+And as examples of custom plottables: `Quiver3D` (vector fields, with arrows sized in pixels or in model units) and
+`Bubble3D` (position, color and size: five dimensions per sample).
 
-## Exemplo
+| Package | Targets | Depends on | What it adds |
+|---|---|---|---|
+| `Plot3D` | net461, netstandard2.0 | nothing | the plot model, every plottable, interaction, SVG export |
+| `Plot3D.Skia` | net461, netstandard2.0 | SkiaSharp 2.88 | PNG, JPEG, PDF |
+| `Plot3D.OpenGL` | net461, netstandard2.0 | nothing (own GL bindings) | GPU backend: OpenGL 3.3 core or ES 3.0 / WebGL2 |
+| `Plot3D.WinForms` | net461 | OpenTK.GLControl 3.3 | `FormsPlot3D` control |
+| `Plot3D.Avalonia` | netstandard2.0 | Avalonia 11 | `AvaPlot3D` control (Windows, Linux, macOS) |
+| `Plot3D.Blazor` | net8.0 | SkiaSharp.Views.Blazor | `<Plot3DView>` component and `<PlotInspector>` |
 
-```csharp
-var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };   // controle WinForms
-Controls.Add(formsPlot);
-Plot plot = formsPlot.Plot;
+The .NET Framework projects are C# 7.3 and open in Visual Studio 2017 (including Express). The other projects are
+SDK-style and build with `dotnet build`.
 
-var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);   // peaks do MATLAB (Plot3D.Examples)
-surface.ShowEdges = true;
-plot.Add.Colorbar(surface, "z");
-plot.Axes.ApplyStyle(AxesStyle.Matlab);
-plot.Axes.SetLabels("x", "y", "z");
-plot.Title("peaks(49)");
-
-plot.SaveSvg("peaks.svg", 1000, 750);
-plot.SavePng("peaks.png", 1000, 750);   // Plot3D.Skia
-```
-
-<img src="docs/images/cookbook/axes-matlab-style.png" width="560">
-
-## Documentação
+## Documentation
 
 | | |
 |---|---|
-| [**Primeiros passos**](docs/getting-started.md) | requisitos, projetos, controle WinForms, primeiro gráfico, salvar arquivos |
-| [**Figuras sem interface**](docs/headless.md) | console, lote, quadros de vídeo, serviço web e testes, sem Windows Forms |
-| [**Cookbook**](docs/cookbook/README.md) | 67 receitas com código e figura, em 13 categorias |
-| [Arquitetura](docs/architecture.md) | correspondência com o ScottPlot 5, pipeline, `RenderPack`, câmera, coordenadas, cache de geometria |
-| [Plottables](docs/plottables.md) | catálogo dos plottables prontos |
-| [Eixos](docs/axes.md) | estilos, ticks, grades, limites, proporções, legenda, colorbar |
-| [Iluminação](docs/lighting.md) | luz presa à câmera ou fixa na cena, ambiente, superfícies sem luz |
-| [Interação](docs/interaction.md) | mouse/teclado, pan e zoom exatos, hit test, seleção, hover |
-| [Renderização e exportação](docs/rendering.md) | backends, SVG/PNG/PDF, antialiasing, transparência, marcadores, textos |
-| [Plottables customizados](docs/custom-plottables.md) | passo a passo com o exemplo `Quiver3D` |
-| [CFD e geometria](docs/cfd.md) | escala preservada, cor por campo escalar, malhas de painéis |
-| [Roadmap](docs/roadmap.md) | OpenGL separado; Linux, macOS, WPF nativo, Avalonia, Blazor e MAUI |
+| [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
+| [**Cookbook**](docs/cookbook/README.md) | 67 recipes with code and figure, in 13 categories |
+| [Plottables](docs/plottables.md) | every built-in plottable and its properties |
+| [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
+| [Lighting](docs/lighting.md) | camera-attached or fixed light, ambient, unlit surfaces |
+| [Interaction](docs/interaction.md) | mouse, keyboard and touch, exact pan and zoom, hit testing, selection, hover |
+| [Headless](docs/headless.md) | console apps, batch jobs, animation frames, web services, tests |
+| [Avalonia](docs/avalonia.md) · [Blazor](docs/blazor.md) | the desktop and browser controls |
+| [Rendering & export](docs/rendering.md) | backends, SVG/PNG/PDF, transparency, intersections, antialiasing, text |
+| [Custom plottables](docs/custom-plottables.md) | step by step, with the `Quiver3D` and `Bubble3D` examples |
+| [CFD and geometry](docs/cfd.md) | preserved scale, scalar fields, panel meshes |
+| [Architecture](docs/architecture.md) | how it maps to ScottPlot 5, the render pipeline, coordinates, caching |
 
-### Cookbook completo
+## Cookbook
 
 <!-- cookbook:begin -->
-67 receitas em 13 categorias; clique numa figura para ver o código.
+67 recipes in 13 categories. Click a figure to see its code.
 
-**[Primeiros passos](docs/cookbook/quickstart.md)**
+**[Quickstart](docs/cookbook/quickstart.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-surface-from-function"><img src="docs/images/cookbook/quickstart-surface-from-function.png" width="200" alt="Superfície a partir de uma função"><br><sub>Superfície a partir de uma função</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-line"><img src="docs/images/cookbook/quickstart-line.png" width="200" alt="Linha 3D"><br><sub>Linha 3D</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-point-cloud"><img src="docs/images/cookbook/quickstart-point-cloud.png" width="200" alt="Nuvem de pontos"><br><sub>Nuvem de pontos</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-combined"><img src="docs/images/cookbook/quickstart-combined.png" width="200" alt="Vários plottables, rótulos e legenda"><br><sub>Vários plottables, rótulos e legenda</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-surface-from-function"><img src="docs/images/cookbook/quickstart-surface-from-function.png" width="200" alt="Surface from a function"><br><sub>Surface from a function</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-line"><img src="docs/images/cookbook/quickstart-line.png" width="200" alt="3D line"><br><sub>3D line</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-point-cloud"><img src="docs/images/cookbook/quickstart-point-cloud.png" width="200" alt="Point cloud"><br><sub>Point cloud</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/quickstart.md#quickstart-combined"><img src="docs/images/cookbook/quickstart-combined.png" width="200" alt="Several plottables, labels and a legend"><br><sub>Several plottables, labels and a legend</sub></a></td></tr>
 </table>
 
-**[Superfícies z = f(x, y)](docs/cookbook/surfaces.md)**
+**[Surfaces z = f(x, y)](docs/cookbook/surfaces.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-colormap"><img src="docs/images/cookbook/surfaces-colormap.png" width="200" alt="Colormap"><br><sub>Colormap</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-jet-with-edges"><img src="docs/images/cookbook/surfaces-jet-with-edges.png" width="200" alt="Jet com arestas"><br><sub>Jet com arestas</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-solid-color"><img src="docs/images/cookbook/surfaces-solid-color.png" width="200" alt="Cor sólida"><br><sub>Cor sólida</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-explicit-grid"><img src="docs/images/cookbook/surfaces-explicit-grid.png" width="200" alt="Grade explícita"><br><sub>Grade explícita</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-markers"><img src="docs/images/cookbook/surfaces-markers.png" width="200" alt="Marcadores nos nós"><br><sub>Marcadores nos nós</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-transparency"><img src="docs/images/cookbook/surfaces-transparency.png" width="200" alt="Transparência"><br><sub>Transparência</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-colormap-range"><img src="docs/images/cookbook/surfaces-colormap-range.png" width="200" alt="Faixa fixa do colormap"><br><sub>Faixa fixa do colormap</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-holes"><img src="docs/images/cookbook/surfaces-holes.png" width="200" alt="Buracos com NaN"><br><sub>Buracos com NaN</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-colormap"><img src="docs/images/cookbook/surfaces-colormap.png" width="200" alt="Colormap"><br><sub>Colormap</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-jet-with-edges"><img src="docs/images/cookbook/surfaces-jet-with-edges.png" width="200" alt="Jet with edges"><br><sub>Jet with edges</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-solid-color"><img src="docs/images/cookbook/surfaces-solid-color.png" width="200" alt="Solid color"><br><sub>Solid color</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-explicit-grid"><img src="docs/images/cookbook/surfaces-explicit-grid.png" width="200" alt="Explicit grid"><br><sub>Explicit grid</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-markers"><img src="docs/images/cookbook/surfaces-markers.png" width="200" alt="Markers on the nodes"><br><sub>Markers on the nodes</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-transparency"><img src="docs/images/cookbook/surfaces-transparency.png" width="200" alt="Transparency"><br><sub>Transparency</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-colormap-range"><img src="docs/images/cookbook/surfaces-colormap-range.png" width="200" alt="Fixed colormap range"><br><sub>Fixed colormap range</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/surfaces.md#surfaces-holes"><img src="docs/images/cookbook/surfaces-holes.png" width="200" alt="Holes with NaN"><br><sub>Holes with NaN</sub></a></td></tr>
 </table>
 
-**[Superfícies paramétricas](docs/cookbook/parametric.md)**
+**[Parametric surfaces](docs/cookbook/parametric.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-sphere"><img src="docs/images/cookbook/parametric-sphere.png" width="200" alt="Esfera"><br><sub>Esfera</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-torus"><img src="docs/images/cookbook/parametric-torus.png" width="200" alt="Toro"><br><sub>Toro</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-mobius"><img src="docs/images/cookbook/parametric-mobius.png" width="200" alt="Faixa de Möbius"><br><sub>Faixa de Möbius</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-color-values"><img src="docs/images/cookbook/parametric-color-values.png" width="200" alt="Cor por um escalar"><br><sub>Cor por um escalar</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-teapot"><img src="docs/images/cookbook/parametric-teapot.png" width="200" alt="Bule de Utah"><br><sub>Bule de Utah</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-vase"><img src="docs/images/cookbook/parametric-vase.png" width="200" alt="Vaso (superfície de revolução com Shapes.Revolve)"><br><sub>Vaso (superfície de revolução com Shapes.Revolve)</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-sphere"><img src="docs/images/cookbook/parametric-sphere.png" width="200" alt="Sphere"><br><sub>Sphere</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-torus"><img src="docs/images/cookbook/parametric-torus.png" width="200" alt="Torus"><br><sub>Torus</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-mobius"><img src="docs/images/cookbook/parametric-mobius.png" width="200" alt="Möbius strip"><br><sub>Möbius strip</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-color-values"><img src="docs/images/cookbook/parametric-color-values.png" width="200" alt="Color by a scalar"><br><sub>Color by a scalar</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-teapot"><img src="docs/images/cookbook/parametric-teapot.png" width="200" alt="Utah teapot"><br><sub>Utah teapot</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/parametric.md#parametric-vase"><img src="docs/images/cookbook/parametric-vase.png" width="200" alt="Vase (surface of revolution with Shapes.Revolve)"><br><sub>Vase (surface of revolution with Shapes.Revolve)</sub></a></td></tr>
 </table>
 
-**[Malhas de triângulos](docs/cookbook/trisurface.md)**
+**[Triangle meshes](docs/cookbook/trisurface.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/trisurface.md#trisurface-scattered-measurements"><img src="docs/images/cookbook/trisurface-scattered-measurements.png" width="200" alt="Medições dispersas + Delaunay"><br><sub>Medições dispersas + Delaunay</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/trisurface.md#trisurface-explicit-triangles"><img src="docs/images/cookbook/trisurface-explicit-triangles.png" width="200" alt="Triângulos explícitos"><br><sub>Triângulos explícitos</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/trisurface.md#trisurface-scattered-measurements"><img src="docs/images/cookbook/trisurface-scattered-measurements.png" width="200" alt="Scattered measurements + Delaunay"><br><sub>Scattered measurements + Delaunay</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/trisurface.md#trisurface-explicit-triangles"><img src="docs/images/cookbook/trisurface-explicit-triangles.png" width="200" alt="Explicit triangles"><br><sub>Explicit triangles</sub></a></td></tr>
 </table>
 
-**[Pontos e linhas](docs/cookbook/scatter.md)**
+**[Points and lines](docs/cookbook/scatter.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-marker-shapes"><img src="docs/images/cookbook/scatter-marker-shapes.png" width="200" alt="Formas de marcador"><br><sub>Formas de marcador</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-lorenz"><img src="docs/images/cookbook/scatter-lorenz.png" width="200" alt="Linha colorida pelo tempo: atrator de Lorenz"><br><sub>Linha colorida pelo tempo: atrator de Lorenz</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-two-clusters"><img src="docs/images/cookbook/scatter-two-clusters.png" width="200" alt="Duas nuvens com legenda"><br><sub>Duas nuvens com legenda</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-marker-shapes"><img src="docs/images/cookbook/scatter-marker-shapes.png" width="200" alt="Marker shapes"><br><sub>Marker shapes</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-lorenz"><img src="docs/images/cookbook/scatter-lorenz.png" width="200" alt="Line colored by time: the Lorenz attractor"><br><sub>Line colored by time: the Lorenz attractor</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-two-clusters"><img src="docs/images/cookbook/scatter-two-clusters.png" width="200" alt="Two clouds with a legend"><br><sub>Two clouds with a legend</sub></a></td></tr>
 </table>
 
-**[Eixos, ticks e grades](docs/cookbook/axes.md)**
+**[Axes, ticks and grids](docs/cookbook/axes.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-matlab-style"><img src="docs/images/cookbook/axes-matlab-style.png" width="200" alt="Estilo MATLAB"><br><sub>Estilo MATLAB</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-matplotlib-style"><img src="docs/images/cookbook/axes-matplotlib-style.png" width="200" alt="Estilo matplotlib"><br><sub>Estilo matplotlib</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-minor-ticks-and-grid"><img src="docs/images/cookbook/axes-minor-ticks-and-grid.png" width="200" alt="Ticks menores e grade menor"><br><sub>Ticks menores e grade menor</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-ticks-in-dashed-grid"><img src="docs/images/cookbook/axes-ticks-in-dashed-grid.png" width="200" alt="Ticks para dentro, longos, grade tracejada"><br><sub>Ticks para dentro, longos, grade tracejada</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-full-box"><img src="docs/images/cookbook/axes-full-box.png" width="200" alt="Box completo, ticks nos dois lados"><br><sub>Box completo, ticks nos dois lados</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-selective-grid"><img src="docs/images/cookbook/axes-selective-grid.png" width="200" alt="Grade só em alguns eixos"><br><sub>Grade só em alguns eixos</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-limits-and-labels"><img src="docs/images/cookbook/axes-limits-and-labels.png" width="200" alt="Limites e rótulos"><br><sub>Limites e rótulos</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-equal-scale"><img src="docs/images/cookbook/axes-equal-scale.png" width="200" alt="Escala igual"><br><sub>Escala igual</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-frameless"><img src="docs/images/cookbook/axes-frameless.png" width="200" alt="Sem eixos"><br><sub>Sem eixos</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-matlab-style"><img src="docs/images/cookbook/axes-matlab-style.png" width="200" alt="MATLAB style"><br><sub>MATLAB style</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-matplotlib-style"><img src="docs/images/cookbook/axes-matplotlib-style.png" width="200" alt="matplotlib style"><br><sub>matplotlib style</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-minor-ticks-and-grid"><img src="docs/images/cookbook/axes-minor-ticks-and-grid.png" width="200" alt="Minor ticks and minor grid"><br><sub>Minor ticks and minor grid</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-ticks-in-dashed-grid"><img src="docs/images/cookbook/axes-ticks-in-dashed-grid.png" width="200" alt="Long inward ticks, dashed grid"><br><sub>Long inward ticks, dashed grid</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-full-box"><img src="docs/images/cookbook/axes-full-box.png" width="200" alt="Full box, ticks on both sides"><br><sub>Full box, ticks on both sides</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-selective-grid"><img src="docs/images/cookbook/axes-selective-grid.png" width="200" alt="Grid on some axes only"><br><sub>Grid on some axes only</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-limits-and-labels"><img src="docs/images/cookbook/axes-limits-and-labels.png" width="200" alt="Limits and labels"><br><sub>Limits and labels</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-equal-scale"><img src="docs/images/cookbook/axes-equal-scale.png" width="200" alt="Equal scale"><br><sub>Equal scale</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/axes.md#axes-frameless"><img src="docs/images/cookbook/axes-frameless.png" width="200" alt="No axes"><br><sub>No axes</sub></a></td></tr>
 </table>
 
-**[Câmera e vistas](docs/cookbook/camera.md)**
+**[Camera and views](docs/cookbook/camera.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-top-view"><img src="docs/images/cookbook/camera-top-view.png" width="200" alt="Vista de cima (XY)"><br><sub>Vista de cima (XY)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-side-view"><img src="docs/images/cookbook/camera-side-view.png" width="200" alt="Vista lateral (XZ)"><br><sub>Vista lateral (XZ)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-from-below"><img src="docs/images/cookbook/camera-from-below.png" width="200" alt="Octante (azimute e elevação)"><br><sub>Octante (azimute e elevação)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-perspective"><img src="docs/images/cookbook/camera-perspective.png" width="200" alt="Perspectiva"><br><sub>Perspectiva</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-cube-box"><img src="docs/images/cookbook/camera-cube-box.png" width="200" alt="Caixa cúbica"><br><sub>Caixa cúbica</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-top-view"><img src="docs/images/cookbook/camera-top-view.png" width="200" alt="Top view (XY)"><br><sub>Top view (XY)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-side-view"><img src="docs/images/cookbook/camera-side-view.png" width="200" alt="Side view (XZ)"><br><sub>Side view (XZ)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-from-below"><img src="docs/images/cookbook/camera-from-below.png" width="200" alt="Octant (azimuth and elevation)"><br><sub>Octant (azimuth and elevation)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-perspective"><img src="docs/images/cookbook/camera-perspective.png" width="200" alt="Perspective"><br><sub>Perspective</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-cube-box"><img src="docs/images/cookbook/camera-cube-box.png" width="200" alt="Cubic box"><br><sub>Cubic box</sub></a></td></tr>
 </table>
 
-**[Iluminação](docs/cookbook/lighting.md)**
+**[Lighting](docs/cookbook/lighting.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-default"><img src="docs/images/cookbook/lighting-default.png" width="200" alt="Luz padrão (camlight right)"><br><sub>Luz padrão (camlight right)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-headlight"><img src="docs/images/cookbook/lighting-headlight.png" width="200" alt="Farol (headlight)"><br><sub>Farol (headlight)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-grazing"><img src="docs/images/cookbook/lighting-grazing.png" width="200" alt="Luz rasante"><br><sub>Luz rasante</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-fixed-in-scene"><img src="docs/images/cookbook/lighting-fixed-in-scene.png" width="200" alt="Luz fixa na cena"><br><sub>Luz fixa na cena</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-ambient"><img src="docs/images/cookbook/lighting-ambient.png" width="200" alt="Luz ambiente"><br><sub>Luz ambiente</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-unlit"><img src="docs/images/cookbook/lighting-unlit.png" width="200" alt="Sem iluminação"><br><sub>Sem iluminação</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-colormap-lit-vs-unlit"><img src="docs/images/cookbook/lighting-colormap-lit-vs-unlit.png" width="200" alt="Colormap com e sem luz"><br><sub>Colormap com e sem luz</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-default"><img src="docs/images/cookbook/lighting-default.png" width="200" alt="Default light (camlight right)"><br><sub>Default light (camlight right)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-headlight"><img src="docs/images/cookbook/lighting-headlight.png" width="200" alt="Headlight"><br><sub>Headlight</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-grazing"><img src="docs/images/cookbook/lighting-grazing.png" width="200" alt="Grazing light"><br><sub>Grazing light</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-fixed-in-scene"><img src="docs/images/cookbook/lighting-fixed-in-scene.png" width="200" alt="Light fixed in the scene"><br><sub>Light fixed in the scene</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-ambient"><img src="docs/images/cookbook/lighting-ambient.png" width="200" alt="Ambient light"><br><sub>Ambient light</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-unlit"><img src="docs/images/cookbook/lighting-unlit.png" width="200" alt="Unlit"><br><sub>Unlit</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/lighting.md#lighting-colormap-lit-vs-unlit"><img src="docs/images/cookbook/lighting-colormap-lit-vs-unlit.png" width="200" alt="Colormap with and without light"><br><sub>Colormap with and without light</sub></a></td></tr>
 </table>
 
-**[Textos](docs/cookbook/text.md)**
+**[Text](docs/cookbook/text.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/text.md#text-annotations"><img src="docs/images/cookbook/text-annotations.png" width="200" alt="Título e anotações nos cantos"><br><sub>Título e anotações nos cantos</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-point-labels"><img src="docs/images/cookbook/text-point-labels.png" width="200" alt="Rótulos em pontos 3D"><br><sub>Rótulos em pontos 3D</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-plane-text"><img src="docs/images/cookbook/text-plane-text.png" width="200" alt="Texto em planos 3D"><br><sub>Texto em planos 3D</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/text.md#text-annotations"><img src="docs/images/cookbook/text-annotations.png" width="200" alt="Title and corner annotations"><br><sub>Title and corner annotations</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-point-labels"><img src="docs/images/cookbook/text-point-labels.png" width="200" alt="Labels on 3D points"><br><sub>Labels on 3D points</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-plane-text"><img src="docs/images/cookbook/text-plane-text.png" width="200" alt="Text on 3D planes"><br><sub>Text on 3D planes</sub></a></td></tr>
 </table>
 
-**[Legenda e colorbar](docs/cookbook/legend-colorbar.md)**
+**[Legend and colorbar](docs/cookbook/legend-colorbar.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-legend"><img src="docs/images/cookbook/legend-colorbar-legend.png" width="200" alt="Legenda"><br><sub>Legenda</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-colorbar"><img src="docs/images/cookbook/legend-colorbar-colorbar.png" width="200" alt="Colorbar com título"><br><sub>Colorbar com título</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-colorbar-for-line"><img src="docs/images/cookbook/legend-colorbar-colorbar-for-line.png" width="200" alt="Colorbar de uma linha"><br><sub>Colorbar de uma linha</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-legend"><img src="docs/images/cookbook/legend-colorbar-legend.png" width="200" alt="Legend"><br><sub>Legend</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-colorbar"><img src="docs/images/cookbook/legend-colorbar-colorbar.png" width="200" alt="Colorbar with a title"><br><sub>Colorbar with a title</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/legend-colorbar.md#legend-colorbar-colorbar-for-line"><img src="docs/images/cookbook/legend-colorbar-colorbar-for-line.png" width="200" alt="Colorbar for a line"><br><sub>Colorbar for a line</sub></a></td></tr>
 </table>
 
-**[Plottables customizados](docs/cookbook/custom.md)**
+**[Custom plottables](docs/cookbook/custom.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-vortex-quiver"><img src="docs/images/cookbook/custom-vortex-quiver.png" width="200" alt="Quiver3D: campo de velocidade de um vórtice"><br><sub>Quiver3D: campo de velocidade de um vórtice</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-biot-savart-pixels"><img src="docs/images/cookbook/custom-biot-savart-pixels.png" width="200" alt="Vórtice de Biot–Savart: setas em pixels"><br><sub>Vórtice de Biot–Savart: setas em pixels</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-biot-savart-data"><img src="docs/images/cookbook/custom-biot-savart-data.png" width="200" alt="Vórtice de Biot–Savart: setas na escala do modelo"><br><sub>Vórtice de Biot–Savart: setas na escala do modelo</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-bubbles"><img src="docs/images/cookbook/custom-bubbles.png" width="200" alt="Bolhas 5D: x, y, z, cor e tamanho"><br><sub>Bolhas 5D: x, y, z, cor e tamanho</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-biot-savart-pixels-by-magnitude"><img src="docs/images/cookbook/custom-biot-savart-pixels-by-magnitude.png" width="200" alt="Vórtice de Biot–Savart: pixels proporcionais a |u|"><br><sub>Vórtice de Biot–Savart: pixels proporcionais a |u|</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-vortex-quiver"><img src="docs/images/cookbook/custom-vortex-quiver.png" width="200" alt="Quiver3D: velocity field of a vortex"><br><sub>Quiver3D: velocity field of a vortex</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-biot-savart-pixels"><img src="docs/images/cookbook/custom-biot-savart-pixels.png" width="200" alt="Biot–Savart vortex: arrows in pixels"><br><sub>Biot–Savart vortex: arrows in pixels</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-biot-savart-data"><img src="docs/images/cookbook/custom-biot-savart-data.png" width="200" alt="Biot–Savart vortex: arrows in model units"><br><sub>Biot–Savart vortex: arrows in model units</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-bubbles"><img src="docs/images/cookbook/custom-bubbles.png" width="200" alt="5D bubbles: x, y, z, color and size"><br><sub>5D bubbles: x, y, z, color and size</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-biot-savart-pixels-by-magnitude"><img src="docs/images/cookbook/custom-biot-savart-pixels-by-magnitude.png" width="200" alt="Biot–Savart vortex: pixels proportional to |u|"><br><sub>Biot–Savart vortex: pixels proportional to |u|</sub></a></td></tr>
 </table>
 
-**[CFD e geometria](docs/cookbook/cfd.md)**
+**[CFD and geometry](docs/cookbook/cfd.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-wing-pressure"><img src="docs/images/cookbook/cfd-wing-pressure.png" width="200" alt="Asa NACA 0012 com Cp"><br><sub>Asa NACA 0012 com Cp</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-panel-body"><img src="docs/images/cookbook/cfd-panel-body.png" width="200" alt="Corpo com malha de painéis"><br><sub>Corpo com malha de painéis</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-transparent-layers"><img src="docs/images/cookbook/cfd-transparent-layers.png" width="200" alt="Camadas transparentes"><br><sub>Camadas transparentes</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-wing-pressure"><img src="docs/images/cookbook/cfd-wing-pressure.png" width="200" alt="NACA 0012 wing with Cp"><br><sub>NACA 0012 wing with Cp</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-panel-body"><img src="docs/images/cookbook/cfd-panel-body.png" width="200" alt="Body with a panel mesh"><br><sub>Body with a panel mesh</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-transparent-layers"><img src="docs/images/cookbook/cfd-transparent-layers.png" width="200" alt="Transparent layers"><br><sub>Transparent layers</sub></a></td></tr>
 </table>
 
-**[Funções digitadas](docs/cookbook/expression.md)**
+**[Typed functions](docs/cookbook/expression.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-sombrero"><img src="docs/images/cookbook/expression-sombrero.png" width="200" alt="Sombrero"><br><sub>Sombrero</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-interference"><img src="docs/images/cookbook/expression-interference.png" width="200" alt="Interferência de duas fontes"><br><sub>Interferência de duas fontes</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-spiral"><img src="docs/images/cookbook/expression-spiral.png" width="200" alt="Espiral de três braços"><br><sub>Espiral de três braços</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-ackley"><img src="docs/images/cookbook/expression-ackley.png" width="200" alt="Função de Ackley"><br><sub>Função de Ackley</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-rastrigin"><img src="docs/images/cookbook/expression-rastrigin.png" width="200" alt="Função de Rastrigin"><br><sub>Função de Rastrigin</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-himmelblau"><img src="docs/images/cookbook/expression-himmelblau.png" width="200" alt="Função de Himmelblau"><br><sub>Função de Himmelblau</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-monkey-saddle"><img src="docs/images/cookbook/expression-monkey-saddle.png" width="200" alt="Sela de macaco"><br><sub>Sela de macaco</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-rose"><img src="docs/images/cookbook/expression-rose.png" width="200" alt="Rosácea polar"><br><sub>Rosácea polar</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-dunes"><img src="docs/images/cookbook/expression-dunes.png" width="200" alt="Dunas (vincos com abs)"><br><sub>Dunas (vincos com abs)</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-sombrero"><img src="docs/images/cookbook/expression-sombrero.png" width="200" alt="Sombrero"><br><sub>Sombrero</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-interference"><img src="docs/images/cookbook/expression-interference.png" width="200" alt="Two-source interference"><br><sub>Two-source interference</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-spiral"><img src="docs/images/cookbook/expression-spiral.png" width="200" alt="Three-armed spiral"><br><sub>Three-armed spiral</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-ackley"><img src="docs/images/cookbook/expression-ackley.png" width="200" alt="Ackley function"><br><sub>Ackley function</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-rastrigin"><img src="docs/images/cookbook/expression-rastrigin.png" width="200" alt="Rastrigin function"><br><sub>Rastrigin function</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-himmelblau"><img src="docs/images/cookbook/expression-himmelblau.png" width="200" alt="Himmelblau function"><br><sub>Himmelblau function</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-monkey-saddle"><img src="docs/images/cookbook/expression-monkey-saddle.png" width="200" alt="Monkey saddle"><br><sub>Monkey saddle</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-rose"><img src="docs/images/cookbook/expression-rose.png" width="200" alt="Polar rose"><br><sub>Polar rose</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/expression.md#expression-dunes"><img src="docs/images/cookbook/expression-dunes.png" width="200" alt="Dunes (creases with abs)"><br><sub>Dunes (creases with abs)</sub></a></td></tr>
 </table>
 
 <!-- cookbook:end -->
 
-## Estrutura
+## Repository layout
 
 ```
-src/Plot3D               núcleo: Plot, plottables, eixos, render actions, SVG (net461 + netstandard2.0, sem dependências)
-src/Plot3D.OpenGL        backend OpenGL (GPU)
-src/Plot3D.WinForms      FormsPlot3D (GLControl)
-src/Plot3D.Skia          PNG/JPEG/PDF com SkiaSharp
-examples/Plot3D.Examples receitas do cookbook + Quiver3D (plottable customizado)
-demo/Plot3D.Demo         aplicativo com todas as receitas no menu Exemplos
-tests/Plot3D.RenderTests testes de render e verificações numéricas (geram as figuras da documentação)
-tools/                   gen_csproj.py, make_docs.py
+src/Plot3D                core: Plot, plottables, axes, render actions, interaction, SVG (no dependencies)
+src/Plot3D.Skia           PNG / JPEG / PDF with SkiaSharp
+src/Plot3D.OpenGL         GPU backend (OpenGL 3.3 core / ES 3.0), window-independent
+src/Plot3D.WinForms       FormsPlot3D control
+src/Plot3D.Avalonia       AvaPlot3D control
+src/Plot3D.Blazor         <Plot3DView> and <PlotInspector> components
+examples/Plot3D.Examples  cookbook recipes, Quiver3D, Bubble3D, Utah teapot
+examples/Plot3D.WebDemo   ASP.NET Core server rendering any recipe as SVG/PNG/PDF (Dockerfile included)
+demo/                     WinForms, Avalonia and Blazor demos: every recipe plus a property inspector
+tests/                    render tests (they produce the docs figures), OpenGL tests, Avalonia headless tests
+tools/                    docs generator, project generator, image comparison, font atlas generator
 ```
 
-## Criando um plottable
+## Building and contributing
 
-```csharp
-public class Quiver3D : Plottable3DBase, IHitTestable, ISelectable, IHasColorAxis
-{
-    public override AxisLimits3D GetAxisLimits() { ... }          // autoscale
-    protected override void BuildGeometry() { ... }               // MeshData em unidades de dados, só quando os dados mudam
-    public override void Render(RenderPack rp)                    // cada quadro: OpenGL, SVG, Skia e PDF
-    {
-        Prepare(rp);
-        rp.Graphics.Draw(arrows, PrimitiveKind.Lines, Axes.DataToClip, new DrawStyle { LineWidth = 1.5f });
-        RenderInteractionOverlays(rp);
-    }
-    public HitTestResult HitTest(Pixel pixel, float tolerancePx) { return HitTestElements(pixel, tolerancePx, origins.Length); }
-    protected override Coordinates3D GetElementCoordinates(int index) { return origins[index]; }
-}
-```
+- **Visual Studio 2017+**: open `Plot3D.sln` and run `Plot3D.Demo`.
+- **dotnet CLI** (any OS): `dotnet run --project demo/Plot3D.Avalonia.Demo` or
+  `dotnet run --project demo/Plot3D.Blazor.Demo`.
+- **Docs**: recipes live in [`examples/Plot3D.Examples/Cookbook`](examples/Plot3D.Examples/Cookbook). The render
+  tests save the figures and `python tools/make_docs.py render-output` rebuilds the cookbook pages and the gallery
+  above.
+- If you add `.cs` files to a .NET Framework project, `python tools/gen_csproj.py` regenerates the VS2017 project
+  files.
 
-Guia completo em [Plottables customizados](docs/custom-plottables.md).
+CI (GitHub Actions) builds everything on Windows and Linux on every push. It runs the render, OpenGL, Avalonia and
+browser tests, and compares every figure with its reference. Pushes to `main` also deploy the web demo.
 
-## Gerando a documentação
+Issues and pull requests are welcome.
 
-```
-tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
-python tools/make_docs.py render-output
-```
+## Credits
 
-O CI (GitHub Actions) compila a solução, roda os testes de render e as verificações numéricas a cada push.
+Plot3D's design follows [ScottPlot](https://scottplot.net) 5. Text uses Liberation Sans (SIL Open Font License,
+see `src/Plot3D.Skia/LiberationSans-LICENSE.txt`). The Utah teapot data is by Martin Newell (1975).

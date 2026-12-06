@@ -1,74 +1,74 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Funções digitadas
+# Typed functions
 
-ExpressionSurface3D: z = f(x, y) escrita como texto ('sinc(sqrt(x^2 + y^2))') e compilada pelo AlgebraicParser; expressão, domínio e resolução continuam editáveis.
+ExpressionSurface3D: z = f(x, y) written as text ('sinc(sqrt(x^2 + y^2))') and compiled by AlgebraicParser; the expression, domain and resolution stay editable.
 
-Receitas desta página:
+Recipes on this page:
 
 - [Sombrero](#expression-sombrero)
-- [Interferência de duas fontes](#expression-interference)
-- [Espiral de três braços](#expression-spiral)
-- [Função de Ackley](#expression-ackley)
-- [Função de Rastrigin](#expression-rastrigin)
-- [Função de Himmelblau](#expression-himmelblau)
-- [Sela de macaco](#expression-monkey-saddle)
-- [Rosácea polar](#expression-rose)
-- [Dunas (vincos com abs)](#expression-dunes)
+- [Two-source interference](#expression-interference)
+- [Three-armed spiral](#expression-spiral)
+- [Ackley function](#expression-ackley)
+- [Rastrigin function](#expression-rastrigin)
+- [Himmelblau function](#expression-himmelblau)
+- [Monkey saddle](#expression-monkey-saddle)
+- [Polar rose](#expression-rose)
+- [Dunes (creases with abs)](#expression-dunes)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="expression-sombrero"></a>
 
 ## Sombrero
 
-plot.Add.Expression('sinc(sqrt(x^2 + y^2))', -15, 15, -15, 15, 120): pico central e anéis que decaem.
+plot.Add.Expression('sinc(sqrt(x^2 + y^2))', -15, 15, -15, 15, 120): a central peak with decaying rings.
 
 <img src="../images/cookbook/expression-sombrero.png" alt="Sombrero">
 
-<sub>[PNG](../images/cookbook/expression-sombrero.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Sombrero`</sub>
+<sub>[PNG](../images/cookbook/expression-sombrero.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Sombrero`</sub>
 
 ```cs
-Show(plot, "Sombrero (gota d'água)", new Viridis());
+Show(plot, "Sombrero (water drop)", new Viridis());
 ```
 
 <a id="expression-interference"></a>
 
-## Interferência de duas fontes
+## Two-source interference
 
-Soma de dois sincs radiais: cristas construtivas e vales destrutivos entre as fontes.
+The sum of two radial sincs: constructive ridges and destructive valleys between the sources.
 
-<img src="../images/cookbook/expression-interference.png" alt="Interferência de duas fontes">
+<img src="../images/cookbook/expression-interference.png" alt="Two-source interference">
 
-<sub>[PNG](../images/cookbook/expression-interference.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Interference`</sub>
+<sub>[PNG](../images/cookbook/expression-interference.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Interference`</sub>
 
 ```cs
-Show(plot, "Interferência de duas fontes", new Jet(), 40);
+Show(plot, "Two-source interference", new Jet(), 40);
 ```
 
 <a id="expression-spiral"></a>
 
-## Espiral de três braços
+## Three-armed spiral
 
-atan2(y, x) dá o ângulo em torno da origem; a exponencial apaga os braços nas bordas.
+atan2(y, x) gives the angle around the origin; the exponential fades the arms out toward the edges.
 
-<img src="../images/cookbook/expression-spiral.png" alt="Espiral de três braços">
+<img src="../images/cookbook/expression-spiral.png" alt="Three-armed spiral">
 
-<sub>[PNG](../images/cookbook/expression-spiral.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Spiral`</sub>
+<sub>[PNG](../images/cookbook/expression-spiral.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Spiral`</sub>
 
 ```cs
-Show(plot, "Espiral de três braços", new Viridis(), 50);
+Show(plot, "Three-armed spiral", new Viridis(), 50);
 ```
 
 <a id="expression-ackley"></a>
 
-## Função de Ackley
+## Ackley function
 
-Benchmark de otimização: plano ondulado com um funil profundo no mínimo global (0, 0).
+An optimization benchmark: a rippled plane with a deep funnel at the global minimum (0, 0).
 
-<img src="../images/cookbook/expression-ackley.png" alt="Função de Ackley">
+<img src="../images/cookbook/expression-ackley.png" alt="Ackley function">
 
-<sub>[PNG](../images/cookbook/expression-ackley.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Ackley`</sub>
+<sub>[PNG](../images/cookbook/expression-ackley.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Ackley`</sub>
 
 ```cs
 Show(plot, "Ackley", new Jet());
@@ -76,13 +76,13 @@ Show(plot, "Ackley", new Jet());
 
 <a id="expression-rastrigin"></a>
 
-## Função de Rastrigin
+## Rastrigin function
 
-Tigela parabólica coberta por uma grade regular de mínimos locais ('caixa de ovos').
+A parabolic bowl covered with a regular grid of local minima (an 'egg crate').
 
-<img src="../images/cookbook/expression-rastrigin.png" alt="Função de Rastrigin">
+<img src="../images/cookbook/expression-rastrigin.png" alt="Rastrigin function">
 
-<sub>[PNG](../images/cookbook/expression-rastrigin.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rastrigin`</sub>
+<sub>[PNG](../images/cookbook/expression-rastrigin.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rastrigin`</sub>
 
 ```cs
 Show(plot, "Rastrigin", new Viridis(), 45);
@@ -90,13 +90,13 @@ Show(plot, "Rastrigin", new Viridis(), 45);
 
 <a id="expression-himmelblau"></a>
 
-## Função de Himmelblau
+## Himmelblau function
 
-Quatro mínimos locais idênticos; a faixa do colormap limitada destaca os vales.
+Four identical local minima; a clamped colormap range highlights the valleys.
 
-<img src="../images/cookbook/expression-himmelblau.png" alt="Função de Himmelblau">
+<img src="../images/cookbook/expression-himmelblau.png" alt="Himmelblau function">
 
-<sub>[PNG](../images/cookbook/expression-himmelblau.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Himmelblau`</sub>
+<sub>[PNG](../images/cookbook/expression-himmelblau.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Himmelblau`</sub>
 
 ```cs
 ExpressionSurface3D surface = Show(plot, "Himmelblau", new Viridis(), 35);
@@ -105,48 +105,48 @@ surface.ColormapRange = new CoordinateRange(0, 200);
 
 <a id="expression-monkey-saddle"></a>
 
-## Sela de macaco
+## Monkey saddle
 
-x^3 - 3xy^2: três elevações e três depressões alternadas.
+x^3 - 3xy^2: three alternating rises and dips.
 
-<img src="../images/cookbook/expression-monkey-saddle.png" alt="Sela de macaco">
+<img src="../images/cookbook/expression-monkey-saddle.png" alt="Monkey saddle">
 
-<sub>[PNG](../images/cookbook/expression-monkey-saddle.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.MonkeySaddle`</sub>
+<sub>[PNG](../images/cookbook/expression-monkey-saddle.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.MonkeySaddle`</sub>
 
 ```cs
-ExpressionSurface3D surface = Show(plot, "Sela de macaco", new Grayscale());
+ExpressionSurface3D surface = Show(plot, "Monkey saddle", new Grayscale());
 surface.ShowEdges = true;
 surface.EdgeLineStyle.Color = new Color(0, 0, 0, 60);
 ```
 
 <a id="expression-rose"></a>
 
-## Rosácea polar
+## Polar rose
 
-cos(5θ)·sin(r)·e^(-0,1r²): cinco pétalas que nascem do centro.
+cos(5θ)·sin(r)·e^(-0.1r²): five petals growing from the center.
 
-<img src="../images/cookbook/expression-rose.png" alt="Rosácea polar">
+<img src="../images/cookbook/expression-rose.png" alt="Polar rose">
 
-<sub>[PNG](../images/cookbook/expression-rose.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rose`</sub>
+<sub>[PNG](../images/cookbook/expression-rose.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rose`</sub>
 
 ```cs
-Show(plot, "Rosácea polar", new Jet(), 45);
+Show(plot, "Polar rose", new Jet(), 45);
 ```
 
 <a id="expression-dunes"></a>
 
-## Dunas (vincos com abs)
+## Dunes (creases with abs)
 
-abs cria vincos ao longo de x = 0 e y = 0; ondas em losango.
+abs creates creases along x = 0 and y = 0; diamond-shaped waves.
 
-<img src="../images/cookbook/expression-dunes.png" alt="Dunas (vincos com abs)">
+<img src="../images/cookbook/expression-dunes.png" alt="Dunes (creases with abs)">
 
-<sub>[PNG](../images/cookbook/expression-dunes.png) · fonte: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Dunes`</sub>
+<sub>[PNG](../images/cookbook/expression-dunes.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Dunes`</sub>
 
 ```cs
-Show(plot, "Dunas (cristas com abs)", new Viridis(), 40);
+Show(plot, "Dunes (ridges with abs)", new Viridis(), 40);
 ```
 
 ---
 
-← [CFD e geometria](cfd.md) · [Índice do cookbook](README.md)
+← [CFD and geometry](cfd.md) · [Cookbook index](README.md)

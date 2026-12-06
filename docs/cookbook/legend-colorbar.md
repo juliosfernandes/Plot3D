@@ -1,65 +1,65 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Legenda e colorbar
+# Legend and colorbar
 
-Legenda com os plottables que têm LegendText; colorbar estilo MATLAB para qualquer IHasColorAxis.
+A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Legenda](#legend-colorbar-legend)
-- [Colorbar com título](#legend-colorbar-colorbar)
-- [Colorbar de uma linha](#legend-colorbar-colorbar-for-line)
+- [Legend](#legend-colorbar-legend)
+- [Colorbar with a title](#legend-colorbar-colorbar)
+- [Colorbar for a line](#legend-colorbar-colorbar-for-line)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="legend-colorbar-legend"></a>
 
-## Legenda
+## Legend
 
-Legend.IsVisible e Legend.Alignment; os itens vêm de LegendText.
+Legend.IsVisible and Legend.Alignment; the entries come from LegendText.
 
-<img src="../images/cookbook/legend-colorbar-legend.png" alt="Legenda">
+<img src="../images/cookbook/legend-colorbar-legend.png" alt="Legend">
 
-<sub>[PNG](../images/cookbook/legend-colorbar-legend.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Legend`</sub>
+<sub>[PNG](../images/cookbook/legend-colorbar-legend.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Legend`</sub>
 
 ```cs
 var a = plot.Add.Function((x, y) => 0.1 * (x * x + y * y), -3, 3, -3, 3, 25, 25);
 a.SolidColor = new Color(31, 119, 180);
-a.LegendText = "Paraboloide";
+a.LegendText = "Paraboloid";
 var b = plot.Add.Function((x, y) => 2 + 0.5 * Math.Sin(2 * x), -3, 3, -3, 3, 25, 25);
 b.SolidColor = new Color(255, 127, 14);
 b.Opacity = 0.6f;
-b.LegendText = "Onda (60%)";
+b.LegendText = "Wave (60%)";
 plot.Legend.IsVisible = true;
 plot.Legend.Alignment = Alignment.UpperLeft;
 ```
 
 <a id="legend-colorbar-colorbar"></a>
 
-## Colorbar com título
+## Colorbar with a title
 
-plot.Add.Colorbar(fonte, título): mesma altura da área do gráfico; reserva espaço à direita.
+plot.Add.Colorbar(source, title): as tall as the plot area; reserves room on the right.
 
-<img src="../images/cookbook/legend-colorbar-colorbar.png" alt="Colorbar com título">
+<img src="../images/cookbook/legend-colorbar-colorbar.png" alt="Colorbar with a title">
 
-<sub>[PNG](../images/cookbook/legend-colorbar-colorbar.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Colorbar`</sub>
+<sub>[PNG](../images/cookbook/legend-colorbar-colorbar.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Colorbar`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
 surface.Colormap = new Jet();
-plot.Add.Colorbar(surface, "Pressão [kPa]");
+plot.Add.Colorbar(surface, "Pressure [kPa]");
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
 ```
 
 <a id="legend-colorbar-colorbar-for-line"></a>
 
-## Colorbar de uma linha
+## Colorbar for a line
 
-Scatter3D com colormap também é fonte de colorbar.
+A Scatter3D with a colormap can also feed a colorbar.
 
-<img src="../images/cookbook/legend-colorbar-colorbar-for-line.png" alt="Colorbar de uma linha">
+<img src="../images/cookbook/legend-colorbar-colorbar-for-line.png" alt="Colorbar for a line">
 
-<sub>[PNG](../images/cookbook/legend-colorbar-colorbar-for-line.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.ColorbarForLine`</sub>
+<sub>[PNG](../images/cookbook/legend-colorbar-colorbar-for-line.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.ColorbarForLine`</sub>
 
 ```cs
 double[] xs, ys, zs;
@@ -71,4 +71,4 @@ plot.Add.Colorbar(line, "z");
 
 ---
 
-← [Textos](text.md) · [Índice do cookbook](README.md) · [Plottables customizados](custom.md) →
+← [Text](text.md) · [Cookbook index](README.md) · [Custom plottables](custom.md) →

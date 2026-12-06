@@ -1,25 +1,25 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Malhas de triângulos
+# Triangle meshes
 
-TriSurface3D: pontos irregulares triangulados por Delaunay, ou triângulos explícitos.
+TriSurface3D: scattered points triangulated by Delaunay, or explicit triangles.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Medições dispersas + Delaunay](#trisurface-scattered-measurements)
-- [Triângulos explícitos](#trisurface-explicit-triangles)
+- [Scattered measurements + Delaunay](#trisurface-scattered-measurements)
+- [Explicit triangles](#trisurface-explicit-triangles)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="trisurface-scattered-measurements"></a>
 
-## Medições dispersas + Delaunay
+## Scattered measurements + Delaunay
 
-Sem triângulos, os pontos (x, y) são triangulados por Delaunay; marcadores mostram as amostras.
+Without triangles, the (x, y) points are triangulated by Delaunay; markers show the samples.
 
-<img src="../images/cookbook/trisurface-scattered-measurements.png" alt="Medições dispersas + Delaunay">
+<img src="../images/cookbook/trisurface-scattered-measurements.png" alt="Scattered measurements + Delaunay">
 
-<sub>[PNG](../images/cookbook/trisurface-scattered-measurements.png) · fonte: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ScatteredMeasurements`</sub>
+<sub>[PNG](../images/cookbook/trisurface-scattered-measurements.png) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ScatteredMeasurements`</sub>
 
 ```cs
 var random = new Random(7);
@@ -38,22 +38,22 @@ for (int i = 0; i < n; i++)
 }
 var terrain = plot.Add.TriSurface(xs, ys, zs);
 terrain.ShowMarkers(MarkerShape.FilledCircle, 3);
-plot.Add.Colorbar(terrain, "Altitude [m]");
+plot.Add.Colorbar(terrain, "Elevation [m]");
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
-plot.Axes.SetLabels("Leste [km]", "Norte [km]", "Altitude [m]");
+plot.Axes.SetLabels("East [km]", "North [km]", "Elevation [m]");
 plot.Camera.Azimuth = -30;
 plot.Camera.Elevation = 35;
 ```
 
 <a id="trisurface-explicit-triangles"></a>
 
-## Triângulos explícitos
+## Explicit triangles
 
-Passe os índices (3 por triângulo) para malhas que não são z = f(x, y): aqui um octaedro.
+Pass the indices (3 per triangle) for meshes that are not z = f(x, y): here an octahedron.
 
-<img src="../images/cookbook/trisurface-explicit-triangles.png" alt="Triângulos explícitos">
+<img src="../images/cookbook/trisurface-explicit-triangles.png" alt="Explicit triangles">
 
-<sub>[PNG](../images/cookbook/trisurface-explicit-triangles.png) · [SVG](../images/cookbook/trisurface-explicit-triangles.svg) · fonte: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ExplicitTriangles`</sub>
+<sub>[PNG](../images/cookbook/trisurface-explicit-triangles.png) · [SVG](../images/cookbook/trisurface-explicit-triangles.svg) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ExplicitTriangles`</sub>
 
 ```cs
 double[] xs = { 1, -1, 0, 0, 0, 0 };
@@ -74,4 +74,4 @@ plot.Axes.EqualScale = true;
 
 ---
 
-← [Superfícies paramétricas](parametric.md) · [Índice do cookbook](README.md) · [Pontos e linhas](scatter.md) →
+← [Parametric surfaces](parametric.md) · [Cookbook index](README.md) · [Points and lines](scatter.md) →

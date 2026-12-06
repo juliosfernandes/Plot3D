@@ -1,26 +1,26 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Pontos e linhas
+# Points and lines
 
-Scatter3D: marcadores em pixels de tela (formas do ScottPlot), linhas e cores por colormap.
+Scatter3D: screen-pixel markers (ScottPlot shapes), lines, and colormap colors.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Formas de marcador](#scatter-marker-shapes)
-- [Linha colorida pelo tempo: atrator de Lorenz](#scatter-lorenz)
-- [Duas nuvens com legenda](#scatter-two-clusters)
+- [Marker shapes](#scatter-marker-shapes)
+- [Line colored by time: the Lorenz attractor](#scatter-lorenz)
+- [Two clouds with a legend](#scatter-two-clusters)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="scatter-marker-shapes"></a>
 
-## Formas de marcador
+## Marker shapes
 
-Todas as MarkerShape; o tamanho é sempre em pixels, independente do zoom.
+Every MarkerShape; the size is always in pixels, whatever the zoom.
 
-<img src="../images/cookbook/scatter-marker-shapes.png" alt="Formas de marcador">
+<img src="../images/cookbook/scatter-marker-shapes.png" alt="Marker shapes">
 
-<sub>[PNG](../images/cookbook/scatter-marker-shapes.png) · [SVG](../images/cookbook/scatter-marker-shapes.svg) · fonte: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.MarkerShapes`</sub>
+<sub>[PNG](../images/cookbook/scatter-marker-shapes.png) · [SVG](../images/cookbook/scatter-marker-shapes.svg) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.MarkerShapes`</sub>
 
 ```cs
 MarkerShape[] shapes = (MarkerShape[])Enum.GetValues(typeof(MarkerShape));
@@ -42,13 +42,13 @@ plot.SetView(ViewPreset.XZ);
 
 <a id="scatter-lorenz"></a>
 
-## Linha colorida pelo tempo: atrator de Lorenz
+## Line colored by time: the Lorenz attractor
 
-Colormap numa Scatter3D colore os vértices pela ordem (tempo).
+A Colormap on a Scatter3D colors the vertices by their order (time).
 
-<img src="../images/cookbook/scatter-lorenz.png" alt="Linha colorida pelo tempo: atrator de Lorenz">
+<img src="../images/cookbook/scatter-lorenz.png" alt="Line colored by time: the Lorenz attractor">
 
-<sub>[PNG](../images/cookbook/scatter-lorenz.png) · fonte: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.Lorenz`</sub>
+<sub>[PNG](../images/cookbook/scatter-lorenz.png) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.Lorenz`</sub>
 
 ```cs
 double[] xs, ys, zs;
@@ -58,34 +58,34 @@ line.Colormap = new Viridis();
 line.LineWidth = 1.2f;
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
 plot.Axes.SetLabels("x", "y", "z");
-plot.Title("Atrator de Lorenz (RK4, dt = 0.005)");
+plot.Title("Lorenz attractor (RK4, dt = 0.005)");
 plot.Camera.Azimuth = -45;
 plot.Camera.Elevation = 20;
 ```
 
 <a id="scatter-two-clusters"></a>
 
-## Duas nuvens com legenda
+## Two clouds with a legend
 
-Uma cor por série (paleta Category10), marcadores abertos e fechados.
+One color per series (Category10 palette), open and filled markers.
 
-<img src="../images/cookbook/scatter-two-clusters.png" alt="Duas nuvens com legenda">
+<img src="../images/cookbook/scatter-two-clusters.png" alt="Two clouds with a legend">
 
-<sub>[PNG](../images/cookbook/scatter-two-clusters.png) · [SVG](../images/cookbook/scatter-two-clusters.svg) · fonte: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.TwoClusters`</sub>
+<sub>[PNG](../images/cookbook/scatter-two-clusters.png) · [SVG](../images/cookbook/scatter-two-clusters.svg) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.TwoClusters`</sub>
 
 ```cs
 var random = new Random(3);
 var a = plot.Add.ScatterPoints(SampleData.RandomNormal(random, 150, 0, 0.6), SampleData.RandomNormal(random, 150, 0, 0.6), SampleData.RandomNormal(random, 150, 0, 0.6));
 a.MarkerShape = MarkerShape.FilledCircle;
 a.MarkerSize = 6;
-a.LegendText = "Classe A";
+a.LegendText = "Class A";
 var b = plot.Add.ScatterPoints(SampleData.RandomNormal(random, 150, 2, 0.5), SampleData.RandomNormal(random, 150, 1.5, 0.5), SampleData.RandomNormal(random, 150, 1, 0.5));
 b.MarkerShape = MarkerShape.OpenTriangleUp;
 b.MarkerSize = 8;
-b.LegendText = "Classe B";
+b.LegendText = "Class B";
 plot.Legend.IsVisible = true;
 ```
 
 ---
 
-← [Malhas de triângulos](trisurface.md) · [Índice do cookbook](README.md) · [Eixos, ticks e grades](axes.md) →
+← [Triangle meshes](trisurface.md) · [Cookbook index](README.md) · [Axes, ticks and grids](axes.md) →

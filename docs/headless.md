@@ -1,31 +1,30 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · **Sem interface** · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · **Headless** · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
-# Figuras sem interface (headless)
+# Headless figures
 
-O núcleo `Plot3D` não depende de Windows Forms, de OpenGL nem de uma janela. Um `Plot` pode ser montado e
-exportado num **aplicativo de console**, num **serviço web**, num **job em lote** ou num **teste automatizado**.
-É assim que o CI deste repositório gera todas as figuras da documentação: um executável de console numa máquina
-sem tela.
+The `Plot3D` core does not depend on Windows Forms, OpenGL or a window. You can build and export a `Plot` in a
+**console app**, a **web service**, a **batch job** or an **automated test**. That is how this repository's CI
+produces every figure in the docs: a console executable on a machine with no screen.
 
-| Saída | Pacote necessário | API |
+| Output | Package | API |
 |---|---|---|
-| SVG (arquivo ou texto) | só `Plot3D` | `plot.SaveSvg(path, w, h)`, `plot.GetSvgXml(w, h)` |
+| SVG (file or text) | `Plot3D` only | `plot.SaveSvg(path, w, h)`, `plot.GetSvgXml(w, h)` |
 | PNG / JPEG | `Plot3D.Skia` | `plot.SavePng`, `plot.SaveJpeg`, `plot.GetPngBytes`, `plot.GetImageBytes` |
-| PDF (vetorial) | `Plot3D.Skia` | `plot.SavePdf` |
-| Qualquer formato | seu `IRenderBackend` | `plot.Render(backend, w, h)` |
+| PDF (vector) | `Plot3D.Skia` | `plot.SavePdf`, `plot.GetPdfBytes` |
+| Any format | your `IRenderBackend` | `plot.Render(backend, w, h)` |
 
-Não é preciso referenciar `Plot3D.WinForms` nem o OpenTK.GLControl. O OpenGL só entra em cena quando o plot é
-mostrado num `FormsPlot3D`.
+You do not need `Plot3D.WinForms` or OpenTK. OpenGL only comes into play when the plot is shown in an interactive
+control.
 
-Os exemplos abaixo estão em
-[`tests/Plot3D.RenderTests/HeadlessExamples.cs`](../tests/Plot3D.RenderTests/HeadlessExamples.cs) e rodam a cada
-commit no CI, que confere os arquivos gerados.
+The examples below live in
+[`tests/Plot3D.RenderTests/HeadlessExamples.cs`](../tests/Plot3D.RenderTests/HeadlessExamples.cs). They run on
+every commit in CI, which checks the files they produce.
 
-## Aplicativo de console: uma figura em três formatos
+## Console app: one figure, three formats
 
 ```csharp
 using Plot3D;
-using Plot3D.Skia;   // só para PNG/PDF
+using Plot3D.Skia;   // only for PNG/PDF
 
 class Program
 {
@@ -46,15 +45,17 @@ class Program
 }
 ```
 
-<img src="images/headless/peaks.png" width="560">
+(`SampleData.Peaks` is MATLAB's `peaks` function, from `Plot3D.Examples`.)
 
-O tamanho passado na exportação é o tamanho da figura, independente de qualquer janela. Fontes, marcadores e
-espessuras de linha são em pixels desse tamanho.
+<img src="images/headless/peaks.png" width="560" alt="peaks surface">
 
-## Quadros para vídeo (turntable)
+The size you pass is the size of the figure, independent of any window. Fonts, markers and line widths are in pixels
+of that size.
 
-Mudar a câmera e salvar de novo não refaz a geometria: só a projeção muda. Aqui, o peaks no estilo MATLAB em
-72 quadros, um a cada 5°:
+## Animation frames (turntable)
+
+Changing the camera and saving again does not rebuild the geometry: only the projection changes. Here is the
+MATLAB-style peaks surface in 72 frames, one every 5°:
 
 ```csharp
 var plot = new Plot();
@@ -63,7 +64,7 @@ surface.ShowEdges = true;
 plot.Add.Colorbar(surface, "z");
 plot.Axes.ApplyStyle(AxesStyle.Matlab);
 plot.Axes.SetLabels("x", "y", "z");
-plot.Axes.FillMode = AxesFillMode.Cube;   // mesmo enquadramento em todos os quadros
+plot.Axes.FillMode = AxesFillMode.Cube;   // the same framing in every frame
 plot.Camera.Elevation = 30;
 plot.AutoZoom();
 
@@ -74,14 +75,14 @@ for (int frame = 0; frame < 72; frame++)
 }
 ```
 
-<img src="images/headless/peaks.gif" width="480">
+<img src="images/headless/peaks.gif" width="480" alt="turntable animation">
 
-Com os quadros, `ffmpeg -framerate 24 -i turntable_%02d.png -pix_fmt yuv420p teapot.mp4` monta o vídeo. Sem
-`FillMode = Cube`, a caixa esticada para preencher a janela muda de tamanho de um quadro para o outro.
+`ffmpeg -framerate 24 -i turntable_%02d.png -pix_fmt yuv420p turntable.mp4` turns the frames into a video. Without
+`FillMode = Cube`, the box is stretched to fill the window and changes size from one frame to the next.
 
-## Varredura de parâmetros (lote)
+## Parameter sweep (batch)
 
-Uma figura por caso, com o mesmo limite em Z para comparar:
+One figure per case, with the same Z limits so they can be compared:
 
 ```csharp
 foreach (double k in new[] { 0.5, 1.0, 2.0 })
@@ -94,11 +95,12 @@ foreach (double k in new[] { 0.5, 1.0, 2.0 })
 }
 ```
 
-<img src="images/headless/sweep.png" width="760">
+<img src="images/headless/sweep.png" width="760" alt="parameter sweep">
 
-## Em memória: serviço web
+## In memory: web services
 
-`GetSvgXml` devolve o SVG como texto; `GetPngBytes` devolve o PNG codificado. Nenhum arquivo é escrito.
+`GetSvgXml` returns the SVG as text, and `GetPngBytes` / `GetPdfBytes` return the encoded file. Nothing is written
+to disk.
 
 ```csharp
 var plot = new Plot();
@@ -109,7 +111,7 @@ string svg = plot.GetSvgXml(600, 450);       // "image/svg+xml"
 byte[] png = plot.GetPngBytes(600, 450);     // "image/png"
 ```
 
-Num controlador ASP.NET (MVC 5, .NET Framework):
+In an ASP.NET MVC 5 controller (.NET Framework):
 
 ```csharp
 public ActionResult Surface(double k = 1)
@@ -120,58 +122,58 @@ public ActionResult Surface(double k = 1)
 }
 ```
 
-## Linux e .NET 8: servidor web pronto (`examples/Plot3D.WebDemo`)
+## Linux and .NET 8: a ready-made web server (`examples/Plot3D.WebDemo`)
 
-As bibliotecas também saem em netstandard2.0 (`*.Standard.csproj`, mesmos fontes dos projetos do VS2017), então
-rodam em .NET 8 no Linux, num container. O exemplo `Plot3D.WebDemo` é uma minimal API do ASP.NET Core que
-renderiza qualquer receita do cookbook sob demanda:
+The libraries also build for netstandard2.0 (`*.Standard.csproj`, from the same source files as the VS2017
+projects), so they run on .NET 8 on Linux, in a container. `Plot3D.WebDemo` is an ASP.NET Core minimal API that
+renders any cookbook recipe on demand:
 
-| Rota | Resposta |
+| Route | Response |
 |---|---|
-| `/` | galeria HTML (um SVG por receita) |
-| `/plot/{receita}.svg`, `.png`, `.pdf` | a figura; parâmetros opcionais `w`, `h`, `az`, `el` |
-| `/recipes` | lista das receitas em JSON |
+| `/` | HTML gallery (one SVG per recipe) |
+| `/plot/{recipe}.svg`, `.png`, `.pdf` | the figure; optional `w`, `h`, `az`, `el` query parameters |
+| `/recipes` | the recipe list as JSON |
 
 ```csharp
 app.MapGet("/peaks.png", (double k) =>
 {
     var plot = new Plot();
     plot.Add.Function((x, y) => Math.Sin(k * x) * Math.Cos(k * y), -3, 3, -3, 3, 60, 60);
-    return Results.File(plot.GetPngBytes(800, 600), "image/png");   // também GetSvgXml, GetPdfBytes
+    return Results.File(plot.GetPngBytes(800, 600), "image/png");   // also GetSvgXml, GetPdfBytes
 });
 ```
 
-Com Docker, a partir da raiz do repositório:
+With Docker, from the repository root:
 
 ```bash
 docker build -f examples/Plot3D.WebDemo/Dockerfile -t plot3d-web .
 docker run -p 8080:8080 plot3d-web          # http://localhost:8080
 ```
 
-O servidor escuta na porta da variável `PORT`, como esperam o Render e o Cloud Run. No Linux, o SkiaSharp precisa
-do pacote `SkiaSharp.NativeAssets.Linux` e do fontconfig com uma fonte instalada (o Dockerfile instala a
-Liberation Sans, de métricas iguais às da Arial). O CI (job `linux-net8`) monta a imagem, sobe o container e
-pede SVG, PNG e PDF a cada push; também roda os testes de render e de OpenGL em .NET 8.
+The server listens on the port in the `PORT` environment variable, as Render and Cloud Run expect. On Linux,
+SkiaSharp needs the `SkiaSharp.NativeAssets.Linux` package. If no usable font is installed, Plot3D.Skia falls back to
+its embedded Liberation Sans, so text always renders. The `linux-net8` CI job builds the image, starts the container
+and requests SVG, PNG and PDF on every push.
 
-## Testes automatizados
+## Automated tests
 
-Sem janela, um teste pode renderizar e inspecionar o resultado: posição em pixels de um ponto de dados
-(`plot.TryGetPixel`), hit test (`plot.HitTest`), pan/zoom (`plot.PanBy`, `plot.ZoomAt`) e o próprio SVG.
-Os testes deste repositório fazem isso (pan exato, oclusão no hit test, plottables customizados). Para
-consultas de pixel sem salvar arquivo, renderize com o backend SVG para atualizar `plot.LastRender`:
+Without a window, a test can render and inspect the result: the pixel position of a data point
+(`plot.TryGetPixel`), hit testing (`plot.HitTest`), pan and zoom (`plot.PanBy`, `plot.ZoomAt`) and the SVG itself.
+This repository's tests do exactly that (exact pan, occlusion in hit testing, custom plottables). To make pixel
+queries without saving a file, render once to update `plot.LastRender`:
 
 ```csharp
-plot.RenderManager.Backend = new SvgBackend();   // using Plot3D.Rendering.Svg;
-plot.Render(800, 600);
+plot.RenderScreen(new SvgBackend(), 800, 600);   // using Plot3D.Rendering.Svg;
 Pixel p;
 plot.TryGetPixel(new Coordinates3D(0, 1.58, 8.1), out p);
 HitTestResult hit = plot.HitTest(p, 6);
 ```
 
-## Observações
+## Notes
 
-- Exportar não altera a câmera nem `plot.LastRender` (exceto `plot.Render(...)`, que é um render "de verdade").
-- O PNG sai com supersampling 2× por padrão (`plot.GetImage(w, h, supersampling)`).
-- O SkiaSharp precisa da biblioteca nativa `libSkiaSharp` (pacote `SkiaSharp.NativeAssets.Win32` no Windows,
-  `SkiaSharp.NativeAssets.Linux` no Linux); o SVG não precisa de nada além do .NET.
-- Para muitas figuras grandes, PNG é mais leve que SVG/PDF (vetoriais crescem com o número de triângulos).
+- Exporting does not change the camera or `plot.LastRender`. `plot.RenderScreen(...)` does: it is a real on-screen
+  render.
+- PNGs use 2× supersampling by default (`plot.GetImage(w, h, supersampling)`).
+- SkiaSharp needs its native library (`SkiaSharp.NativeAssets.Win32` on Windows, `SkiaSharp.NativeAssets.Linux` on
+  Linux). SVG needs nothing beyond .NET.
+- For many large figures, PNG is lighter than SVG/PDF: vector files grow with the number of triangles.

@@ -1,69 +1,69 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Textos
+# Text
 
-Título, anotações em coordenadas de tela, rótulos presos a pontos 3D e textos deitados em planos.
+A title, annotations in screen coordinates, labels pinned to 3D points, and text lying on planes.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Título e anotações nos cantos](#text-annotations)
-- [Rótulos em pontos 3D](#text-point-labels)
-- [Texto em planos 3D](#text-plane-text)
+- [Title and corner annotations](#text-annotations)
+- [Labels on 3D points](#text-point-labels)
+- [Text on 3D planes](#text-plane-text)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="text-annotations"></a>
 
-## Título e anotações nos cantos
+## Title and corner annotations
 
-plot.Title e plot.Add.Annotation: posição em pixels, alinhada a um canto ou borda.
+plot.Title and plot.Add.Annotation: positioned in pixels, aligned to a corner or an edge.
 
-<img src="../images/cookbook/text-annotations.png" alt="Título e anotações nos cantos">
+<img src="../images/cookbook/text-annotations.png" alt="Title and corner annotations">
 
-<sub>[PNG](../images/cookbook/text-annotations.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.Annotations`</sub>
+<sub>[PNG](../images/cookbook/text-annotations.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.Annotations`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
-plot.Title("Título do gráfico");
-plot.Add.Annotation("Canto superior esquerdo", Alignment.UpperLeft);
-var note = plot.Add.Annotation("max = 8.1 em (0, 1.6)", Alignment.LowerRight);
+plot.Title("Plot title");
+plot.Add.Annotation("Upper left corner", Alignment.UpperLeft);
+var note = plot.Add.Annotation("max = 8.1 at (0, 1.6)", Alignment.LowerRight);
 note.FontColor = Colors.Red;
 ```
 
 <a id="text-point-labels"></a>
 
-## Rótulos em pontos 3D
+## Labels on 3D points
 
-plot.Add.Text: o texto segue o ponto na tela, com marcador opcional.
+plot.Add.Text: the text follows the point on screen, with an optional marker.
 
-<img src="../images/cookbook/text-point-labels.png" alt="Rótulos em pontos 3D">
+<img src="../images/cookbook/text-point-labels.png" alt="Labels on 3D points">
 
-<sub>[PNG](../images/cookbook/text-point-labels.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PointLabels`</sub>
+<sub>[PNG](../images/cookbook/text-point-labels.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PointLabels`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
-plot.Add.Text("Pico", 0, 1.58, 8.1);
-plot.Add.Text("Vale", 0.23, -1.63, -6.5);
-var saddle = plot.Add.Text("Sela", -0.46, -0.63, 1.0);
+plot.Add.Text("Peak", 0, 1.58, 8.1);
+plot.Add.Text("Valley", 0.23, -1.63, -6.5);
+var saddle = plot.Add.Text("Saddle", -0.46, -0.63, 1.0);
 saddle.FontColor = new Color(214, 39, 40);
 ```
 
 <a id="text-plane-text"></a>
 
-## Texto em planos 3D
+## Text on 3D planes
 
-plot.Add.PlaneText: o texto é desenhado no plano dado (direções right e up) e gira com a cena.
+plot.Add.PlaneText: the text is drawn on the given plane (right and up directions) and rotates with the scene.
 
-<img src="../images/cookbook/text-plane-text.png" alt="Texto em planos 3D">
+<img src="../images/cookbook/text-plane-text.png" alt="Text on 3D planes">
 
-<sub>[PNG](../images/cookbook/text-plane-text.png) · fonte: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PlaneText`</sub>
+<sub>[PNG](../images/cookbook/text-plane-text.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PlaneText`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
-plot.Add.PlaneText("Plano XY (z = -7)", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
-plot.Add.PlaneText("Plano YZ (x = -3)", new Coordinates3D(-3, -2.5, 3), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 1.2);
+plot.Add.PlaneText("XY plane (z = -7)", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
+plot.Add.PlaneText("YZ plane (x = -3)", new Coordinates3D(-3, -2.5, 3), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 1.2);
 ```
 
 ---
 
-← [Iluminação](lighting.md) · [Índice do cookbook](README.md) · [Legenda e colorbar](legend-colorbar.md) →
+← [Lighting](lighting.md) · [Cookbook index](README.md) · [Legend and colorbar](legend-colorbar.md) →

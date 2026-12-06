@@ -24,15 +24,15 @@ namespace Plot3D.Demo
             formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
 
             var menu = new MenuStrip();
-            var export = new ToolStripMenuItem("Exportar");
-            export.DropDownItems.Add("SVG (vetorial, sem dependências)...", null, (s, e) => Export("SVG|*.svg", p => formsPlot.Plot.SaveSvg(p, ClientSize.Width, ClientSize.Height)));
+            var export = new ToolStripMenuItem("Export");
+            export.DropDownItems.Add("SVG (vector, no dependencies)...", null, (s, e) => Export("SVG|*.svg", p => formsPlot.Plot.SaveSvg(p, ClientSize.Width, ClientSize.Height)));
             export.DropDownItems.Add("PNG (Skia)...", null, (s, e) => Export("PNG|*.png", p => formsPlot.Plot.SavePng(p, ClientSize.Width, ClientSize.Height)));
             export.DropDownItems.Add("PDF (Skia)...", null, (s, e) => Export("PDF|*.pdf", p => formsPlot.Plot.SavePdf(p, ClientSize.Width, ClientSize.Height)));
             menu.Items.Add(export);
 
             // every cookbook recipe (the same code shown in docs/cookbook), grouped by category
-            var examples = new ToolStripMenuItem("Exemplos");
-            examples.DropDownItems.Add("Demo interativo (hover, seleção, transparência)", null, (s, e) => Load(CreateInteractiveDemo(), "Demo interativo"));
+            var examples = new ToolStripMenuItem("Examples");
+            examples.DropDownItems.Add("Interactive demo (hover, selection, transparency)", null, (s, e) => Load(CreateInteractiveDemo(), "Interactive demo"));
             examples.DropDownItems.Add(new ToolStripSeparator());
             foreach (var category in Cookbook.Categories)
             {
@@ -49,12 +49,12 @@ namespace Plot3D.Demo
 
             var status = new StatusStrip();
             statusLabel = new ToolStripStatusLabel(
-                "Esq: girar | Meio ou Shift+Esq: pan | Roda: zoom no cursor | Dir: zoom | Duplo clique ou A: autoscale | F: autozoom | " +
-                "R: reset | 0-3: vistas | P: orto/persp | Clique: selecionar (Ctrl = adicionar) | Esc: limpar");
+                "Left: rotate | Middle or Shift+Left: pan | Wheel: zoom at cursor | Right: zoom | Double-click or A: autoscale | F: autozoom | " +
+                "R: reset | 0-3: views | P: ortho/persp | Click: select (Ctrl = add) | Esc: clear");
             status.Items.Add(statusLabel);
 
             // left: every cookbook recipe; center: the plot; right: element tree + property grid
-            var interactive = new TreeNode("Demo interativo (hover, seleção, transparência)");
+            var interactive = new TreeNode("Interactive demo (hover, selection, transparency)");
             recipes.Nodes.Add(interactive);
             foreach (var category in Cookbook.Categories)
             {
@@ -68,7 +68,7 @@ namespace Plot3D.Demo
             {
                 var recipe = e.Node.Tag as Recipe;
                 if (recipe != null) Load(recipe.CreatePlot(), recipe.ToString());
-                else if (e.Node == interactive) Load(CreateInteractiveDemo(), "Demo interativo");
+                else if (e.Node == interactive) Load(CreateInteractiveDemo(), "Interactive demo");
             };
             inspector.Changed += (s, edited) =>
             {
@@ -93,7 +93,7 @@ namespace Plot3D.Demo
                 right.SplitterDistance = Math.Max(300, right.Width - 360);
             };
 
-            Load(CreateInteractiveDemo(), "Demo interativo");
+            Load(CreateInteractiveDemo(), "Interactive demo");
         }
 
         /// <summary>Shows a new plot in the control (input state is reset) and hooks the status bar to it.</summary>
@@ -102,7 +102,7 @@ namespace Plot3D.Demo
             formsPlot.Reset(plot);
             inspector.Plot = plot;
             plot.SelectionChanged += OnSelectionChanged;
-            plot.HoverChanged += (s, e) => statusLabel.Text = e.Current == null ? "" : "Sob o mouse: " + e.Current;
+            plot.HoverChanged += (s, e) => statusLabel.Text = e.Current == null ? "" : "Under the mouse: " + e.Current;
             Text = "Plot3D demo — " + title;
             formsPlot.Invalidate();
         }
@@ -128,7 +128,7 @@ namespace Plot3D.Demo
             var bowl = plot.Add.Function((x, y) => 0.006 * (x * x + y * y) - 0.4, -10, 10, -10, 10, 40, 40);
             bowl.SolidColor = new Color(214, 39, 40);
             bowl.Opacity = 0.35f;
-            bowl.LegendText = "Paraboloide (35%)";
+            bowl.LegendText = "Paraboloid (35%)";
             bowl.IsHighlightEnabled = true;
             bowl.HighlightTarget = HighlightTarget.Plottable;    // hover: whole surface (edges lit)
 
@@ -149,7 +149,7 @@ namespace Plot3D.Demo
             helix.MarkerShape = MarkerShape.OpenDiamond;
             helix.MarkerSize = 9;
             helix.LineWidth = 2;
-            helix.LegendText = "Hélice";
+            helix.LegendText = "Helix";
             helix.IsHighlightEnabled = true;
             helix.HighlightTarget = HighlightTarget.Plottable;   // hover: whole line
 
@@ -166,11 +166,11 @@ namespace Plot3D.Demo
                 try
                 {
                     save(dialog.FileName);
-                    statusLabel.Text = "Salvo: " + dialog.FileName;
+                    statusLabel.Text = "Saved: " + dialog.FileName;
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, ex.Message, "Erro ao exportar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(this, ex.Message, "Export failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             formsPlot.Invalidate();
@@ -178,7 +178,7 @@ namespace Plot3D.Demo
 
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            statusLabel.Text = e.Hit == null ? "Nada selecionado" : "Selecionado: " + e.Hit;
+            statusLabel.Text = e.Hit == null ? "Nothing selected" : "Selected: " + e.Hit;
         }
     }
 }

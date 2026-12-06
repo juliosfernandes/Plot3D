@@ -9,7 +9,7 @@ namespace Plot3D.GLTests
     /// <summary>
     /// Renders every cookbook recipe with the OpenGL backend in an offscreen OSMesa context (Mesa llvmpipe, no GPU,
     /// Linux) and writes each frame as raw RGBA (bottom-up rows) to the output folder; tools/gl_frames_to_png.py
-    /// converts them and compares with the Skia baseline. Roadmap phase 2: the OpenGL backend tested on CI.
+    /// converts them and compares with the Skia baseline.
     ///
     ///     mono Plot3D.GLTests.exe gl-output [width height]
     /// </summary>

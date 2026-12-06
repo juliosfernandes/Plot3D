@@ -3,10 +3,10 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(8, "lighting", "Iluminação", "Uma luz direcional (plot.Lighting) presa à câmera ou fixa na cena, luz ambiente por superfície e superfícies sem iluminação.")]
+    [CookbookCategory(8, "lighting", "Lighting", "One directional light (plot.Lighting) attached to the camera or fixed in the scene, per-surface ambient light, and unlit surfaces.")]
     public static class LightingRecipes
     {
-        [Recipe("Luz padrão (camlight right)", "A luz acompanha a câmera, 30° à direita e 30° acima da direção de visão, como o camlight right do MATLAB.")]
+        [Recipe("Default light (camlight right)", "The light follows the camera, 30° right of and 30° above the view direction, like MATLAB's camlight right.")]
         public static void Default(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -14,7 +14,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 20;
         }
 
-        [Recipe("Farol (headlight)", "AzimuthOffset = ElevationOffset = 0: luz na direção da câmera; faces de frente ficam todas claras.")]
+        [Recipe("Headlight", "AzimuthOffset = ElevationOffset = 0: the light shines from the camera; every face that looks at you is bright.")]
         public static void Headlight(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -24,7 +24,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 20;
         }
 
-        [Recipe("Luz rasante", "Ângulos grandes realçam o relevo (útil para superfícies quase planas).")]
+        [Recipe("Grazing light", "Large angles emphasize relief (useful for nearly flat surfaces).")]
         public static void Grazing(Plot plot)
         {
             var surface = plot.Add.Function((x, y) => 0.12 * Math.Sin(2 * x) * Math.Cos(1.5 * y) + 0.04 * Math.Sin(3 * x + 2 * y), -3, 3, -3, 3, 90, 90);
@@ -35,7 +35,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 45;
         }
 
-        [Recipe("Luz fixa na cena", "Lighting.SetFixed(azimute, elevação): a luz não acompanha a câmera, então o sombreado muda ao girar (aqui, luz vindo de +x).")]
+        [Recipe("Light fixed in the scene", "Lighting.SetFixed(azimuth, elevation): the light does not follow the camera, so shading changes as you rotate (here the light comes from +x).")]
         public static void FixedInScene(Plot plot)
         {
             var sphere = plot.Add.Sphere(new Coordinates3D(-1.3, 0, 0), 1, 48, 32);
@@ -54,7 +54,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.FillMode = AxesFillMode.Cube;
         }
 
-        [Recipe("Luz ambiente", "Ambient por superfície: 0.1 (sombras fortes, à esquerda) e 0.8 (quase sem sombreado, à direita).")]
+        [Recipe("Ambient light", "Per-surface Ambient: 0.1 (strong shadows, left) and 0.8 (almost no shading, right).")]
         public static void Ambient(Plot plot)
         {
             var dark = plot.Add.Function((x, y) => SampleData.Peaks(x + 3.5, y), -6.5, -0.5, -3, 3, 50, 50);
@@ -68,7 +68,7 @@ namespace Plot3D.Examples.Recipes
             plot.Legend.IsVisible = true;
         }
 
-        [Recipe("Sem iluminação", "IsLit = false desenha as cores do colormap sem sombreado: a cor de cada ponto bate exatamente com a colorbar.")]
+        [Recipe("Unlit", "IsLit = false draws the colormap colors without shading: every point matches the colorbar exactly.")]
         public static void Unlit(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -77,7 +77,7 @@ namespace Plot3D.Examples.Recipes
             plot.Add.Colorbar(surface, "z");
         }
 
-        [Recipe("Colormap com e sem luz", "A iluminação escurece as faces inclinadas e altera a leitura das cores; à esquerda com luz, à direita sem.")]
+        [Recipe("Colormap with and without light", "Lighting darkens tilted faces and changes how colors read; lit on the left, unlit on the right.")]
         public static void ColormapLitVsUnlit(Plot plot)
         {
             var lit = plot.Add.Function((x, y) => SampleData.Peaks(x + 3.5, y), -6.5, -0.5, -3, 3, 50, 50);

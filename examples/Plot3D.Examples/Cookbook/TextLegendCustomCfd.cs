@@ -4,65 +4,65 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(9, "text", "Textos", "Título, anotações em coordenadas de tela, rótulos presos a pontos 3D e textos deitados em planos.")]
+    [CookbookCategory(9, "text", "Text", "A title, annotations in screen coordinates, labels pinned to 3D points, and text lying on planes.")]
     public static class TextRecipes
     {
-        [Recipe("Título e anotações nos cantos", "plot.Title e plot.Add.Annotation: posição em pixels, alinhada a um canto ou borda.")]
+        [Recipe("Title and corner annotations", "plot.Title and plot.Add.Annotation: positioned in pixels, aligned to a corner or an edge.")]
         public static void Annotations(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
-            plot.Title("Título do gráfico");
-            plot.Add.Annotation("Canto superior esquerdo", Alignment.UpperLeft);
-            var note = plot.Add.Annotation("max = 8.1 em (0, 1.6)", Alignment.LowerRight);
+            plot.Title("Plot title");
+            plot.Add.Annotation("Upper left corner", Alignment.UpperLeft);
+            var note = plot.Add.Annotation("max = 8.1 at (0, 1.6)", Alignment.LowerRight);
             note.FontColor = Colors.Red;
         }
 
-        [Recipe("Rótulos em pontos 3D", "plot.Add.Text: o texto segue o ponto na tela, com marcador opcional.")]
+        [Recipe("Labels on 3D points", "plot.Add.Text: the text follows the point on screen, with an optional marker.")]
         public static void PointLabels(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
-            plot.Add.Text("Pico", 0, 1.58, 8.1);
-            plot.Add.Text("Vale", 0.23, -1.63, -6.5);
-            var saddle = plot.Add.Text("Sela", -0.46, -0.63, 1.0);
+            plot.Add.Text("Peak", 0, 1.58, 8.1);
+            plot.Add.Text("Valley", 0.23, -1.63, -6.5);
+            var saddle = plot.Add.Text("Saddle", -0.46, -0.63, 1.0);
             saddle.FontColor = new Color(214, 39, 40);
         }
 
-        [Recipe("Texto em planos 3D", "plot.Add.PlaneText: o texto é desenhado no plano dado (direções right e up) e gira com a cena.")]
+        [Recipe("Text on 3D planes", "plot.Add.PlaneText: the text is drawn on the given plane (right and up directions) and rotates with the scene.")]
         public static void PlaneText(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
-            plot.Add.PlaneText("Plano XY (z = -7)", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
-            plot.Add.PlaneText("Plano YZ (x = -3)", new Coordinates3D(-3, -2.5, 3), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 1.2);
+            plot.Add.PlaneText("XY plane (z = -7)", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
+            plot.Add.PlaneText("YZ plane (x = -3)", new Coordinates3D(-3, -2.5, 3), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 1.2);
         }
     }
 
-    [CookbookCategory(10, "legend-colorbar", "Legenda e colorbar", "Legenda com os plottables que têm LegendText; colorbar estilo MATLAB para qualquer IHasColorAxis.")]
+    [CookbookCategory(10, "legend-colorbar", "Legend and colorbar", "A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.")]
     public static class LegendAndColorbar
     {
-        [Recipe("Legenda", "Legend.IsVisible e Legend.Alignment; os itens vêm de LegendText.")]
+        [Recipe("Legend", "Legend.IsVisible and Legend.Alignment; the entries come from LegendText.")]
         public static void Legend(Plot plot)
         {
             var a = plot.Add.Function((x, y) => 0.1 * (x * x + y * y), -3, 3, -3, 3, 25, 25);
             a.SolidColor = new Color(31, 119, 180);
-            a.LegendText = "Paraboloide";
+            a.LegendText = "Paraboloid";
             var b = plot.Add.Function((x, y) => 2 + 0.5 * Math.Sin(2 * x), -3, 3, -3, 3, 25, 25);
             b.SolidColor = new Color(255, 127, 14);
             b.Opacity = 0.6f;
-            b.LegendText = "Onda (60%)";
+            b.LegendText = "Wave (60%)";
             plot.Legend.IsVisible = true;
             plot.Legend.Alignment = Alignment.UpperLeft;
         }
 
-        [Recipe("Colorbar com título", "plot.Add.Colorbar(fonte, título): mesma altura da área do gráfico; reserva espaço à direita.")]
+        [Recipe("Colorbar with a title", "plot.Add.Colorbar(source, title): as tall as the plot area; reserves room on the right.")]
         public static void Colorbar(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
             surface.Colormap = new Jet();
-            plot.Add.Colorbar(surface, "Pressão [kPa]");
+            plot.Add.Colorbar(surface, "Pressure [kPa]");
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
         }
 
-        [Recipe("Colorbar de uma linha", "Scatter3D com colormap também é fonte de colorbar.")]
+        [Recipe("Colorbar for a line", "A Scatter3D with a colormap can also feed a colorbar.")]
         public static void ColorbarForLine(Plot plot)
         {
             double[] xs, ys, zs;
@@ -73,10 +73,10 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(11, "custom", "Plottables customizados", "Como criar um plottable novo herdando de Plottable3DBase. O código completo do Quiver3D está em examples/Plot3D.Examples/Quiver3D.cs.")]
+    [CookbookCategory(11, "custom", "Custom plottables", "How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.")]
     public static class CustomPlottables
     {
-        [Recipe("Quiver3D: campo de velocidade de um vórtice", "Plottable do usuário (setas coloridas por |u|) com hit test, hover e colorbar, adicionado com plot.Add.Plottable.")]
+        [Recipe("Quiver3D: velocity field of a vortex", "A user plottable (arrows colored by |u|) with hit testing, hover and a colorbar, added with plot.Add.Plottable.")]
         public static void VortexQuiver(Plot plot)
         {
             // straight vortex filament along z (regularized core) + uniform flow along x
@@ -93,12 +93,12 @@ namespace Plot3D.Examples.Recipes
                     }
 
             var quiver = plot.Add.Plottable(new Quiver3D(origins.ToArray(), vectors.ToArray()) { Scale = 0.35 });
-            quiver.LegendText = "Velocidade";
+            quiver.LegendText = "Velocity";
             quiver.IsHighlightEnabled = true;
 
             var filament = plot.Add.ScatterLine(new[] { 0.0, 0.0 }, new[] { 0.0, 0.0 }, new[] { -0.2, 2.2 }, Colors.Red);
             filament.LineWidth = 4;
-            filament.LegendText = "Filamento";
+            filament.LegendText = "Filament";
 
             plot.Add.Colorbar(quiver, "|u|");
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
@@ -136,10 +136,10 @@ namespace Plot3D.Examples.Recipes
             for (int k = 0; k <= 72; k++) { double a = 2 * Math.PI * k / 72; circle.Add(new[] { minRadius * Math.Cos(a), minRadius * Math.Sin(a) }); }
             var core = plot.Add.ScatterLine(circle.ConvertAll(p => p[0]).ToArray(), circle.ConvertAll(p => p[1]).ToArray(), new double[circle.Count], new Color(200, 40, 40));
             core.LineWidth = 1.5f;
-            core.LegendText = "r mínimo = " + minRadius.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            core.LegendText = "min r = " + minRadius.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
             var filament = plot.Add.ScatterLine(new[] { 0.0, 0.0 }, new[] { 0.0, 0.0 }, new[] { -0.6, 0.6 }, Colors.Red);
             filament.LineWidth = 4;
-            filament.LegendText = "Filamento (Γ = " + gamma.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ")";
+            filament.LegendText = "Filament (Γ = " + gamma.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ")";
 
             plot.Add.Colorbar(quiver, "|u|");
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
@@ -152,7 +152,7 @@ namespace Plot3D.Examples.Recipes
             return quiver;
         }
 
-        [Recipe("Vórtice de Biot–Savart: setas em pixels", "Quiver3D com SizeMode = Pixels: todas as setas têm 18 px na tela, em qualquer zoom; a cor mostra |u| = Γ/(2πr). Sem setas dentro do raio mínimo.")]
+        [Recipe("Biot–Savart vortex: arrows in pixels", "Quiver3D with SizeMode = Pixels: every arrow is 18 px on screen at any zoom; color shows |u| = Γ/(2πr). No arrows inside the minimum radius.")]
         public static void BiotSavartPixels(Plot plot)
         {
             Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -160,7 +160,7 @@ namespace Plot3D.Examples.Recipes
             quiver.ArrowLengthPx = 18;
         }
 
-        [Recipe("Vórtice de Biot–Savart: setas na escala do modelo", "Quiver3D com SizeMode = Data: comprimento = |u| × Scale em unidades do gráfico (cresce com o zoom e cai com 1/r); o raio mínimo limita a seta mais longa.")]
+        [Recipe("Biot–Savart vortex: arrows in model units", "Quiver3D with SizeMode = Data: length = |u| × Scale in plot units (grows with zoom, falls off as 1/r); the minimum radius caps the longest arrow.")]
         public static void BiotSavartData(Plot plot)
         {
             Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -168,7 +168,7 @@ namespace Plot3D.Examples.Recipes
             quiver.Scale = 0.6;   // the longest arrow (at the minimum radius) is |u|max × 0.6 ≈ 0.32 units
         }
 
-        [Recipe("Bolhas 5D: x, y, z, cor e tamanho", "Bubble3D (plottable do usuário): uma esfera iluminada por amostra; a cor mostra um valor e o volume outro. Raios em fração da caixa, redondos com eixos de unidades diferentes.")]
+        [Recipe("5D bubbles: x, y, z, color and size", "Bubble3D (a user plottable): one lit sphere per sample; color shows one value and volume another. Radii are a fraction of the box, so spheres stay round on axes with different units.")]
         public static void Bubbles(Plot plot)
         {
             // synthetic "cities": position (km, km, altitude m), temperature (color) and population (size)
@@ -187,9 +187,9 @@ namespace Plot3D.Examples.Recipes
             }
 
             var bubbles = plot.Add.Plottable(new Bubble3D(centers, temperature, population) { Colormap = new Jet() });
-            bubbles.LegendText = "Cidades (volume proporcional à população)";
+            bubbles.LegendText = "Cities (volume proportional to population)";
             bubbles.IsHighlightEnabled = true;
-            plot.Add.Colorbar(bubbles, "Temperatura [°C]");
+            plot.Add.Colorbar(bubbles, "Temperature [°C]");
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
             plot.Axes.SetLabels("x [km]", "y [km]", "altitude [m]");
             plot.Legend.IsVisible = true;
@@ -198,7 +198,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 25;
         }
 
-        [Recipe("Vórtice de Biot–Savart: pixels proporcionais a |u|", "Quiver3D com SizeMode = Pixels e PixelLengthByMagnitude: a seta mais rápida tem 28 px e as outras |u|/|u|max disso, em qualquer zoom.")]
+        [Recipe("Biot–Savart vortex: pixels proportional to |u|", "Quiver3D with SizeMode = Pixels and PixelLengthByMagnitude: the fastest arrow is 28 px and the others |u|/|u|max of that, at any zoom.")]
         public static void BiotSavartPixelsByMagnitude(Plot plot)
         {
             Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -208,10 +208,10 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(12, "cfd", "CFD e geometria", "Geometrias com escala preservada (EqualScale + Cube), sem eixos, coloridas por um campo escalar.")]
+    [CookbookCategory(12, "cfd", "CFD and geometry", "Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.")]
     public static class Cfd
     {
-        [Recipe("Asa NACA 0012 com Cp", "Grade (corda × envergadura, as duas semiasas) com ColorValues = Cp; o Cp é ilustrativo (aerofólio fino × carga elíptica).")]
+        [Recipe("NACA 0012 wing with Cp", "A chord × span grid (both half-wings) with ColorValues = Cp; the Cp is illustrative (thin airfoil × elliptic loading).")]
         public static void WingPressure(Plot plot)
         {
             const double span = 3, alpha = 6 * Math.PI / 180;
@@ -248,7 +248,7 @@ namespace Plot3D.Examples.Recipes
             wing.ShowEdges = false;
             wing.IsHighlightEnabled = true;
             plot.Add.Colorbar(wing, "Cp");
-            plot.Title("NACA 0012, α = 6° (Cp ilustrativo)");
+            plot.Title("NACA 0012, α = 6° (illustrative Cp)");
             plot.Axes.Frameless();
             plot.Axes.EqualScale = true;
             plot.Axes.FillMode = AxesFillMode.Cube;
@@ -256,7 +256,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 28;
         }
 
-        [Recipe("Corpo com malha de painéis", "Elipsoide 4 × 1 × 0.5 com as arestas dos painéis e uma esfera de referência: a escala é preservada.")]
+        [Recipe("Body with a panel mesh", "A 4 × 1 × 0.5 ellipsoid with its panel edges and a reference sphere: scale is preserved.")]
         public static void PanelBody(Plot plot)
         {
             var body = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -276,7 +276,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 25;
         }
 
-        [Recipe("Camadas transparentes", "Superfície opaca + duas translúcidas com arestas, ordenadas por profundidade a cada quadro.")]
+        [Recipe("Transparent layers", "An opaque surface plus two translucent ones with edges, depth-sorted every frame.")]
         public static void TransparentLayers(Plot plot)
         {
             var bottom = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -287,14 +287,14 @@ namespace Plot3D.Examples.Recipes
             plane.Opacity = 0.35f;
             plane.ShowEdges = true;
             plane.EdgeLineStyle.Color = new Color(120, 0, 0, 120);
-            plane.LegendText = "Plano (35%)";
+            plane.LegendText = "Plane (35%)";
 
             var cap = plot.Add.Function((x, y) => 6 - 0.15 * (x * x + y * y), -3, 3, -3, 3, 24, 24);
             cap.SolidColor = new Color(31, 119, 180);
             cap.Opacity = 0.3f;
             cap.ShowEdges = true;
             cap.EdgeLineStyle.Color = new Color(0, 40, 90, 110);
-            cap.LegendText = "Paraboloide (30%)";
+            cap.LegendText = "Paraboloid (30%)";
 
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
             plot.Legend.IsVisible = true;

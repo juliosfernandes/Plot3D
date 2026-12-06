@@ -1,7 +1,7 @@
 """
 Generates src/Plot3D.OpenGL/FontAtlas.bin: a signed distance field (SDF) atlas of Liberation Sans Regular
 (SIL OFL 1.1, metric-compatible with Arial) for the OpenGL text renderer, so it needs no System.Drawing and no
-installed font (roadmap, phase 2). One texture serves every size and text drawn in 3D planes.
+installed font. One texture serves every size and text drawn in 3D planes.
 
     python tools/gen_font_atlas.py [path/to/LiberationSans-Regular.ttf]
 

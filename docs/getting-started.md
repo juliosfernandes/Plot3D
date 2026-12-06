@@ -1,39 +1,47 @@
-[Início](README.md) · **Primeiros passos** · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · [Avalonia](avalonia.md) · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · **Getting started** · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
-# Primeiros passos
+# Getting started
 
-## Requisitos
+## Requirements
 
-| Item | Versão |
+Plot3D builds two ways from the same source files:
+
+| | .NET Framework (Visual Studio 2017+) | SDK-style (`dotnet` CLI, any OS) |
+|---|---|---|
+| Projects | `X.csproj` (classic format, `packages.config`) | `X.Standard.csproj`, Avalonia, Blazor, tests |
+| Targets | .NET Framework 4.6.1, C# 7.3 | .NET Standard 2.0 (libraries), .NET 8 (apps, Blazor) |
+| Solution | `Plot3D.sln` (opens in VS2017 Express) | `dotnet build <project>` |
+
+| Package | Dependencies |
 |---|---|
-| Linguagem | C# 7.3 |
-| Framework | .NET Framework 4.6.1 |
-| IDE | Visual Studio 2017 (15.8+) ou mais novo, com o *targeting pack* do 4.6.1 |
-| OpenGL | 3.3 (core profile) |
-| Pacotes (NuGet, `packages.config`) | núcleo: nenhum; `Plot3D.OpenGL`/`Plot3D.WinForms`: OpenTK 3.3.3, OpenTK.GLControl 3.3.3; `Plot3D.Skia`: SkiaSharp 2.88.9 |
+| `Plot3D` (core) | none (`System.Numerics.Vectors` on .NET Framework) |
+| `Plot3D.OpenGL` | none: its own OpenGL bindings; needs an OpenGL 3.3 core or OpenGL ES 3.0 context from the host |
+| `Plot3D.WinForms` | OpenTK 3.3.3 and OpenTK.GLControl 3.3.3 (only to create the GL context) |
+| `Plot3D.Skia` | SkiaSharp 2.88.9 (+ `SkiaSharp.NativeAssets.Linux` on Linux) |
+| `Plot3D.Avalonia` | Avalonia 11.2 |
+| `Plot3D.Blazor` | SkiaSharp.Views.Blazor 2.88.9 |
 
-No 4.6.1 o SkiaSharp usa o assembly `lib\netstandard2.0` (o pacote não tem build para 4.6.1). Num executável
-seu, deixe `<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>` para resolver as versões de
-`System.Memory` e afins.
+There are no NuGet packages yet. Clone the repository and add references to the projects you need (or build them and
+reference the DLLs).
 
-## Projetos da solução
+On .NET Framework, SkiaSharp uses its `lib\netstandard2.0` assembly. In your executable, keep
+`<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>` so the versions of `System.Memory` and friends
+resolve.
 
-```
-Plot3D.sln
-├─ src/Plot3D               núcleo: Plot, plottables, eixos, render actions, SVG (net461 e netstandard2.0, sem dependências)
-├─ src/Plot3D.OpenGL        backend OpenGL (GPU)
-├─ src/Plot3D.WinForms      FormsPlot3D (GLControl) + encaminhamento de mouse/teclado
-├─ src/Plot3D.Skia          SkiaBackend + plot.SavePng / SaveJpeg / SavePdf
-├─ examples/Plot3D.Examples receitas do cookbook e o plottable de exemplo Quiver3D
-├─ demo/Plot3D.Demo         aplicativo WinForms com todas as receitas no menu Exemplos
-├─ tests/Plot3D.RenderTests testes de render (geram as figuras desta documentação)
-└─ tools/                   gen_csproj.py (projetos VS2017), make_docs.py (páginas do cookbook)
-```
+## Which projects to reference
 
-`Plot3D` não depende de UI, OpenGL, OpenTK nem do Skia: dá para gerar SVG num serviço ou num teste sem janela.
-A matemática usa `System.Numerics` (`Vector3`, `Vector4`, `Matrix4x4`) e `Plot3D.Vector3d` (double).
+| You want to | Reference |
+|---|---|
+| Export SVG from a console app, service or test | `Plot3D` |
+| Export PNG, JPEG or PDF | `Plot3D` + `Plot3D.Skia` |
+| Show an interactive plot in WinForms | `Plot3D` + `Plot3D.OpenGL` + `Plot3D.WinForms` |
+| Show an interactive plot in Avalonia | `Plot3D` + `Plot3D.OpenGL` + `Plot3D.Skia` + `Plot3D.Avalonia` |
+| Show an interactive plot in the browser | `Plot3D` + `Plot3D.Skia` + `Plot3D.Blazor` |
 
-## O controle WinForms
+The core does not depend on any UI framework, OpenGL or Skia. Math uses `System.Numerics` (`Vector3`, `Vector4`,
+`Matrix4x4`) and `Plot3D.Vector3d` / `Coordinates3D` (double precision).
+
+## Your first plot (WinForms)
 
 ```csharp
 using Plot3D;
@@ -55,66 +63,73 @@ public class MainForm : Form
 }
 ```
 
-- `new FormsPlot3D(8)` escolhe as amostras de MSAA (padrão 8).
-- `formsPlot.Reset(novoPlot)` troca o plot inteiro (o antigo libera seus recursos de GPU).
-- Depois de mudar dados de um plottable, chame `Invalidate()` nele e `formsPlot.Refresh()`.
+- `new FormsPlot3D(8)` sets the number of MSAA samples (default 8).
+- `formsPlot.Reset(newPlot)` replaces the whole plot (the old one releases its GPU resources).
+- After changing a plottable's data, call `Invalidate()` on it and then `formsPlot.Refresh()`.
 
-<img src="images/cookbook/quickstart-surface-from-function.png" width="480">
+<img src="images/cookbook/quickstart-surface-from-function.png" width="480" alt="Surface from a function">
 
-## Adicionando dados
+For other hosts, see [Avalonia](avalonia.md), [Blazor](blazor.md) and [Headless](headless.md).
 
-Tudo começa em `plot.Add`, como no ScottPlot:
+## Adding data
+
+Everything starts at `plot.Add`, as in ScottPlot:
 
 ```csharp
-plot.Add.Function(f, xMin, xMax, yMin, yMax, nx, ny);   // Surface3D de z = f(x, y)
-plot.Add.Surface(xs, ys, zs);                           // Surface3D de uma grade (vetores X, Y + matriz Z)
-plot.Add.ParametricSurface((u, v) => ..., u0, u1, v0, v1, nu, nv); // superfícies que dobram/fecham
-plot.Add.Sphere(centro, raio);
-plot.Add.TriSurface(xs, ys, zs);                        // pontos irregulares → Delaunay
-plot.Add.Scatter(xs, ys, zs);                           // linha + marcadores
+plot.Add.Function(f, xMin, xMax, yMin, yMax, nx, ny);              // Surface3D of z = f(x, y)
+plot.Add.Expression("sinc(sqrt(x^2 + y^2))", -15, 15, -15, 15);   // the same, typed as text
+plot.Add.Surface(xs, ys, zs);                                     // Surface3D from a grid (X, Y vectors + Z matrix)
+plot.Add.ParametricSurface((u, v) => ..., u0, u1, v0, v1, nu, nv); // surfaces that fold or close
+plot.Add.Sphere(center, radius);
+plot.Add.TriSurface(xs, ys, zs);                                  // scattered points → Delaunay
+plot.Add.Scatter(xs, ys, zs);                                     // line + markers
 plot.Add.ScatterLine(xs, ys, zs) / ScatterPoints(...)
-plot.Add.Colorbar(fonte, "título");
-plot.Add.Annotation("texto", Alignment.UpperLeft);      // texto em pixels
-plot.Add.Text("rótulo", x, y, z);                       // texto preso a um ponto 3D
-plot.Add.PlaneText("texto", origem, right, up, altura); // texto deitado num plano
-plot.Add.Plottable(meuPlottable);                       // qualquer IPlottable3D
+plot.Add.Colorbar(source, "title");
+plot.Add.Annotation("text", Alignment.UpperLeft);                 // text in pixels
+plot.Add.Text("label", x, y, z);                                  // text pinned to a 3D point
+plot.Add.PlaneText("text", origin, right, up, height);            // text lying on a plane
+plot.Add.Plottable(myPlottable);                                  // any IPlottable3D
 ```
 
-Veja o [catálogo de plottables](plottables.md) e o [cookbook](cookbook/README.md).
+See the [plottable catalog](plottables.md) and the [cookbook](cookbook/README.md).
 
-## Salvando arquivos
+## Saving files
 
 ```csharp
-plot.SaveSvg("grafico.svg", 1200, 900);   // Plot3D (sem dependências)
-plot.SavePng("grafico.png", 1200, 900);   // Plot3D.Skia (supersampling 2× por padrão)
-plot.SaveJpeg("grafico.jpg", 1200, 900);
-plot.SavePdf("grafico.pdf", 1200, 900);   // vetorial
+plot.SaveSvg("plot.svg", 1200, 900);    // Plot3D (no dependencies)
+plot.SavePng("plot.png", 1200, 900);    // Plot3D.Skia (2× supersampling by default)
+plot.SaveJpeg("plot.jpg", 1200, 900);
+plot.SavePdf("plot.pdf", 1200, 900);    // vector
 string svg = plot.GetSvgXml(800, 600);
 ```
 
-Exportar não mexe na câmera nem no estado da tela. Nada disso precisa de janela: veja
-[Figuras sem interface](headless.md) (console, lote, serviço web, testes) e
-[Renderização e exportação](rendering.md).
+Exporting does not touch the camera or the on-screen state, and none of it needs a window. See
+[Headless](headless.md) (console, batch, web services, tests) and [Rendering & export](rendering.md).
 
-## Mouse e teclado (padrão)
+## Mouse and keyboard (defaults)
 
-| Entrada | Ação |
+| Input | Action |
 |---|---|
-| Arrastar com o botão esquerdo | girar |
-| Arrastar com o botão do meio (ou Shift + esquerdo) | pan 1:1 (o ponto agarrado fica sob o cursor) |
-| Roda | zoom mantendo fixo o ponto sob o cursor |
-| Arrastar com o botão direito | zoom em torno do ponto clicado |
-| Duplo clique / **A** | autoscale + autozoom |
-| **F** · **R** · **0–3** · **P** | autozoom · reset · vistas (iso, XY, XZ, YZ) · ortográfica/perspectiva |
-| Clique (Ctrl = adicionar) · **Esc** | selecionar · limpar seleção |
+| Left drag | rotate |
+| Middle drag (or Shift + left drag) | 1:1 pan (the point you grab stays under the cursor) |
+| Wheel | zoom, keeping the point under the cursor fixed |
+| Right drag | zoom around the clicked point |
+| Double-click / **A** | autoscale + autozoom |
+| **F** · **R** · **0–3** · **P** | autozoom · reset · views (iso, XY, XZ, YZ) · orthographic/perspective |
+| Click (Ctrl = add) · **Esc** | select · clear the selection |
+| One finger / two fingers (touch, Blazor) | rotate / zoom and pan between the fingers |
 
-Mais em [Interação](interaction.md).
+More in [Interaction](interaction.md).
 
-## Rodando o demo e os testes
+## Running the demos and tests
 
-- Abra `Plot3D.sln`, defina `Plot3D.Demo` como projeto de inicialização e rode. O menu **Exemplos** tem todas as
-  receitas; **Exportar** salva SVG, PNG ou PDF do que está na tela.
-- `tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output` gera as figuras e roda as
-  verificações numéricas (hit test, pan/zoom exatos, oclusão...). Depois,
-  `python tools/make_docs.py render-output` atualiza as páginas do cookbook.
-- Se adicionar arquivos `.cs`, `python tools/gen_csproj.py` regenera os `.csproj` (formato VS2017).
+- **WinForms**: open `Plot3D.sln`, set `Plot3D.Demo` as the startup project and run it. The tree on the left lists
+  every recipe, the inspector on the right edits any property, and **Export** saves SVG, PNG or PDF of what is on
+  screen.
+- **Avalonia**: `dotnet run --project demo/Plot3D.Avalonia.Demo`.
+- **Blazor**: `dotnet run --project demo/Plot3D.Blazor.Demo` (needs `dotnet workload install wasm-tools`), or open
+  the [live demo](https://juliosfernandes.github.io/Plot3D/).
+- **Render tests**: `tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output` renders every figure
+  and runs the numerical checks (hit testing, exact pan/zoom, occlusion...). Then
+  `python tools/make_docs.py render-output` updates the cookbook pages.
+- If you add `.cs` files, `python tools/gen_csproj.py` regenerates the VS2017 `.csproj` files.

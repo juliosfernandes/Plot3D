@@ -3,10 +3,10 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(4, "trisurface", "Malhas de triângulos", "TriSurface3D: pontos irregulares triangulados por Delaunay, ou triângulos explícitos.")]
+    [CookbookCategory(4, "trisurface", "Triangle meshes", "TriSurface3D: scattered points triangulated by Delaunay, or explicit triangles.")]
     public static class TriSurfaces
     {
-        [Recipe("Medições dispersas + Delaunay", "Sem triângulos, os pontos (x, y) são triangulados por Delaunay; marcadores mostram as amostras.")]
+        [Recipe("Scattered measurements + Delaunay", "Without triangles, the (x, y) points are triangulated by Delaunay; markers show the samples.")]
         public static void ScatteredMeasurements(Plot plot)
         {
             var random = new Random(7);
@@ -25,14 +25,14 @@ namespace Plot3D.Examples.Recipes
             }
             var terrain = plot.Add.TriSurface(xs, ys, zs);
             terrain.ShowMarkers(MarkerShape.FilledCircle, 3);
-            plot.Add.Colorbar(terrain, "Altitude [m]");
+            plot.Add.Colorbar(terrain, "Elevation [m]");
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
-            plot.Axes.SetLabels("Leste [km]", "Norte [km]", "Altitude [m]");
+            plot.Axes.SetLabels("East [km]", "North [km]", "Elevation [m]");
             plot.Camera.Azimuth = -30;
             plot.Camera.Elevation = 35;
         }
 
-        [Recipe("Triângulos explícitos", "Passe os índices (3 por triângulo) para malhas que não são z = f(x, y): aqui um octaedro.", Svg = true)]
+        [Recipe("Explicit triangles", "Pass the indices (3 per triangle) for meshes that are not z = f(x, y): here an octahedron.", Svg = true)]
         public static void ExplicitTriangles(Plot plot)
         {
             double[] xs = { 1, -1, 0, 0, 0, 0 };
@@ -52,10 +52,10 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(5, "scatter", "Pontos e linhas", "Scatter3D: marcadores em pixels de tela (formas do ScottPlot), linhas e cores por colormap.")]
+    [CookbookCategory(5, "scatter", "Points and lines", "Scatter3D: screen-pixel markers (ScottPlot shapes), lines, and colormap colors.")]
     public static class Scatter
     {
-        [Recipe("Formas de marcador", "Todas as MarkerShape; o tamanho é sempre em pixels, independente do zoom.", Svg = true)]
+        [Recipe("Marker shapes", "Every MarkerShape; the size is always in pixels, whatever the zoom.", Svg = true)]
         public static void MarkerShapes(Plot plot)
         {
             MarkerShape[] shapes = (MarkerShape[])Enum.GetValues(typeof(MarkerShape));
@@ -75,7 +75,7 @@ namespace Plot3D.Examples.Recipes
             plot.SetView(ViewPreset.XZ);
         }
 
-        [Recipe("Linha colorida pelo tempo: atrator de Lorenz", "Colormap numa Scatter3D colore os vértices pela ordem (tempo).")]
+        [Recipe("Line colored by time: the Lorenz attractor", "A Colormap on a Scatter3D colors the vertices by their order (time).")]
         public static void Lorenz(Plot plot)
         {
             double[] xs, ys, zs;
@@ -85,23 +85,23 @@ namespace Plot3D.Examples.Recipes
             line.LineWidth = 1.2f;
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
             plot.Axes.SetLabels("x", "y", "z");
-            plot.Title("Atrator de Lorenz (RK4, dt = 0.005)");
+            plot.Title("Lorenz attractor (RK4, dt = 0.005)");
             plot.Camera.Azimuth = -45;
             plot.Camera.Elevation = 20;
         }
 
-        [Recipe("Duas nuvens com legenda", "Uma cor por série (paleta Category10), marcadores abertos e fechados.", Svg = true)]
+        [Recipe("Two clouds with a legend", "One color per series (Category10 palette), open and filled markers.", Svg = true)]
         public static void TwoClusters(Plot plot)
         {
             var random = new Random(3);
             var a = plot.Add.ScatterPoints(SampleData.RandomNormal(random, 150, 0, 0.6), SampleData.RandomNormal(random, 150, 0, 0.6), SampleData.RandomNormal(random, 150, 0, 0.6));
             a.MarkerShape = MarkerShape.FilledCircle;
             a.MarkerSize = 6;
-            a.LegendText = "Classe A";
+            a.LegendText = "Class A";
             var b = plot.Add.ScatterPoints(SampleData.RandomNormal(random, 150, 2, 0.5), SampleData.RandomNormal(random, 150, 1.5, 0.5), SampleData.RandomNormal(random, 150, 1, 0.5));
             b.MarkerShape = MarkerShape.OpenTriangleUp;
             b.MarkerSize = 8;
-            b.LegendText = "Classe B";
+            b.LegendText = "Class B";
             plot.Legend.IsVisible = true;
         }
     }

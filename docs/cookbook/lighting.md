@@ -1,30 +1,30 @@
-[Início](../README.md) · [Primeiros passos](../getting-started.md) · [Sem interface](../headless.md) · **[Cookbook](README.md)** · [Arquitetura](../architecture.md) · [Plottables](../plottables.md) · [Eixos](../axes.md) · [Iluminação](../lighting.md) · [Interação](../interaction.md) · [Avalonia](../avalonia.md) · [Navegador (Blazor)](../blazor.md) · [Renderização e exportação](../rendering.md) · [Plottables customizados](../custom-plottables.md) · [CFD](../cfd.md) · [Roadmap](../roadmap.md)
+[Home](../README.md) · [Getting started](../getting-started.md) · **[Cookbook](README.md)** · [Plottables](../plottables.md) · [Axes](../axes.md) · [Lighting](../lighting.md) · [Interaction](../interaction.md) · [Headless](../headless.md) · [Avalonia](../avalonia.md) · [Blazor](../blazor.md) · [Rendering & export](../rendering.md) · [Custom plottables](../custom-plottables.md) · [CFD](../cfd.md) · [Architecture](../architecture.md)
 
-# Iluminação
+# Lighting
 
-Uma luz direcional (plot.Lighting) presa à câmera ou fixa na cena, luz ambiente por superfície e superfícies sem iluminação.
+One directional light (plot.Lighting) attached to the camera or fixed in the scene, per-surface ambient light, and unlit surfaces.
 
-Receitas desta página:
+Recipes on this page:
 
-- [Luz padrão (camlight right)](#lighting-default)
-- [Farol (headlight)](#lighting-headlight)
-- [Luz rasante](#lighting-grazing)
-- [Luz fixa na cena](#lighting-fixed-in-scene)
-- [Luz ambiente](#lighting-ambient)
-- [Sem iluminação](#lighting-unlit)
-- [Colormap com e sem luz](#lighting-colormap-lit-vs-unlit)
+- [Default light (camlight right)](#lighting-default)
+- [Headlight](#lighting-headlight)
+- [Grazing light](#lighting-grazing)
+- [Light fixed in the scene](#lighting-fixed-in-scene)
+- [Ambient light](#lighting-ambient)
+- [Unlit](#lighting-unlit)
+- [Colormap with and without light](#lighting-colormap-lit-vs-unlit)
 
-Todas as receitas criam o plot da mesma forma: `var plot = new Plot();`, o código abaixo e depois `plot.AutoZoom();` (no demo, o menu **Exemplos** executa exatamente este código).
+Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
 <a id="lighting-default"></a>
 
-## Luz padrão (camlight right)
+## Default light (camlight right)
 
-A luz acompanha a câmera, 30° à direita e 30° acima da direção de visão, como o camlight right do MATLAB.
+The light follows the camera, 30° right of and 30° above the view direction, like MATLAB's camlight right.
 
-<img src="../images/cookbook/lighting-default.png" alt="Luz padrão (camlight right)">
+<img src="../images/cookbook/lighting-default.png" alt="Default light (camlight right)">
 
-<sub>[PNG](../images/cookbook/lighting-default.png) · fonte: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Default`</sub>
+<sub>[PNG](../images/cookbook/lighting-default.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Default`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -34,13 +34,13 @@ plot.Camera.Elevation = 20;
 
 <a id="lighting-headlight"></a>
 
-## Farol (headlight)
+## Headlight
 
-AzimuthOffset = ElevationOffset = 0: luz na direção da câmera; faces de frente ficam todas claras.
+AzimuthOffset = ElevationOffset = 0: the light shines from the camera; every face that looks at you is bright.
 
-<img src="../images/cookbook/lighting-headlight.png" alt="Farol (headlight)">
+<img src="../images/cookbook/lighting-headlight.png" alt="Headlight">
 
-<sub>[PNG](../images/cookbook/lighting-headlight.png) · fonte: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Headlight`</sub>
+<sub>[PNG](../images/cookbook/lighting-headlight.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Headlight`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -52,13 +52,13 @@ plot.Camera.Elevation = 20;
 
 <a id="lighting-grazing"></a>
 
-## Luz rasante
+## Grazing light
 
-Ângulos grandes realçam o relevo (útil para superfícies quase planas).
+Large angles emphasize relief (useful for nearly flat surfaces).
 
-<img src="../images/cookbook/lighting-grazing.png" alt="Luz rasante">
+<img src="../images/cookbook/lighting-grazing.png" alt="Grazing light">
 
-<sub>[PNG](../images/cookbook/lighting-grazing.png) · fonte: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Grazing`</sub>
+<sub>[PNG](../images/cookbook/lighting-grazing.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Grazing`</sub>
 
 ```cs
 var surface = plot.Add.Function((x, y) => 0.12 * Math.Sin(2 * x) * Math.Cos(1.5 * y) + 0.04 * Math.Sin(3 * x + 2 * y), -3, 3, -3, 3, 90, 90);
@@ -71,13 +71,13 @@ plot.Camera.Elevation = 45;
 
 <a id="lighting-fixed-in-scene"></a>
 
-## Luz fixa na cena
+## Light fixed in the scene
 
-Lighting.SetFixed(azimute, elevação): a luz não acompanha a câmera, então o sombreado muda ao girar (aqui, luz vindo de +x).
+Lighting.SetFixed(azimuth, elevation): the light does not follow the camera, so shading changes as you rotate (here the light comes from +x).
 
-<img src="../images/cookbook/lighting-fixed-in-scene.png" alt="Luz fixa na cena">
+<img src="../images/cookbook/lighting-fixed-in-scene.png" alt="Light fixed in the scene">
 
-<sub>[PNG](../images/cookbook/lighting-fixed-in-scene.png) · fonte: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.FixedInScene`</sub>
+<sub>[PNG](../images/cookbook/lighting-fixed-in-scene.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.FixedInScene`</sub>
 
 ```cs
 var sphere = plot.Add.Sphere(new Coordinates3D(-1.3, 0, 0), 1, 48, 32);
@@ -98,13 +98,13 @@ plot.Axes.FillMode = AxesFillMode.Cube;
 
 <a id="lighting-ambient"></a>
 
-## Luz ambiente
+## Ambient light
 
-Ambient por superfície: 0.1 (sombras fortes, à esquerda) e 0.8 (quase sem sombreado, à direita).
+Per-surface Ambient: 0.1 (strong shadows, left) and 0.8 (almost no shading, right).
 
-<img src="../images/cookbook/lighting-ambient.png" alt="Luz ambiente">
+<img src="../images/cookbook/lighting-ambient.png" alt="Ambient light">
 
-<sub>[PNG](../images/cookbook/lighting-ambient.png) · fonte: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Ambient`</sub>
+<sub>[PNG](../images/cookbook/lighting-ambient.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Ambient`</sub>
 
 ```cs
 var dark = plot.Add.Function((x, y) => SampleData.Peaks(x + 3.5, y), -6.5, -0.5, -3, 3, 50, 50);
@@ -120,13 +120,13 @@ plot.Legend.IsVisible = true;
 
 <a id="lighting-unlit"></a>
 
-## Sem iluminação
+## Unlit
 
-IsLit = false desenha as cores do colormap sem sombreado: a cor de cada ponto bate exatamente com a colorbar.
+IsLit = false draws the colormap colors without shading: every point matches the colorbar exactly.
 
-<img src="../images/cookbook/lighting-unlit.png" alt="Sem iluminação">
+<img src="../images/cookbook/lighting-unlit.png" alt="Unlit">
 
-<sub>[PNG](../images/cookbook/lighting-unlit.png) · fonte: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Unlit`</sub>
+<sub>[PNG](../images/cookbook/lighting-unlit.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Unlit`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -137,13 +137,13 @@ plot.Add.Colorbar(surface, "z");
 
 <a id="lighting-colormap-lit-vs-unlit"></a>
 
-## Colormap com e sem luz
+## Colormap with and without light
 
-A iluminação escurece as faces inclinadas e altera a leitura das cores; à esquerda com luz, à direita sem.
+Lighting darkens tilted faces and changes how colors read; lit on the left, unlit on the right.
 
-<img src="../images/cookbook/lighting-colormap-lit-vs-unlit.png" alt="Colormap com e sem luz">
+<img src="../images/cookbook/lighting-colormap-lit-vs-unlit.png" alt="Colormap with and without light">
 
-<sub>[PNG](../images/cookbook/lighting-colormap-lit-vs-unlit.png) · fonte: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.ColormapLitVsUnlit`</sub>
+<sub>[PNG](../images/cookbook/lighting-colormap-lit-vs-unlit.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.ColormapLitVsUnlit`</sub>
 
 ```cs
 var lit = plot.Add.Function((x, y) => SampleData.Peaks(x + 3.5, y), -6.5, -0.5, -3, 3, 50, 50);
@@ -158,4 +158,4 @@ plot.Legend.IsVisible = true;
 
 ---
 
-← [Câmera e vistas](camera.md) · [Índice do cookbook](README.md) · [Textos](text.md) →
+← [Camera and views](camera.md) · [Cookbook index](README.md) · [Text](text.md) →

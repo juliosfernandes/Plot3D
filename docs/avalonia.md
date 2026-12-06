@@ -1,45 +1,48 @@
-[Início](README.md) · [Primeiros passos](getting-started.md) · [Sem interface](headless.md) · [Cookbook](cookbook/README.md) · [Arquitetura](architecture.md) · [Plottables](plottables.md) · [Eixos](axes.md) · [Iluminação](lighting.md) · [Interação](interaction.md) · **Avalonia** · [Navegador (Blazor)](blazor.md) · [Renderização e exportação](rendering.md) · [Plottables customizados](custom-plottables.md) · [CFD](cfd.md) · [Roadmap](roadmap.md)
+[Home](README.md) · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · **Avalonia** · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
 # Avalonia (Windows, Linux, macOS)
 
-`Plot3D.Avalonia` traz o `AvaPlot3D`, o equivalente Avalonia do `FormsPlot3D`: as mesmas interações (botão
-esquerdo gira, botão do meio faz pan 1:1, roda dá zoom no ponto do cursor) e a mesma API (`Plot`, `Reset`,
-`Refresh`). É um projeto SDK-style (Avalonia 11, netstandard2.0); no VS2017 Express continue com o WinForms.
+`Plot3D.Avalonia` provides `AvaPlot3D`, the Avalonia counterpart of `FormsPlot3D`. It has the same interactions (left
+button rotates, middle button pans 1:1, wheel zooms at the cursor) and the same API (`Plot`, `Reset`, `Refresh`). It
+is an SDK-style project (Avalonia 11, netstandard2.0).
 
 ```csharp
-var plot = new AvaPlot3D();
-plot.Plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
-plot.Plot.Axes.ApplyStyle(AxesStyle.Matlab);
-window.Content = plot;
+using Plot3D;
+using Plot3D.Avalonia;
+
+var view = new AvaPlot3D();
+view.Plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 60, 60);
+view.Plot.Axes.ApplyStyle(AxesStyle.Matlab);
+window.Content = view;
 ```
 
-<img src="images/avalonia/avaplot-headless.png" width="560">
+<img src="images/avalonia/avaplot-headless.png" width="560" alt="AvaPlot3D frame">
 
-*Quadro capturado no CI pelo teste headless (Linux, sem tela).*
+*A frame captured in CI by the headless test (Linux, no screen).*
 
-## Como desenha
+## How it draws
 
-| `Rendering` | O que acontece |
+| `Rendering` | What happens |
 |---|---|
-| `Auto` (padrão) | OpenGL se a plataforma oferecer; Skia se não houver OpenGL ou se algo falhar |
-| `OpenGL` | só OpenGL |
-| `Skia` | só Skia (pintor por software); também é o modo dos testes headless |
+| `Auto` (default) | OpenGL if the platform offers it; Skia if there is no OpenGL or something fails |
+| `OpenGL` | OpenGL only |
+| `Skia` | Skia only (software painter); also the mode used by headless tests |
 
-- **OpenGL**: o `GlPlotView` (sobre o `OpenGlControlBase` do Avalonia) desenha com o `OpenGlBackend` num
-  framebuffer próprio, com profundidade e **antialiasing MSAA 4×** (`GlFramebuffer`), e copia o resultado para o
-  framebuffer do Avalonia. No Windows o Avalonia costuma entregar OpenGL ES 3.0 (ANGLE), e o perfil `Es30` é
-  escolhido sozinho pela versão do contexto; no Linux e no macOS, OpenGL desktop.
-- **Skia**: o `SkiaPlotView` monta as primitivas na thread da interface e as pinta na thread de render do
-  Avalonia, com um backend por quadro.
-- `ActiveRenderer` diz o que está desenhando (ex.: `OpenGL ES: OpenGL ES 3.0.0 (ANGLE ...)` ou `Skia`), e
-  `LastFallbackReason` diz por que caiu para o Skia, se caiu.
+- **OpenGL**: `GlPlotView` (on Avalonia's `OpenGlControlBase`) draws with `OpenGlBackend` into its own framebuffer,
+  with depth and **4× MSAA** (`GlFramebuffer`), then copies the result to Avalonia's framebuffer. On Windows,
+  Avalonia usually provides OpenGL ES 3.0 (ANGLE), and the `Es30` profile is picked automatically from the context
+  version. On Linux and macOS it uses desktop OpenGL.
+- **Skia**: `SkiaPlotView` builds the primitives on the UI thread and paints them on Avalonia's render thread, with a
+  backend per frame.
+- `ActiveRenderer` tells you what is drawing (for example `OpenGL ES: OpenGL ES 3.0.0 (ANGLE ...)` or `Skia`), and
+  `LastFallbackReason` tells you why it fell back to Skia, if it did.
 
-Os pixels são físicos (tamanho lógico × escala da tela), como no WinForms.
+Pixels are physical (logical size × screen scaling), as in WinForms.
 
-## Demo e testes
+## Demo and tests
 
-- `demo/Plot3D.Avalonia.Demo`: o cookbook numa janela, com o renderer ativo na barra de status
+- `demo/Plot3D.Avalonia.Demo`: the cookbook in a window, with the active renderer in the status bar
   (`dotnet run --project demo/Plot3D.Avalonia.Demo`).
-- `tests/Plot3D.AvaloniaTests`: Avalonia headless no CI; renderiza um quadro, confere o conteúdo e simula um
-  arraste do mouse que precisa girar a câmera.
-- O caminho OpenGL do controle (framebuffer MSAA + cópia) é testado no CI com OSMesa, nos dois perfis.
+- `tests/Plot3D.AvaloniaTests`: Avalonia headless in CI. It renders a frame, checks its content, and simulates a
+  mouse drag that must rotate the camera.
+- The control's OpenGL path (MSAA framebuffer + copy) is tested in CI with OSMesa, in both profiles.

@@ -2,10 +2,10 @@ using System;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(6, "axes", "Eixos, ticks e grades", "Estilos MATLAB e matplotlib, direção e comprimento dos ticks, ticks menores, grades maior e menor, box, limites, escala igual e eixos ocultos.")]
+    [CookbookCategory(6, "axes", "Axes, ticks and grids", "MATLAB and matplotlib styles, tick direction and length, minor ticks, major and minor grids, box, limits, equal scale, and hidden axes.")]
     public static class AxesRecipes
     {
-        [Recipe("Estilo MATLAB", "ApplyStyle(Matlab): ticks para fora, box nos planos de trás, grade cinza clara, sem painéis.")]
+        [Recipe("MATLAB style", "ApplyStyle(Matlab): outward ticks, a box on the back planes, a light gray grid, no panes.")]
         public static void MatlabStyle(Plot plot)
         {
             var s = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
@@ -19,7 +19,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = 30;
         }
 
-        [Recipe("Estilo matplotlib", "ApplyStyle(Matplotlib): painéis cinza nos planos de trás.")]
+        [Recipe("matplotlib style", "ApplyStyle(Matplotlib): gray panes on the back planes.")]
         public static void MatplotlibStyle(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -27,7 +27,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.SetLabels("x", "y", "z");
         }
 
-        [Recipe("Ticks menores e grade menor", "ShowMinorTicks em cada eixo e grade menor pontilhada (MATLAB: XMinorTick, XMinorGrid).")]
+        [Recipe("Minor ticks and minor grid", "ShowMinorTicks on each axis and a dotted minor grid (MATLAB: XMinorTick, XMinorGrid).")]
         public static void MinorTicksAndGrid(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -37,7 +37,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.DefaultGrid.SetMinor(true);
         }
 
-        [Recipe("Ticks para dentro, longos, grade tracejada", "TickDirection.In, TickLength (fração do maior eixo na tela) e LinePattern.Dashed.")]
+        [Recipe("Long inward ticks, dashed grid", "TickDirection.In, TickLength (a fraction of the longest on-screen axis) and LinePattern.Dashed.")]
         public static void TicksInDashedGrid(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -51,7 +51,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.DefaultGrid.MajorLineStyle.Color = new Color(0, 0, 0, 90);
         }
 
-        [Recipe("Box completo, ticks nos dois lados", "BoxStyle.Full fecha a caixa; TickDirection.Both.")]
+        [Recipe("Full box, ticks on both sides", "BoxStyle.Full closes the box; TickDirection.Both.")]
         public static void FullBox(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -61,7 +61,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.DefaultGrid.BoxStyle = BoxStyle.Full;
         }
 
-        [Recipe("Grade só em alguns eixos", "Liga e desliga cada grade (XMajor, ZMajor, XMinor...).")]
+        [Recipe("Grid on some axes only", "Turn each grid on or off (XMajor, ZMajor, XMinor...).")]
         public static void SelectiveGrid(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -71,16 +71,16 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.DefaultGrid.YMinor = true;
         }
 
-        [Recipe("Limites e rótulos", "SetLimits fixa a caixa (o autoscale não muda mais esses eixos).")]
+        [Recipe("Limits and labels", "SetLimits pins the box (autoscale no longer changes those axes).")]
         public static void LimitsAndLabels(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
             plot.Axes.ApplyStyle(AxesStyle.Matlab);
             plot.Axes.SetLimitsZ(-10, 10);
-            plot.Axes.SetLabels("Raio [m]", "Profundidade [m]", "Intensidade [lux]");
+            plot.Axes.SetLabels("Radius [m]", "Depth [m]", "Intensity [lux]");
         }
 
-        [Recipe("Escala igual", "EqualScale: uma unidade de dado tem o mesmo comprimento em X, Y e Z (MATLAB: axis equal).")]
+        [Recipe("Equal scale", "EqualScale: one data unit has the same length in X, Y and Z (MATLAB: axis equal).")]
         public static void EqualScale(Plot plot)
         {
             plot.Add.Function((x, y) => 0.3 * Math.Sin(x) * Math.Cos(y), 0, 12, 0, 4, 80, 30);
@@ -88,7 +88,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.EqualScale = true;
         }
 
-        [Recipe("Sem eixos", "Frameless esconde eixos e grades e reduz as margens: só os plottables.")]
+        [Recipe("No axes", "Frameless hides axes and grids and trims the margins: just the plottables.")]
         public static void Frameless(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -96,10 +96,10 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(7, "camera", "Câmera e vistas", "Vistas predefinidas, octantes, projeção ortográfica (padrão) ou perspectiva, preencher a janela ou caixa cúbica.")]
+    [CookbookCategory(7, "camera", "Camera and views", "Preset views, octants, orthographic (default) or perspective projection, fill the window or a cubic box.")]
     public static class CameraRecipes
     {
-        [Recipe("Vista de cima (XY)", "SetView(ViewPreset.XY): olhando ao longo de -Z.")]
+        [Recipe("Top view (XY)", "SetView(ViewPreset.XY): looking along -Z.")]
         public static void TopView(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -107,14 +107,14 @@ namespace Plot3D.Examples.Recipes
             plot.SetView(ViewPreset.XY);
         }
 
-        [Recipe("Vista lateral (XZ)", "SetView(ViewPreset.XZ): perfil da superfície.")]
+        [Recipe("Side view (XZ)", "SetView(ViewPreset.XZ): the surface profile.")]
         public static void SideView(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
             plot.SetView(ViewPreset.XZ);
         }
 
-        [Recipe("Octante (azimute e elevação)", "Camera.Azimuth/Elevation em graus; elevação negativa olha de baixo.")]
+        [Recipe("Octant (azimuth and elevation)", "Camera.Azimuth/Elevation in degrees; a negative elevation looks from below.")]
         public static void FromBelow(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -122,7 +122,7 @@ namespace Plot3D.Examples.Recipes
             plot.Camera.Elevation = -25;
         }
 
-        [Recipe("Perspectiva", "Camera.Orthographic = false (FieldOfView em graus).")]
+        [Recipe("Perspective", "Camera.Orthographic = false (FieldOfView in degrees).")]
         public static void Perspective(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -131,7 +131,7 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.FillMode = AxesFillMode.Cube;
         }
 
-        [Recipe("Caixa cúbica", "FillMode.Cube mantém a caixa com proporções fixas, em vez de esticar para preencher a janela.")]
+        [Recipe("Cubic box", "FillMode.Cube keeps the box proportions fixed instead of stretching it to fill the window.")]
         public static void CubeBox(Plot plot)
         {
             plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
