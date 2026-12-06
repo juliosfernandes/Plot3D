@@ -55,6 +55,7 @@
     <Compile Include="Cookbook\TriSurfacesAndScatter.cs" />
     <Compile Include="Quiver3D.cs" />
     <Compile Include="Recipe.cs" />
+    <Compile Include="UtahTeapot.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

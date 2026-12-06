@@ -10,7 +10,7 @@ pacote Skia, em **PNG, JPEG e PDF**.
 <table>
 <tr>
 <td><a href="cookbook/axes.md#axes-matlab-style"><img src="images/cookbook/axes-matlab-style.png" width="270"></a></td>
-<td><a href="cookbook/parametric.md#parametric-teacup"><img src="images/cookbook/parametric-teacup.png" width="270"></a></td>
+<td><a href="cookbook/parametric.md#parametric-teapot"><img src="images/cookbook/parametric-teapot.png" width="270"></a></td>
 <td><a href="cookbook/cfd.md#cfd-wing-pressure"><img src="images/cookbook/cfd-wing-pressure.png" width="270"></a></td>
 </tr>
 <tr>

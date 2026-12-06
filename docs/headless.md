@@ -76,7 +76,7 @@ for (int frame = 0; frame < 72; frame++)
 
 <img src="images/headless/peaks.gif" width="480">
 
-Com os quadros, `ffmpeg -framerate 24 -i turntable_%02d.png -pix_fmt yuv420p teacup.mp4` monta o vídeo. Sem
+Com os quadros, `ffmpeg -framerate 24 -i turntable_%02d.png -pix_fmt yuv420p teapot.mp4` monta o vídeo. Sem
 `FillMode = Cube`, a caixa esticada para preencher a janela muda de tamanho de um quadro para o outro.
 
 ## Varredura de parâmetros (lote)

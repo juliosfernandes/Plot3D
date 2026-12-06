@@ -59,7 +59,7 @@ with sync_playwright() as p:
     page.screenshot(path=out + '/blazor-demo-rotated.png')
 
     for mode in ['', '?cpu']:
-        for slug in ['axes-matlab-style', 'cfd-transparent-layers', 'parametric-teacup', 'scatter-lorenz']:
+        for slug in ['axes-matlab-style', 'cfd-transparent-layers', 'parametric-teapot', 'scatter-lorenz']:
             page.goto(url + mode + '#' + slug)
             page.reload()
             page.wait_for_function("document.querySelector('.stats') && document.querySelector('.stats').textContent.includes('ms')", timeout=120000)

@@ -837,7 +837,7 @@ namespace Plot3D.RenderTests
         /// </summary>
         private static readonly string[] FormatComparison =
         {
-            "cfd-transparent-layers", "legend-colorbar-legend", "surfaces-transparency", "parametric-teacup", "axes-matlab-style",
+            "cfd-transparent-layers", "legend-colorbar-legend", "surfaces-transparency", "parametric-teapot", "axes-matlab-style",
         };
 
         private static void CookbookFigures(string outDir)

@@ -51,7 +51,7 @@ Superfícies que dobram ou fecham (esferas, toros, revolução, tubos). Além da
 <table><tr>
 <td><img src="images/cookbook/parametric-torus.png" width="250"></td>
 <td><img src="images/cookbook/parametric-color-values.png" width="250"></td>
-<td><img src="images/cookbook/parametric-teacup.png" width="250"></td>
+<td><img src="images/cookbook/parametric-teapot.png" width="250"></td>
 </tr></table>
 
 Receitas: [Superfícies paramétricas](cookbook/parametric.md).

@@ -45,7 +45,7 @@ O que foi feito para o navegador:
 - **Qualidade reduzida durante o arraste** (`FastWhileDragging`).
 
 Tempos medidos no CI (Chromium headless numa VM, sem GPU real: o WebGL ali é emulado em software), arrastando:
-peaks 49×49 com arestas ≈ 40 ms, camadas transparentes ≈ 27 ms, xícara ≈ 73 ms, Lorenz ≈ 40–65 ms. Numa
+peaks 49×49 com arestas ≈ 40 ms, camadas transparentes ≈ 27 ms, bule ≈ 73 ms, Lorenz ≈ 40–65 ms. Numa
 máquina comum, com GPU, os tempos devem ser bem menores; o demo mostra os números ao vivo e tem a opção GPU/CPU
 (também por URL: `?cpu`).
 

@@ -7,7 +7,7 @@ desenha na tela e exporta para **SVG**, **PNG**, **JPEG** e **PDF**.
 <table>
 <tr>
 <td><a href="docs/cookbook/axes.md#axes-matlab-style"><img src="docs/images/cookbook/axes-matlab-style.png" width="270"></a></td>
-<td><a href="docs/cookbook/parametric.md#parametric-teacup"><img src="docs/images/cookbook/parametric-teacup.png" width="270"></a></td>
+<td><a href="docs/cookbook/parametric.md#parametric-teapot"><img src="docs/images/cookbook/parametric-teapot.png" width="270"></a></td>
 <td><a href="docs/cookbook/cfd.md#cfd-wing-pressure"><img src="docs/images/cookbook/cfd-wing-pressure.png" width="270"></a></td>
 </tr>
 <tr>
