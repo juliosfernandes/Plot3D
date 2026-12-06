@@ -1,0 +1,57 @@
+@namespace Plot3D.BlazorDemo
+@using Plot3D.Blazor
+@using Plot3D.Examples
+
+<div class="layout">
+    <aside>
+        <h1>Plot3D</h1>
+        <p class="lead">C# 3D plots running in your browser (Blazor WebAssembly + SkiaSharp).</p>
+        @foreach (var group in Cookbook.All.GroupBy(r => r.Category.Title))
+        {
+            <h2>@group.Key</h2>
+            @foreach (var recipe in group)
+            {
+                <button class="@(recipe == current ? "active" : "")" @onclick="() => Show(recipe)">@recipe.Title</button>
+            }
+        }
+    </aside>
+    <main>
+        <header>
+            <strong>@current.Title</strong>
+            <span class="hint">left drag: rotate · middle drag: pan · wheel: zoom</span>
+            <span class="stats">@frameText</span>
+        </header>
+        <Plot3DView Plot="@plot" Style="width:100%;height:calc(100vh - 140px)" OnFrame="Frame" />
+        <p class="description">@current.Description</p>
+    </main>
+</div>
+
+@code {
+    private Recipe current;
+    private Plot plot;
+    private string frameText = "";
+
+    protected override void OnInitialized()
+    {
+        string slug = new Uri(Nav.Uri).Fragment.TrimStart('#');
+        current = Cookbook.All.FirstOrDefault(r => r.Slug == slug) ?? Cookbook.Get("axes-matlab-style");
+        plot = current.CreatePlot();
+    }
+
+    [Inject] private Microsoft.AspNetCore.Components.NavigationManager Nav { get; set; }
+
+    private void Show(Recipe recipe)
+    {
+        current = recipe;
+        plot = recipe.CreatePlot();
+        Nav.NavigateTo("#" + recipe.Slug);
+    }
+
+    private void Frame(double ms)
+    {
+        string text = ms.ToString("0") + " ms/frame";
+        if (text == frameText) return;
+        frameText = text;
+        StateHasChanged();
+    }
+}

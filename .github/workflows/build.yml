@@ -169,3 +169,43 @@ jobs:
         run: |
           mkdir -p linux-out && cp -r render-output/cookbook linux-out/ 2>/dev/null; cp peaks.* linux-out/ 2>/dev/null; cp avalonia-output/*.png linux-out/ 2>/dev/null; mkdir -p linux-out/fbo && cp gl-png-fbo/*.png linux-out/fbo/ 2>/dev/null
           (cd linux-out && zip -q -r ../linux-out.zip .) && base64 -w 4000 linux-out.zip | sed 's/^/LZ:/'
+
+  # roadmap phase 6: the cookbook in the browser (Blazor WebAssembly + SkiaSharp), smoke-tested in headless Chromium
+  blazor:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # publishes the site to the gh-pages branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install the wasm-tools workload (native SkiaSharp linking)
+        run: dotnet workload install wasm-tools
+      - name: Publish the Blazor demo
+        run: dotnet publish demo/Plot3D.Blazor.Demo/Plot3D.Blazor.Demo.csproj -c Release -o blazor-publish
+      - name: Open it in headless Chromium (screenshots, frame times, mouse rotation)
+        run: |
+          pip install -q playwright && python3 -m playwright install --with-deps chromium > /dev/null
+          (cd blazor-publish/wwwroot && python3 -m http.server 8000 > /dev/null 2>&1 &)
+          sleep 2
+          mkdir -p blazor-out
+          python3 tools/blazor_smoke.py http://localhost:8000/ blazor-out
+          du -sh blazor-publish/wwwroot/_framework
+      - name: Dump screenshots to log (base64 zip)
+        if: always()
+        run: (cd blazor-out && zip -q -r ../blazor-out.zip .) && base64 -w 4000 blazor-out.zip | sed 's/^/BZ:/'
+      - name: Publish to GitHub Pages (gh-pages branch, served at /Plot3D/)
+        if: github.event_name == 'push'
+        run: |
+          site=blazor-publish/wwwroot
+          sed -i 's#<base href="/" />#<base href="/Plot3D/" />#' $site/index.html
+          touch $site/.nojekyll
+          cp $site/index.html $site/404.html
+          cd $site
+          git init -q -b gh-pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Blazor demo from ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

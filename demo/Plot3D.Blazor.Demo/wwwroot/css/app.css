@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1e1e1e; background: #fafafa; }
+.loading { padding: 3rem; font-size: 1.1rem; color: #555; }
+.layout { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+aside { overflow-y: auto; border-right: 1px solid #e3e3e3; padding: 1rem; background: #fff; }
+aside h1 { margin: 0 0 .25rem; font-size: 1.4rem; }
+aside .lead { margin: 0 0 1rem; font-size: .85rem; color: #555; }
+aside h2 { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #777; margin: 1rem 0 .3rem; }
+aside button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: .35rem .5rem; border-radius: 6px; cursor: pointer; font-size: .9rem; }
+aside button:hover { background: #f0f0f0; }
+aside button.active { background: #e8f0fe; color: #1a56c4; font-weight: 600; }
+main { padding: 1rem 1.25rem; overflow: hidden; }
+header { display: flex; gap: 1rem; align-items: baseline; margin-bottom: .5rem; flex-wrap: wrap; }
+header .hint { color: #777; font-size: .85rem; }
+header .stats { margin-left: auto; color: #999; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.plot3d-view { background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; overflow: hidden; }
+.description { color: #555; font-size: .9rem; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; height: auto; } aside { max-height: 40vh; } }

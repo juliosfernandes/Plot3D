@@ -1,0 +1,19 @@
+<!--
+  Blazor component for Plot3D (roadmap phase 6): <Plot3DView> draws with SkiaBackend on a SkiaSharp canvas in
+  WebAssembly, with pointer and wheel input. Needs the wasm-tools workload to publish. Not part of Plot3D.sln.
+-->
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <ProjectReference Include="..\Plot3D\Plot3D.Standard.csproj" />
+    <ProjectReference Include="..\Plot3D.Skia\Plot3D.Skia.Standard.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.11" />
+    <PackageReference Include="SkiaSharp.Views.Blazor" Version="2.88.9" />
+  </ItemGroup>
+</Project>

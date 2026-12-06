@@ -1,0 +1,112 @@
+@using SkiaSharp
+@using SkiaSharp.Views.Blazor
+@using Plot3D.Interactivity
+@using Plot3D.Skia
+@implements IPlotControl3D
+
+<div class="plot3d-view" style="@Style"
+     @onpointerdown="OnPointerDown" @onpointerup="OnPointerUp" @onpointermove="OnPointerMove" @onpointerleave="OnPointerLeave"
+     @onwheel="OnWheel" @onwheel:preventDefault="true" @oncontextmenu:preventDefault="true"
+     @onpointerdown:preventDefault="true">
+    <SKCanvasView @ref="canvas" OnPaintSurface="OnPaintSurface" IgnorePixelScaling="true" style="width:100%;height:100%;display:block;touch-action:none" />
+</div>
+
+@code {
+    private SKCanvasView canvas;
+    private Plot plot = new Plot();
+    private UserInputProcessor input;
+    private bool dragging;
+
+    /// <summary>The plot shown. Setting a new one replaces (and disposes) the previous plot.</summary>
+    [Parameter]
+    public Plot Plot
+    {
+        get { return plot; }
+        set
+        {
+            if (value == null || ReferenceEquals(value, plot)) return;
+            var old = plot;
+            plot = value;
+            old?.Dispose();
+            input?.Reset();
+            Refresh();
+        }
+    }
+
+    /// <summary>CSS of the container (size it here, e.g. "width:100%;height:600px").</summary>
+    [Parameter] public string Style { get; set; } = "width:100%;height:500px";
+
+    /// <summary>
+    /// While a mouse button is held, draw faster: no smooth (per-vertex) shading, no intersection splitting,
+    /// no anti-aliasing. The full quality frame follows on release.
+    /// </summary>
+    [Parameter] public bool FastWhileDragging { get; set; } = true;
+
+    /// <summary>Called after every frame with the time spent (render + paint), in milliseconds.</summary>
+    [Parameter] public EventCallback<double> OnFrame { get; set; }
+
+    UserInputProcessor IPlotControl3D.UserInputProcessor { get { return input; } }
+
+    protected override void OnInitialized()
+    {
+        input = new UserInputProcessor(this);
+    }
+
+    /// <summary>Requests a repaint.</summary>
+    public void Refresh() { canvas?.Invalidate(); }
+
+    private void OnPaintSurface(SKPaintSurfaceEventArgs e)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        bool fast = dragging && FastWhileDragging;
+        var backend = new SkiaBackend { Antialias = !fast, SmoothShading = !fast, ResolveIntersections = !fast };
+        int width = Math.Max(1, e.Info.Width), height = Math.Max(1, e.Info.Height);
+        plot.Render(backend, width, height);
+        e.Surface.Canvas.Clear(SKColors.White);
+        backend.Paint(e.Surface.Canvas);
+        if (OnFrame.HasDelegate) _ = OnFrame.InvokeAsync(watch.Elapsed.TotalMilliseconds);
+    }
+
+    private static Pixel ToPixel(PointerEventArgs e) { return new Pixel((float)e.OffsetX, (float)e.OffsetY); }
+
+    private static MouseButton ToButton(long button)
+    {
+        switch (button)
+        {
+            case 0: return StandardMouseButtons.Left;
+            case 1: return StandardMouseButtons.Middle;
+            case 2: return StandardMouseButtons.Right;
+            default: return null;
+        }
+    }
+
+    private void OnPointerDown(PointerEventArgs e)
+    {
+        var button = ToButton(e.Button);
+        if (button == null) return;
+        dragging = true;
+        input.ProcessMouseDown(ToPixel(e), button);
+    }
+
+    private void OnPointerUp(PointerEventArgs e)
+    {
+        var button = ToButton(e.Button);
+        dragging = false;
+        if (button != null) input.ProcessMouseUp(ToPixel(e), button);
+        Refresh();   // full quality frame
+    }
+
+    private void OnPointerMove(PointerEventArgs e) { input.ProcessMouseMove(ToPixel(e)); }
+
+    private void OnPointerLeave(PointerEventArgs e)
+    {
+        if (dragging) OnPointerUp(e);
+        input.ProcessMouseLeave();
+    }
+
+    private void OnWheel(WheelEventArgs e)
+    {
+        // browsers: positive deltaY scrolls down (zoom out); WinForms convention: +120 per notch up
+        input.ProcessMouseWheel(new Pixel((float)e.OffsetX, (float)e.OffsetY), e.DeltaY < 0 ? 120 : -120);
+    }
+}

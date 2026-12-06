@@ -162,6 +162,7 @@ ficam dentro da tolerância da linha de base.
 | Fase 3 — publicar o demo (Render ou Cloud Run) | depende de uma conta do usuário |
 | Fase 4 — `AvaPlot3D` (Avalonia 11): OpenGL com framebuffer MSAA próprio, perfil ES escolhido pelo contexto, Skia como alternativa automática | feito — testado headless (Skia) e o caminho GL com OSMesa; falta rodar numa máquina com tela |
 | Fase 4 — demo Avalonia com o menu de receitas | feito (compila no CI) |
+| Fase 5 — WPF nativo | pulada por decisão do usuário (o WinForms segue disponível via `WindowsFormsHost`) |
 | Software (SVG/Skia/PDF) — interseções: divisão nos cruzamentos (BVH) + ordem por relação frente/trás (Newell) | feito |
 | OpenGL — alfa do framebuffer acumula cobertura (`BlendFuncSeparate`): leitura de pixels com cores iguais às do Skia | feito |
 
