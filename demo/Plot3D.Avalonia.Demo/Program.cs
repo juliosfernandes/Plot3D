@@ -50,6 +50,7 @@ namespace Plot3D.AvaloniaDemo
             {
                 if (list.SelectedIndex < 0) return;
                 plot.Reset(Cookbook.All[list.SelectedIndex].CreatePlot());
+                Plot3D.Examples.Recipes.RecipeInteractions.Apply(plot.Plot, plot.UserInputProcessor);   // recipes that drag data
             };
             plot.ActiveRendererChanged += (s, e) =>
                 status.Text = "Renderer: " + plot.ActiveRenderer + (plot.LastFallbackReason != null ? "  (fallback: " + plot.LastFallbackReason + ")" : "")

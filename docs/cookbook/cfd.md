@@ -128,4 +128,4 @@ plot.Camera.Elevation = 25;
 
 ---
 
-← [Custom plottables](custom.md) · [Cookbook index](README.md) · [Typed functions](expression.md) →
+← [Dragging data](dragging.md) · [Cookbook index](README.md) · [Typed functions](expression.md) →

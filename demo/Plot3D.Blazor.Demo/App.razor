@@ -97,6 +97,18 @@
         LoadExpressionEditor();
     }
 
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // recipes that drag data install their mouse responses on the view (it exists after the first render)
+        if (view != null && interactionsFor != plot)
+        {
+            interactionsFor = plot;
+            Plot3D.Examples.Recipes.RecipeInteractions.Apply(plot, ((IPlotControl3D)view).UserInputProcessor);
+        }
+    }
+
+    private Plot interactionsFor;
+
     // ---------- typed functions (ExpressionSurface3D) ----------
     private Plot3D.Plottables.ExpressionSurface3D expressionSurface;
     private string exprText, exprError;

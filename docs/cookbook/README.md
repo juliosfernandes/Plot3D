@@ -2,7 +2,7 @@
 
 # Cookbook
 
-74 recipes in 14 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+76 recipes in 15 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
@@ -16,6 +16,7 @@
 - [Legend and colorbar](legend-colorbar.md) — A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.
 - [Colormaps and palettes](colors.md) — The 32 colormaps and 25 palettes of ScottPlot 5, reversed and custom colormaps, and choosing the colors new plottables get.
 - [Custom plottables](custom.md) — How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.
+- [Dragging data](dragging.md) — Custom mouse responses that edit the plot: drag a surface vertex up and down, or move whole objects. Try them in the demos; the response classes are in examples/Plot3D.Examples/Cookbook/Dragging.cs.
 - [CFD and geometry](cfd.md) — Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.
 - [Typed functions](expression.md) — ExpressionSurface3D: z = f(x, y) written as text ('sinc(sqrt(x^2 + y^2))') and compiled by AlgebraicParser; the expression, domain and resolution stay editable.
 
@@ -101,6 +102,12 @@
 <table>
 <tr><td align="center" valign="top"><a href="custom.md#custom-vortex-quiver"><img src="../images/cookbook/custom-vortex-quiver.png" width="250" alt="Quiver3D: velocity field of a vortex"><br><sub>Quiver3D: velocity field of a vortex</sub></a></td><td align="center" valign="top"><a href="custom.md#custom-biot-savart-pixels"><img src="../images/cookbook/custom-biot-savart-pixels.png" width="250" alt="Biot–Savart vortex: arrows in pixels"><br><sub>Biot–Savart vortex: arrows in pixels</sub></a></td><td align="center" valign="top"><a href="custom.md#custom-biot-savart-data"><img src="../images/cookbook/custom-biot-savart-data.png" width="250" alt="Biot–Savart vortex: arrows in model units"><br><sub>Biot–Savart vortex: arrows in model units</sub></a></td></tr>
 <tr><td align="center" valign="top"><a href="custom.md#custom-bubbles"><img src="../images/cookbook/custom-bubbles.png" width="250" alt="5D bubbles: x, y, z, color and size"><br><sub>5D bubbles: x, y, z, color and size</sub></a></td><td align="center" valign="top"><a href="custom.md#custom-biot-savart-pixels-by-magnitude"><img src="../images/cookbook/custom-biot-savart-pixels-by-magnitude.png" width="250" alt="Biot–Savart vortex: pixels proportional to |u|"><br><sub>Biot–Savart vortex: pixels proportional to |u|</sub></a></td></tr>
+</table>
+
+## [Dragging data](dragging.md)
+
+<table>
+<tr><td align="center" valign="top"><a href="dragging.md#dragging-vertex-z"><img src="../images/cookbook/dragging-vertex-z.png" width="250" alt="Drag a vertex up and down"><br><sub>Drag a vertex up and down</sub></a></td><td align="center" valign="top"><a href="dragging.md#dragging-move-objects"><img src="../images/cookbook/dragging-move-objects.png" width="250" alt="Move objects"><br><sub>Move objects</sub></a></td></tr>
 </table>
 
 ## [CFD and geometry](cfd.md)

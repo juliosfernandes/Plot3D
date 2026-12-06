@@ -208,7 +208,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(13, "cfd", "CFD and geometry", "Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.")]
+    [CookbookCategory(14, "cfd", "CFD and geometry", "Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.")]
     public static class Cfd
     {
         [Recipe("NACA 0012 wing with Cp", "A chord × span grid (both half-wings) with ColorValues = Cp; the Cp is illustrative (thin airfoil × elliptic loading).")]

@@ -49,6 +49,7 @@
     <Compile Include="Bubble3D.cs" />
     <Compile Include="Cookbook\AxesAndCamera.cs" />
     <Compile Include="Cookbook\ColorsAndPalettes.cs" />
+    <Compile Include="Cookbook\Dragging.cs" />
     <Compile Include="Cookbook\Expressions.cs" />
     <Compile Include="Cookbook\Lighting.cs" />
     <Compile Include="Cookbook\Parametric.cs" />

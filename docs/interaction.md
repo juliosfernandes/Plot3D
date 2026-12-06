@@ -26,6 +26,43 @@ responses.Add(new MouseDragRotate(StandardMouseButtons.Right));        // or map
 formsPlot.UserInputProcessor.RestoreDefaults();
 ```
 
+## Dragging data
+
+The same mechanism lets users edit the plot with the mouse: write a response that, on button-down, hit-tests the
+plot and returns `ResponseInfo.RefreshPrimary` when it hit something it owns. While primary, it receives every mouse
+action until the button is released, so rotation is suspended only during that drag; clicks elsewhere rotate as
+usual. On each move, change the data, call `Invalidate()` on the plottable, and return `RefreshPrimary` again.
+
+```csharp
+public ResponseInfo Execute(Plot plot, IUserAction action, KeyboardState keys)
+{
+    var button = action as IMouseButtonAction;
+    if (button != null && button.Button == StandardMouseButtons.Left)
+    {
+        if (button.IsPressed)
+        {
+            HitTestResult hit = plot.HitTest(button.Pixel, 10);
+            if (hit == null || hit.Plottable != surface) return ResponseInfo.NoActionRequired;   // let rotation handle it
+            // remember what was grabbed (hit.Index, hit.Coordinates)
+            return ResponseInfo.RefreshPrimary;
+        }
+        // button released: stop dragging
+        return ResponseInfo.Refresh;
+    }
+    // mouse move while dragging: update the data so the grabbed point follows the cursor, then
+    surface.Invalidate();
+    return ResponseInfo.RefreshPrimary;
+}
+
+formsPlot.UserInputProcessor.UserActionResponses.Insert(0, new MyDragResponse(surface));   // before rotation
+```
+
+To keep the grabbed point under the cursor, solve for the new data position with `plot.TryGetPixel`: project the point
+and a small step along each direction it may move, and solve the resulting linear system (exact in orthographic
+views). The [dragging recipes](cookbook/dragging.md) do this for a surface vertex moving along Z and for whole objects
+sliding on the floor (or lifted with Shift). Their response classes, `DragVertexZ` and `DragObjects`, are complete and
+ready to copy from [`Dragging.cs`](../examples/Plot3D.Examples/Cookbook/Dragging.cs).
+
 ## Touch (Blazor)
 
 `<Plot3DView>` handles touch directly. One finger rotates. Two fingers zoom and pan at the same time: the zoom is

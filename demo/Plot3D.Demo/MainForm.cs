@@ -100,6 +100,7 @@ namespace Plot3D.Demo
         private void Load(Plot plot, string title)
         {
             formsPlot.Reset(plot);
+            Plot3D.Examples.Recipes.RecipeInteractions.Apply(plot, formsPlot.UserInputProcessor);   // recipes that drag data
             inspector.Plot = plot;
             plot.SelectionChanged += OnSelectionChanged;
             plot.HoverChanged += (s, e) => statusLabel.Text = e.Current == null ? "" : "Under the mouse: " + e.Current;
