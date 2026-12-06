@@ -2,6 +2,7 @@ using System;
 using System.Windows.Forms;
 using Plot3D.Colormaps;
 using Plot3D.Examples;
+using Plot3D.Plottables;
 using Plot3D.Skia;
 using Plot3D.WinForms;
 
@@ -11,12 +12,14 @@ namespace Plot3D.Demo
     {
         private readonly FormsPlot3D formsPlot;
         private readonly ToolStripStatusLabel statusLabel;
+        private readonly TreeView recipes = new TreeView { Dock = DockStyle.Fill, HideSelection = false };
+        private readonly PlotInspectorPanel inspector = new PlotInspectorPanel { Dock = DockStyle.Fill };
 
         public MainForm()
         {
             Text = "Plot3D demo";
-            Width = 1200;
-            Height = 850;
+            Width = 1500;
+            Height = 900;
 
             formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
 
@@ -50,10 +53,45 @@ namespace Plot3D.Demo
                 "R: reset | 0-3: vistas | P: orto/persp | Clique: selecionar (Ctrl = adicionar) | Esc: limpar");
             status.Items.Add(statusLabel);
 
-            Controls.Add(formsPlot);
+            // left: every cookbook recipe; center: the plot; right: element tree + property grid
+            var interactive = new TreeNode("Demo interativo (hover, seleção, transparência)");
+            recipes.Nodes.Add(interactive);
+            foreach (var category in Cookbook.Categories)
+            {
+                var node = new TreeNode(category.Title) { ToolTipText = category.Description };
+                foreach (var recipe in Cookbook.All)
+                    if (recipe.Category == category) node.Nodes.Add(new TreeNode(recipe.Title) { Tag = recipe, ToolTipText = recipe.Description });
+                recipes.Nodes.Add(node);
+            }
+            recipes.ShowNodeToolTips = true;
+            recipes.AfterSelect += (s, e) =>
+            {
+                var recipe = e.Node.Tag as Recipe;
+                if (recipe != null) Load(recipe.CreatePlot(), recipe.ToString());
+                else if (e.Node == interactive) Load(CreateInteractiveDemo(), "Demo interativo");
+            };
+            inspector.Changed += (s, edited) =>
+            {
+                if (edited is ExpressionSurface3D) formsPlot.Plot.Axes.AutoScale();   // a new function has another range
+                formsPlot.Refresh();
+            };
+
+            var right = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel2 };
+            right.Panel1.Controls.Add(formsPlot);
+            right.Panel2.Controls.Add(inspector);
+            var main = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 };
+            main.Panel1.Controls.Add(recipes);
+            main.Panel2.Controls.Add(right);
+
+            Controls.Add(main);
             Controls.Add(status);
             Controls.Add(menu);
             MainMenuStrip = menu;
+            Shown += (s, e) =>
+            {
+                main.SplitterDistance = 280;
+                right.SplitterDistance = Math.Max(300, right.Width - 360);
+            };
 
             Load(CreateInteractiveDemo(), "Demo interativo");
         }
@@ -62,6 +100,7 @@ namespace Plot3D.Demo
         private void Load(Plot plot, string title)
         {
             formsPlot.Reset(plot);
+            inspector.Plot = plot;
             plot.SelectionChanged += OnSelectionChanged;
             plot.HoverChanged += (s, e) => statusLabel.Text = e.Current == null ? "" : "Sob o mouse: " + e.Current;
             Text = "Plot3D demo — " + title;
