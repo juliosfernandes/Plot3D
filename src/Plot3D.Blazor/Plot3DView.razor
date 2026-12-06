@@ -8,11 +8,25 @@
      @onpointerdown="OnPointerDown" @onpointerup="OnPointerUp" @onpointermove="OnPointerMove" @onpointerleave="OnPointerLeave"
      @onwheel="OnWheel" @onwheel:preventDefault="true" @oncontextmenu:preventDefault="true"
      @onpointerdown:preventDefault="true">
-    <SKCanvasView @ref="canvas" OnPaintSurface="OnPaintSurface" IgnorePixelScaling="true" style="width:100%;height:100%;display:block;touch-action:none" />
+    @if (UseGpu)
+    {
+        <SKGLView @ref="glCanvas" OnPaintSurface="OnPaintGLSurface" IgnorePixelScaling="true" EnableRenderLoop="false" style="width:100%;height:100%;display:block;touch-action:none" />
+    }
+    else
+    {
+        <SKCanvasView @ref="canvas" OnPaintSurface="OnPaintSurface" IgnorePixelScaling="true" style="width:100%;height:100%;display:block;touch-action:none" />
+    }
 </div>
 
 @code {
     private SKCanvasView canvas;
+    private SKGLView glCanvas;
+
+    /// <summary>
+    /// Paint with Skia on WebGL (GPU; default) instead of Skia's CPU rasterizer. The scene (projection, sorting)
+    /// is built in C# either way.
+    /// </summary>
+    [Parameter] public bool UseGpu { get; set; } = true;
     private Plot plot = new Plot();
     private UserInputProcessor input;
     private bool dragging;
@@ -59,18 +73,27 @@
     }
 
     /// <summary>Requests a repaint.</summary>
-    public void Refresh() { canvas?.Invalidate(); }
+    public void Refresh()
+    {
+        canvas?.Invalidate();
+        glCanvas?.Invalidate();
+    }
 
-    private void OnPaintSurface(SKPaintSurfaceEventArgs e)
+    private void OnPaintSurface(SKPaintSurfaceEventArgs e) { Paint(e.Surface, e.Info.Width, e.Info.Height); }
+
+    private void OnPaintGLSurface(SKPaintGLSurfaceEventArgs e) { Paint(e.Surface, e.Info.Width, e.Info.Height); }
+
+    private void Paint(SKSurface surface, int pixelWidth, int pixelHeight)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         bool fast = dragging && FastWhileDragging;
         var backend = new SkiaBackend { Antialias = !fast, SmoothShading = !fast, ResolveIntersections = !fast };
-        int width = Math.Max(1, e.Info.Width), height = Math.Max(1, e.Info.Height);
+        int width = Math.Max(1, pixelWidth), height = Math.Max(1, pixelHeight);
         plot.Render(backend, width, height);
         LastRenderMilliseconds = watch.Elapsed.TotalMilliseconds;
-        e.Surface.Canvas.Clear(SKColors.White);
-        backend.Paint(e.Surface.Canvas);
+        surface.Canvas.Clear(SKColors.White);
+        backend.Paint(surface.Canvas);
+        surface.Canvas.Flush();
         LastPaintMilliseconds = watch.Elapsed.TotalMilliseconds - LastRenderMilliseconds;
         if (OnFrame.HasDelegate) _ = OnFrame.InvokeAsync(watch.Elapsed.TotalMilliseconds);
     }

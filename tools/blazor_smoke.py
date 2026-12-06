@@ -40,12 +40,23 @@ with sync_playwright() as p:
     print('after release (full quality):', page.inner_text('.stats'))
     page.screenshot(path=out + '/blazor-demo-rotated.png')
 
-    page.goto(url + '#cfd-transparent-layers')
-    page.reload()
-    page.wait_for_function("document.querySelector('.stats') && document.querySelector('.stats').textContent.includes('ms')", timeout=120000)
-    page.wait_for_timeout(1000)
-    page.screenshot(path=out + '/blazor-demo-cfd.png')
-    print('cfd-transparent-layers:', page.inner_text('.stats'))
+    for mode in ['', '?cpu']:
+        for slug in ['axes-matlab-style', 'cfd-transparent-layers', 'parametric-teacup', 'scatter-lorenz']:
+            page.goto(url + mode + '#' + slug)
+            page.reload()
+            page.wait_for_function("document.querySelector('.stats') && document.querySelector('.stats').textContent.includes('ms')", timeout=120000)
+            page.wait_for_timeout(500)
+            # a few more frames (drag) to see the steady state
+            box = page.query_selector('.plot3d-view').bounding_box()
+            x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+            page.mouse.move(x, y); page.mouse.down()
+            samples = []
+            for i in range(6):
+                page.mouse.move(x + 6 * (i + 1), y); page.wait_for_timeout(120); samples.append(page.inner_text('.stats'))
+            page.mouse.up(); page.wait_for_timeout(600)
+            print('%-4s %-24s drag: %s | full: %s' % ('cpu' if mode else 'gpu', slug, samples[-1], page.inner_text('.stats')))
+            if slug == 'cfd-transparent-layers':
+                page.screenshot(path=out + '/blazor-demo-cfd%s.png' % ('-cpu' if mode else ''))
     browser.close()
 
 if errors:

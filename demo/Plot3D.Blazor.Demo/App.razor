@@ -19,9 +19,10 @@
         <header>
             <strong>@current.Title</strong>
             <span class="hint">left drag: rotate · middle drag: pan · wheel: zoom</span>
+            <label class="hint"><input type="checkbox" checked="@gpu" @onchange="e => gpu = (bool)e.Value" /> GPU (WebGL)</label>
             <span class="stats">@frameText</span>
         </header>
-        <Plot3DView @ref="view" Plot="@plot" Style="width:100%;height:calc(100vh - 140px)" OnFrame="Frame" />
+        <Plot3DView @ref="view" Plot="@plot" UseGpu="@gpu" Style="width:100%;height:calc(100vh - 140px)" OnFrame="Frame" />
         <p class="description">@current.Description</p>
     </main>
 </div>
@@ -31,10 +32,13 @@
     private Plot plot;
     private string frameText = "";
     private Plot3DView view;
+    private bool gpu = true;
 
     protected override void OnInitialized()
     {
-        string slug = new Uri(Nav.Uri).Fragment.TrimStart('#');
+        var uri = new Uri(Nav.Uri);
+        gpu = !uri.Query.Contains("cpu");   // ?cpu: Skia's CPU rasterizer
+        string slug = uri.Fragment.TrimStart('#');
         current = Cookbook.All.FirstOrDefault(r => r.Slug == slug) ?? Cookbook.Get("axes-matlab-style");
         plot = current.CreatePlot();
     }
