@@ -198,7 +198,7 @@ jobs:
         if: always()
         run: (cd blazor-out && zip -q -r ../blazor-out.zip .) && base64 -w 4000 blazor-out.zip | sed 's/^/BZ:/'
       - name: Publish to GitHub Pages (gh-pages branch, served at /Plot3D/)
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           site=blazor-publish/wwwroot
           sed -i 's#<base href="/" />#<base href="/Plot3D/" />#' $site/index.html
