@@ -30,12 +30,12 @@ SKIA = '\n'.join([
     ref('System.Buffers', '4.5.1', 'System.Buffers.4.5.1\\lib\\net461\\System.Buffers.dll'),
     ref('System.Numerics.Vectors', '4.5.0', 'System.Numerics.Vectors.4.5.0\\lib\\net46\\System.Numerics.Vectors.dll'),
     ref('System.Runtime.CompilerServices.Unsafe', '4.5.3', 'System.Runtime.CompilerServices.Unsafe.4.5.3\\lib\\net461\\System.Runtime.CompilerServices.Unsafe.dll'),
-    # A netstandard2.0 assembly needs netstandard.dll. Always reference NETStandard.Library's copy explicitly:
-    # MSBuild's own facade expansion is not reliable across VS2017 installs, so it is turned off
-    # (DependsOnNETStandard=false) to avoid a second reference on newer MSBuild. At run time netstandard.dll
-    # comes from the .NET Framework itself (4.7.1 and later, installed on every supported Windows).
+    # A netstandard2.0 assembly needs netstandard.dll: the .NET Framework facade (type forwards to mscorlib) that
+    # MSBuild ships since VS2017 15.3, referenced explicitly because the implicit facade expansion is not reliable
+    # across VS2017 installs; that expansion is turned off (DependsOnNETStandard=false) so newer MSBuild does not
+    # add a second reference. At run time netstandard.dll comes from .NET Framework 4.7.1 and later.
     '    <Reference Include="netstandard">\n'
-    '      <HintPath>..\\..\\packages\\NETStandard.Library.2.0.3\\build\\netstandard2.0\\ref\\netstandard.dll</HintPath>\n'
+    '      <HintPath>$(MSBuildExtensionsPath)\\Microsoft\\Microsoft.NET.Build.Extensions\\net461\\lib\\netstandard.dll</HintPath>\n'
     '      <Private>False</Private>\n'
     '    </Reference>',
 ])
@@ -57,8 +57,6 @@ PK_GLCONTROL = '  <package id="OpenTK.GLControl" version="3.3.3" targetFramework
 PK_SKIA = '\n'.join([
     '  <package id="SkiaSharp" version="2.88.9" targetFramework="net461" />',
     '  <package id="SkiaSharp.NativeAssets.Win32" version="2.88.9" targetFramework="net461" />',
-    '  <package id="NETStandard.Library" version="2.0.3" targetFramework="net461" />',
-    '  <package id="Microsoft.NETCore.Platforms" version="1.1.0" targetFramework="net461" />',
     '  <package id="System.Buffers" version="4.5.1" targetFramework="net461" />',
     '  <package id="System.Memory" version="4.5.5" targetFramework="net461" />',
     '  <package id="System.Numerics.Vectors" version="4.5.0" targetFramework="net461" />',
