@@ -30,10 +30,11 @@ SKIA = '\n'.join([
     ref('System.Buffers', '4.5.1', 'System.Buffers.4.5.1\\lib\\net461\\System.Buffers.dll'),
     ref('System.Numerics.Vectors', '4.5.0', 'System.Numerics.Vectors.4.5.0\\lib\\net46\\System.Numerics.Vectors.dll'),
     ref('System.Runtime.CompilerServices.Unsafe', '4.5.3', 'System.Runtime.CompilerServices.Unsafe.4.5.3\\lib\\net461\\System.Runtime.CompilerServices.Unsafe.dll'),
-    # A netstandard2.0 assembly needs netstandard.dll. MSBuild's .NET Standard extension adds it (and copies the
-    # runtime facades) when DependsOnNETStandard is true; MSBuild installs without that extension (some VS2017
-    # setups) get an explicit compile-time reference instead. .NET Framework 4.7.1+ runtimes have netstandard.dll.
-    '    <Reference Include="netstandard" Condition="!Exists(\'$(MSBuildExtensionsPath)\\Microsoft\\Microsoft.NET.Build.Extensions\\Microsoft.NET.Build.Extensions.NETFramework.targets\')">\n'
+    # A netstandard2.0 assembly needs netstandard.dll. Always reference NETStandard.Library's copy explicitly:
+    # MSBuild's own facade expansion is not reliable across VS2017 installs, so it is turned off
+    # (DependsOnNETStandard=false) to avoid a second reference on newer MSBuild. At run time netstandard.dll
+    # comes from the .NET Framework itself (4.7.1 and later, installed on every supported Windows).
+    '    <Reference Include="netstandard">\n'
     '      <HintPath>..\\..\\packages\\NETStandard.Library.2.0.3\\build\\netstandard2.0\\ref\\netstandard.dll</HintPath>\n'
     '      <Private>False</Private>\n'
     '    </Reference>',
@@ -73,7 +74,7 @@ def csproj(name, folder, output, refs, sysrefs, projrefs, imports='', items='', 
     proj_items = '\n'.join(
         f'    <ProjectReference Include="{path}">\n      <Project>{GUIDS[n]}</Project>\n      <Name>{n}</Name>\n    </ProjectReference>'
         for n, path in projrefs)
-    extra = '    <DependsOnNETStandard>true</DependsOnNETStandard>\n' if netstandard else ''
+    extra = '    <DependsOnNETStandard>false</DependsOnNETStandard>\n' if netstandard else ''
     if output in ('WinExe', 'Exe'):
         extra += (f'    <StartupObject>{name}.Program</StartupObject>\n'
                  '    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>\n')
