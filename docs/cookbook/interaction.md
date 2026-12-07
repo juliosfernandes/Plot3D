@@ -104,7 +104,7 @@ RecipeInteractions.Configure(plot, input =>
 
 ## Probe the surface from the XY plane
 
-While the mouse is over the XY panel and not over the surface (a hit test comes back empty), a cross follows it on that plane, a dashed line rises to the surface, and the cross is projected onto the surface as two profiles. Elsewhere, nothing is drawn.
+Over the XY panel, a cross follows the mouse on that plane, a dashed line rises to the surface and the cross is projected onto the surface as two profiles. Over the surface, the same lines start from the point under the cursor (projected down to the plane) and a box shows its coordinates. Elsewhere, nothing is drawn.
 
 <img src="../images/cookbook/interaction-xyprobe.png" alt="Probe the surface from the XY plane">
 
@@ -115,9 +115,9 @@ Func<double, double, double> f = SampleData.Peaks;
 var surface = plot.Add.Function(f, -3, 3, -3, 3, 49, 49);
 surface.Opacity = 0.75f;                    // the vertical line and the cross show through the surface
 
-var probe = new XYProbe(plot, f);           // adds its (hidden) lines to the plot
+var probe = new XYProbe(plot, surface, f);  // adds its (hidden) lines and label to the plot
 plot.Axes.SetLimits(-3, 3, -3, 3, -8, 9);   // after adding everything: fixed limits, never rescaled
-probe.MoveTo(plot, 0.6, -1.2);              // initial position (for this figure); the mouse moves it
+probe.MoveTo(plot, 0.6, -1.2, true);        // initial position (for this figure); the mouse moves it
 
 // In an app: formsPlot.UserInputProcessor.UserActionResponses.Insert(0, probe);
 RecipeInteractions.Add(plot, probe);

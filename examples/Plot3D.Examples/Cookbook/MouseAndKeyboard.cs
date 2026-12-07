@@ -70,16 +70,16 @@ namespace Plot3D.Examples.Recipes
             });
         }
 
-        [Recipe("Probe the surface from the XY plane", "While the mouse is over the XY panel and not over the surface (a hit test comes back empty), a cross follows it on that plane, a dashed line rises to the surface, and the cross is projected onto the surface as two profiles. Elsewhere, nothing is drawn.")]
+        [Recipe("Probe the surface from the XY plane", "Over the XY panel, a cross follows the mouse on that plane, a dashed line rises to the surface and the cross is projected onto the surface as two profiles. Over the surface, the same lines start from the point under the cursor (projected down to the plane) and a box shows its coordinates. Elsewhere, nothing is drawn.")]
         public static void XYProbe(Plot plot)
         {
             Func<double, double, double> f = SampleData.Peaks;
             var surface = plot.Add.Function(f, -3, 3, -3, 3, 49, 49);
             surface.Opacity = 0.75f;                    // the vertical line and the cross show through the surface
 
-            var probe = new XYProbe(plot, f);           // adds its (hidden) lines to the plot
+            var probe = new XYProbe(plot, surface, f);  // adds its (hidden) lines and label to the plot
             plot.Axes.SetLimits(-3, 3, -3, 3, -8, 9);   // after adding everything: fixed limits, never rescaled
-            probe.MoveTo(plot, 0.6, -1.2);              // initial position (for this figure); the mouse moves it
+            probe.MoveTo(plot, 0.6, -1.2, true);        // initial position (for this figure); the mouse moves it
 
             // In an app: formsPlot.UserInputProcessor.UserActionResponses.Insert(0, probe);
             RecipeInteractions.Add(plot, probe);
@@ -126,19 +126,24 @@ namespace Plot3D.Examples.Recipes
     }
 
     /// <summary>
-    /// Follows the mouse over the XY panel of the axes box: a cross on that plane, a dashed line up to the surface
-    /// z = f(x, y), and the cross projected onto the surface (the profiles z(x, y0) and z(x0, y)). Hidden when the
-    /// mouse is over a plottable (hit test not empty), outside the panel, or leaves the control.
+    /// Probes a surface z = f(x, y) from the XY panel of the axes box: a cross on that plane, a dashed vertical line
+    /// between the plane and the surface, and the cross projected onto the surface (the profiles z(x, y0) and
+    /// z(x0, y)). With the mouse over empty space on the panel the cross is under the cursor; over the surface, the
+    /// point under the cursor is projected down to the panel and a box in the corner shows its coordinates. Hidden
+    /// over other plottables, outside the panel, and when the mouse leaves the control.
     /// </summary>
     public class XYProbe : IUserActionResponse
     {
         private const int N = 200;   // samples per profile
+        private readonly IPlottable3D surface;
         private readonly Func<double, double, double> f;
         private readonly Scatter3D crossX, crossY, vertical, profileX, profileY;
-        private readonly Scatter3D[] all;
+        private readonly Scatter3D[] lines;
+        private readonly Annotation label;
 
-        public XYProbe(Plot plot, Func<double, double, double> f)
+        public XYProbe(Plot plot, IPlottable3D surface, Func<double, double, double> f)
         {
+            this.surface = surface;
             this.f = f;
             crossX = Line(plot, 2, Colors.Black);
             crossY = Line(plot, 2, Colors.Black);
@@ -146,7 +151,9 @@ namespace Plot3D.Examples.Recipes
             vertical.LineStyle.Pattern = LinePattern.Dashed;
             profileX = Line(plot, N, Colors.Red);
             profileY = Line(plot, N, Colors.Red);
-            all = new[] { crossX, crossY, vertical, profileX, profileY };
+            lines = new[] { crossX, crossY, vertical, profileX, profileY };
+            label = plot.Add.Annotation("", Alignment.UpperRight);
+            label.IsVisible = false;
         }
 
         private static Scatter3D Line(Plot plot, int n, Color color)
@@ -165,32 +172,49 @@ namespace Plot3D.Examples.Recipes
             var move = action as MouseMove;
             if (move == null) return ResponseInfo.NoActionRequired;   // buttons, wheel and keys are for others
 
-            // Only over empty space: if the cursor is on a plottable (the surface, say), draw nothing. The probe's
-            // own lines always pass under the cursor, so they are hidden first (HitTest skips hidden plottables).
-            bool wasVisible = crossX.IsVisible;
-            foreach (Scatter3D s in all) s.IsVisible = false;
-            if (plot.HitTest(move.Pixel, 4) != null)
-                return wasVisible ? ResponseInfo.Refresh : ResponseInfo.NoActionRequired;
-
+            // The probe's own lines always pass under the cursor: hide them before hit testing (hidden plottables
+            // are skipped), then show them again only where the probe applies.
+            bool wasVisible = label.IsVisible || crossX.IsVisible;
+            SetVisible(false, false);
+            ResponseInfo nothing = wasVisible ? ResponseInfo.Refresh : ResponseInfo.NoActionRequired;
             CoordinateRange xr = plot.Axes.XAxis.Range, yr = plot.Axes.YAxis.Range;
-            var center = new Coordinates3D((xr.Min + xr.Max) / 2, (yr.Min + yr.Max) / 2, PlaneZ(plot));
-            Coordinates3D p;
-            if (!ScreenMath.SolveOnHorizontalPlane(plot, center, move.Pixel, out p)
-                || p.X < xr.Min || p.X > xr.Max || p.Y < yr.Min || p.Y > yr.Max)
-                return wasVisible ? ResponseInfo.Refresh : ResponseInfo.NoActionRequired;   // outside the XY panel
-            MoveTo(plot, p.X, p.Y);
-            return ResponseInfo.Refresh;                              // redraw; not primary, so hover keeps working
+
+            // Surface3D hit tests its nodes, so the tolerance must cover the on-screen spacing of the grid
+            HitTestResult hit = plot.HitTest(move.Pixel, 12);
+            if (hit != null && hit.Plottable != surface) return nothing;    // over something else
+            if (hit != null)
+            {
+                // the exact point of the surface under the cursor, starting from the node that was hit
+                double sx, sy;
+                if (ScreenMath.SolveOnSurface(plot, (x, y) => new Coordinates3D(x, y, f(x, y)),
+                        hit.Coordinates.X, hit.Coordinates.Y, move.Pixel, out sx, out sy)
+                    && sx >= xr.Min && sx <= xr.Max && sy >= yr.Min && sy <= yr.Max)
+                {
+                    MoveTo(plot, sx, sy, true);
+                    return ResponseInfo.Refresh;
+                }
+                // a node was near, but the cursor is off the surface: treat it as empty space
+            }
+
+            double z0 = PlaneZ(plot);
+            double px, py;
+            if (!ScreenMath.SolveOnSurface(plot, (x, y) => new Coordinates3D(x, y, z0),
+                    (xr.Min + xr.Max) / 2, (yr.Min + yr.Max) / 2, move.Pixel, out px, out py)
+                || px < xr.Min || px > xr.Max || py < yr.Min || py > yr.Max)
+                return nothing;                                          // outside the XY panel
+            MoveTo(plot, px, py, false);
+            return ResponseInfo.Refresh;
         }
 
-        /// <summary>Shows the probe at (x, y) on the XY panel.</summary>
-        public void MoveTo(Plot plot, double x, double y)
+        /// <summary>Shows the probe at (x, y); with <paramref name="onSurface"/>, also the coordinates box.</summary>
+        public void MoveTo(Plot plot, double x, double y, bool onSurface)
         {
             CoordinateRange xr = plot.Axes.XAxis.Range, yr = plot.Axes.YAxis.Range;
-            double z0 = PlaneZ(plot);
+            double z0 = PlaneZ(plot), z = f(x, y);
             double lift = 0.003 * plot.Axes.ZAxis.Range.Span;          // keeps the profiles just above the surface
             Set(crossX, 0, xr.Min, y, z0); Set(crossX, 1, xr.Max, y, z0);
             Set(crossY, 0, x, yr.Min, z0); Set(crossY, 1, x, yr.Max, z0);
-            Set(vertical, 0, x, y, z0); Set(vertical, 1, x, y, f(x, y));
+            Set(vertical, 0, x, y, z); Set(vertical, 1, x, y, z0);      // from the surface down to the plane
             for (int i = 0; i < N; i++)
             {
                 double t = i / (N - 1.0);
@@ -198,18 +222,22 @@ namespace Plot3D.Examples.Recipes
                 Set(profileX, i, xi, y, f(xi, y) + lift);
                 Set(profileY, i, x, yi, f(x, yi) + lift);
             }
-            foreach (Scatter3D s in all)
-            {
-                s.IsVisible = true;
-                s.Invalidate();
-            }
+            foreach (Scatter3D s in lines) s.Invalidate();
+            label.Text = string.Format("x = {0:0.000}   y = {1:0.000}   z = {2:0.000}", x, y, z);
+            SetVisible(true, onSurface);
         }
 
         private ResponseInfo Hide()
         {
-            if (!crossX.IsVisible) return ResponseInfo.NoActionRequired;
-            foreach (Scatter3D s in all) s.IsVisible = false;
+            if (!label.IsVisible && !crossX.IsVisible) return ResponseInfo.NoActionRequired;
+            SetVisible(false, false);
             return ResponseInfo.Refresh;
+        }
+
+        private void SetVisible(bool lineVisible, bool labelVisible)
+        {
+            foreach (Scatter3D s in lines) s.IsVisible = lineVisible;
+            label.IsVisible = labelVisible;
         }
 
         /// <summary>The XY panel is the floor of the box seen from above, and its top seen from below.</summary>
@@ -386,6 +414,36 @@ namespace Plot3D.Examples.Recipes
                 z += ((target.X - p0.X) * ux + (target.Y - p0.Y) * uy) / len2;
             }
             return z;
+        }
+
+        /// <summary>
+        /// The (x, y) for which <paramref name="point"/>(x, y), a plane or a surface z = f(x, y), projects onto
+        /// <paramref name="target"/>; Newton's method from (x0, y0) on the 2×2 screen Jacobian.
+        /// </summary>
+        public static bool SolveOnSurface(Plot plot, Func<double, double, Coordinates3D> point, double x0, double y0,
+            Pixel target, out double x, out double y)
+        {
+            double hx = Step(plot.Axes.XAxis.Range), hy = Step(plot.Axes.YAxis.Range);
+            x = x0;
+            y = y0;
+            for (int k = 0; k < 8; k++)
+            {
+                Pixel p, px, py;
+                if (!plot.TryGetPixel(point(x, y), out p)
+                    || !plot.TryGetPixel(point(x + hx, y), out px)
+                    || !plot.TryGetPixel(point(x, y + hy), out py)) return false;
+                double a = (px.X - p.X) / hx, b = (py.X - p.X) / hy;
+                double c = (px.Y - p.Y) / hx, d = (py.Y - p.Y) / hy;
+                double det = a * d - b * c;
+                if (Math.Abs(det) < 1e-9) return false;   // looking along the plane or the surface
+                double ex = target.X - p.X, ey = target.Y - p.Y;
+                if (ex * ex + ey * ey < 0.01) return true; // within 0.1 px
+                x += (d * ex - b * ey) / det;
+                y += (a * ey - c * ex) / det;
+            }
+            Pixel last;
+            return plot.TryGetPixel(point(x, y), out last)
+                && Math.Abs(last.X - target.X) < 1 && Math.Abs(last.Y - target.Y) < 1;
         }
 
         /// <summary>The point of the horizontal plane through <paramref name="start"/> that projects onto <paramref name="target"/>.</summary>
