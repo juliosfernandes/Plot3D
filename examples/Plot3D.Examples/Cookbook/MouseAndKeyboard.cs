@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Plot3D.Interactivity;
 using Plot3D.Interactivity.UserActionResponses;
 using Plot3D.Interactivity.UserActions;
@@ -135,13 +136,13 @@ namespace Plot3D.Examples.Recipes
     public class XYProbe : IUserActionResponse
     {
         private const int N = 200;   // samples per profile
-        private readonly IPlottable3D surface;
+        private readonly Surface3D surface;
         private readonly Func<double, double, double> f;
         private readonly Scatter3D crossX, crossY, vertical, profileX, profileY;
         private readonly Scatter3D[] lines;
         private readonly Annotation label;
 
-        public XYProbe(Plot plot, IPlottable3D surface, Func<double, double, double> f)
+        public XYProbe(Plot plot, Surface3D surface, Func<double, double, double> f)
         {
             this.surface = surface;
             this.f = f;
@@ -184,11 +185,11 @@ namespace Plot3D.Examples.Recipes
             if (hit != null && hit.Plottable != surface) return nothing;    // over something else
             if (hit != null)
             {
-                // the exact point of the surface under the cursor, starting from the node that was hit
+                // The front-most surface point under the cursor. The node the hit test returns is not enough: with
+                // a translucent surface nothing is occluded, so it may lie on the far side of a peak, and both
+                // sides project onto the same pixel.
                 double sx, sy;
-                if (ScreenMath.SolveOnSurface(plot, (x, y) => new Coordinates3D(x, y, f(x, y)),
-                        hit.Coordinates.X, hit.Coordinates.Y, move.Pixel, out sx, out sy)
-                    && sx >= xr.Min && sx <= xr.Max && sy >= yr.Min && sy <= yr.Max)
+                if (ScreenMath.FrontPointOnGrid(plot, surface.Xs, surface.Ys, f, move.Pixel, out sx, out sy))
                 {
                     MoveTo(plot, sx, sy, true);
                     return ResponseInfo.Refresh;
@@ -414,6 +415,65 @@ namespace Plot3D.Examples.Recipes
                 z += ((target.X - p0.X) * ux + (target.Y - p0.Y) * uy) / len2;
             }
             return z;
+        }
+
+        /// <summary>
+        /// The point of the surface z = f(x, y), sampled on the grid <paramref name="xs"/> × <paramref name="ys"/>, that
+        /// projects onto <paramref name="target"/> and is nearest the camera. Every grid cell whose projection contains
+        /// the pixel gives a candidate (refined with Newton's method); the one with the smallest depth wins.
+        /// </summary>
+        public static bool FrontPointOnGrid(Plot plot, double[] xs, double[] ys, Func<double, double, double> f,
+            Pixel target, out double x, out double y)
+        {
+            x = y = double.NaN;
+            int nx = xs.Length, ny = ys.Length;
+            var px = new float[nx, ny];
+            var py = new float[nx, ny];
+            var ok = new bool[nx, ny];
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < ny; j++)
+                {
+                    Pixel p;
+                    ok[i, j] = plot.TryGetPixel(new Coordinates3D(xs[i], ys[j], f(xs[i], ys[j])), out p);
+                    px[i, j] = p.X;
+                    py[i, j] = p.Y;
+                }
+
+            Matrix4x4 toClip = plot.Axes.Primary.DataToClip;
+            double bestDepth = double.MaxValue;
+            Func<double, double, Coordinates3D> point = (u, v) => new Coordinates3D(u, v, f(u, v));
+            for (int i = 0; i + 1 < nx; i++)
+                for (int j = 0; j + 1 < ny; j++)
+                {
+                    if (!ok[i, j] || !ok[i + 1, j] || !ok[i, j + 1] || !ok[i + 1, j + 1]) continue;
+                    // the cell as two triangles: (i,j) (i+1,j) (i+1,j+1) and (i,j) (i+1,j+1) (i,j+1)
+                    for (int t = 0; t < 2; t++)
+                    {
+                        int bi = i + 1, bj = t == 0 ? j : j + 1, ci = t == 0 ? i + 1 : i, cj = j + 1;
+                        double w1, w2;
+                        if (!Barycentric(target, px[i, j], py[i, j], px[bi, bj], py[bi, bj], px[ci, cj], py[ci, cj], out w1, out w2))
+                            continue;
+                        double u0 = xs[i] + w1 * (xs[bi] - xs[i]) + w2 * (xs[ci] - xs[i]);
+                        double v0 = ys[j] + w1 * (ys[bj] - ys[j]) + w2 * (ys[cj] - ys[j]);
+                        double u, v;
+                        if (!SolveOnSurface(plot, point, u0, v0, target, out u, out v)) { u = u0; v = v0; }
+                        if (u < xs[0] || u > xs[nx - 1] || v < ys[0] || v > ys[ny - 1]) continue;
+                        Vector4 clip = Vector4.Transform(new Vector4((float)u, (float)v, (float)f(u, v), 1f), toClip);
+                        double depth = clip.Z / clip.W;   // smaller is nearer the camera
+                        if (depth < bestDepth) { bestDepth = depth; x = u; y = v; }
+                    }
+                }
+            return bestDepth < double.MaxValue;
+        }
+
+        private static bool Barycentric(Pixel p, float ax, float ay, float bx, float by, float cx, float cy, out double w1, out double w2)
+        {
+            double d = (bx - ax) * (double)(cy - ay) - (cx - ax) * (double)(by - ay);
+            w1 = w2 = 0;
+            if (Math.Abs(d) < 1e-9) return false;
+            w1 = ((p.X - ax) * (double)(cy - ay) - (cx - ax) * (double)(p.Y - ay)) / d;
+            w2 = ((bx - ax) * (double)(p.Y - ay) - (p.X - ax) * (double)(by - ay)) / d;
+            return w1 >= 0 && w2 >= 0 && w1 + w2 <= 1;
         }
 
         /// <summary>
