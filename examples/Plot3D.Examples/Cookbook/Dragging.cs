@@ -8,7 +8,7 @@ namespace Plot3D.Examples.Recipes
     [CookbookCategory(13, "dragging", "Dragging data", "Custom mouse responses that edit the plot: drag a surface vertex up and down, or move whole objects. Try them in the demos; the response classes are in examples/Plot3D.Examples/Cookbook/Dragging.cs.")]
     public static class Dragging
     {
-        [Recipe("Drag a vertex up and down", "Press on a node and drag: its z follows the mouse, so the vertex stays under the cursor (along the screen direction of the Z axis). Anywhere else, the left button still rotates.")]
+        [Recipe("Drag a vertex up and down", "Press on a node with the left button and drag: its z follows the mouse, so the vertex stays under the cursor (along the screen direction of the Z axis). The right button still rotates.")]
         public static void VertexZ(Plot plot)
         {
             var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 21, 21);
@@ -22,7 +22,7 @@ namespace Plot3D.Examples.Recipes
             RecipeInteractions.Add(plot, new DragVertexZ(surface));
         }
 
-        [Recipe("Move objects", "Press on the cube, the pyramid or the sphere and drag it across the floor: the point you grabbed stays under the cursor. Hold Shift to lift or lower it instead.")]
+        [Recipe("Move objects", "Press on the cube, the pyramid or the sphere with the left button and drag it across the floor: the point you grabbed stays under the cursor. Hold Shift to lift or lower it instead.")]
         public static void MoveObjects(Plot plot)
         {
             var cube = Shapes3D.Box(plot, new Coordinates3D(-2.2, -1.5, 0), new Coordinates3D(-0.8, -0.1, 1.4), new Color(31, 119, 180));
@@ -59,7 +59,7 @@ namespace Plot3D.Examples.Recipes
                 if (button.IsPressed)
                 {
                     HitTestResult hit = plot.HitTest(button.Pixel, 10);
-                    if (hit == null || hit.Plottable != surface) return ResponseInfo.NoActionRequired;  // not ours: rotate
+                    if (hit == null || hit.Plottable != surface) return ResponseInfo.NoActionRequired;  // not ours: let others respond
                     i = hit.Index / surface.Ys.Length;
                     j = hit.Index % surface.Ys.Length;
                     Pixel node;
@@ -69,7 +69,7 @@ namespace Plot3D.Examples.Recipes
                 }
                 if (i < 0) return ResponseInfo.NoActionRequired;
                 i = -1;
-                return ResponseInfo.Refresh;              // not primary any more: rotation and the rest work again
+                return ResponseInfo.Refresh;              // not primary any more: the other responses work again
             }
 
             var mouse = action as IMouseAction;

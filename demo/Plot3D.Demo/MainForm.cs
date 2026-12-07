@@ -49,8 +49,8 @@ namespace Plot3D.Demo
 
             var status = new StatusStrip();
             statusLabel = new ToolStripStatusLabel(
-                "Left: rotate | Middle or Shift+Left: pan | Wheel: zoom at cursor | Right: zoom | Double-click or A: autoscale | F: autozoom | " +
-                "R: reset | 0-3: views | P: ortho/persp | Click: select (Ctrl = add) | Esc: clear");
+                "Right: rotate | Middle: pan | Wheel: zoom at cursor | A: autoscale | F: autozoom | " +
+                "R: reset | 0-3: views | P: ortho/persp | Esc: clear selection");
             status.Items.Add(statusLabel);
 
             // left: every cookbook recipe; center: the plot; right: element tree + property grid
@@ -156,6 +156,8 @@ namespace Plot3D.Demo
 
             plot.Axes.SetLabels("X [m]", "Y [m]", "Z [-]");
             plot.Legend.IsVisible = true;
+            // the left button has no default action: this demo uses it to select (Ctrl adds to the selection)
+            Plot3D.Examples.Recipes.RecipeInteractions.Add(plot, new Plot3D.Interactivity.SingleClickSelect(Plot3D.Interactivity.StandardMouseButtons.Left));
             return plot;
         }
 

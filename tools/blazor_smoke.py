@@ -1,5 +1,5 @@
 """
-Opens the published Blazor demo in headless Chromium (Playwright), waits for the plot, drags the mouse to rotate,
+Opens the published Blazor demo in headless Chromium (Playwright), waits for the plot, drags with the right button to rotate,
 saves screenshots and prints the frame times the page reports. Used by the CI job `blazor`.
 
     python tools/blazor_smoke.py http://localhost:8000/ out-dir
@@ -46,14 +46,14 @@ with sync_playwright() as p:
     box = page.query_selector('.plot3d-view').bounding_box()
     x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
     page.mouse.move(x, y)
-    page.mouse.down()
+    page.mouse.down(button='right')
     times = []
     for i in range(10):
         page.mouse.move(x + 8 * (i + 1), y)
         page.wait_for_timeout(150)
         times.append(stats(page))
     print('while dragging (fast mode):', ', '.join(times))
-    page.mouse.up()
+    page.mouse.up(button='right')
     page.wait_for_timeout(1500)
     print('after release (full quality):', stats(page))
     page.screenshot(path=out + '/blazor-demo-rotated.png')
@@ -67,11 +67,11 @@ with sync_playwright() as p:
             # a few more frames (drag) to see the steady state
             box = page.query_selector('.plot3d-view').bounding_box()
             x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
-            page.mouse.move(x, y); page.mouse.down()
+            page.mouse.move(x, y); page.mouse.down(button='right')
             samples = []
             for i in range(6):
                 page.mouse.move(x + 6 * (i + 1), y); page.wait_for_timeout(300); samples.append(stats(page))
-            page.mouse.up(); page.wait_for_timeout(600)
+            page.mouse.up(button='right'); page.wait_for_timeout(600)
             print('%-4s %-24s drag: %s | full: %s' % ('cpu' if mode else 'gpu', slug, samples[-1], stats(page)))
             if slug == 'cfd-transparent-layers':
                 page.screenshot(path=out + '/blazor-demo-cfd%s.png' % ('-cpu' if mode else ''))

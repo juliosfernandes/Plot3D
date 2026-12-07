@@ -15,7 +15,7 @@ Every recipe builds its plot the same way: `var plot = new Plot();`, then the co
 
 ## Drag a vertex up and down
 
-Press on a node and drag: its z follows the mouse, so the vertex stays under the cursor (along the screen direction of the Z axis). Anywhere else, the left button still rotates.
+Press on a node with the left button and drag: its z follows the mouse, so the vertex stays under the cursor (along the screen direction of the Z axis). The right button still rotates.
 
 <img src="../images/cookbook/dragging-vertex-z.png" alt="Drag a vertex up and down">
 
@@ -37,7 +37,7 @@ RecipeInteractions.Add(plot, new DragVertexZ(surface));
 
 ## Move objects
 
-Press on the cube, the pyramid or the sphere and drag it across the floor: the point you grabbed stays under the cursor. Hold Shift to lift or lower it instead.
+Press on the cube, the pyramid or the sphere with the left button and drag it across the floor: the point you grabbed stays under the cursor. Hold Shift to lift or lower it instead.
 
 <img src="../images/cookbook/dragging-move-objects.png" alt="Move objects">
 

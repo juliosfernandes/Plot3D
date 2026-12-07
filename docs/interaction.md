@@ -3,35 +3,46 @@
 # Interaction
 
 Every control (WinForms, Avalonia, Blazor) has the same default interactions. They are a list of responses in
-`UserInputProcessor.UserActionResponses` that you can remove, remap or extend, as in ScottPlot 5.
+`UserInputProcessor.UserActionResponses` that you can remove, remap or extend, as in ScottPlot 5. The left button
+has no default action, so your application can use it (to select, to drag data, to pick points) without first
+removing anything.
 
 ## Defaults
 
 | Input | Response | Action |
 |---|---|---|
-| Left drag | `MouseDragRotate` | rotate (azimuth/elevation) |
-| Middle drag, or Shift + left drag | `MouseDragPan` | 1:1 pan |
+| Right drag | `MouseDragRotate` | rotate (azimuth/elevation) |
+| Middle drag | `MouseDragPan` | 1:1 pan |
 | Wheel | `MouseWheelZoom` | zoom, keeping the point under the cursor fixed |
-| Right drag | `MouseDragZoom` | zoom around the clicked point |
-| Double-click, **A** | `DoubleClickAutoScale`, `KeyboardAutoscale` | autoscale + autozoom |
-| **F** | `KeyboardAutoZoom` | reframe the camera |
-| **R** / Home, **0–3**, **P** | | reset, views (iso, XY, XZ, YZ), orthographic ↔ perspective |
-| Click (Ctrl = add), **Esc** | `SingleClickSelect` | selection |
 | Mouse move | `MouseMoveHover` | hover |
+| **A** | `KeyboardAutoscale` | autoscale + autozoom |
+| **F** | `KeyboardAutoZoom` | reframe the camera |
+| **R** / Home, **0–3**, **P** | `KeyboardViewPresets` | reset, views (iso, XY, XZ, YZ), orthographic ↔ perspective |
+| **Esc** | `KeyboardClearSelection` | clear the selection |
+
+Ready-made responses you can add:
+
+| Response | Action |
+|---|---|
+| `SingleClickSelect(button)` | click selects (Ctrl adds to the selection) |
+| `DoubleClickAutoScale(button)` | double-click autoscales and reframes |
+| `MouseDragZoom(button)` | drag zooms around the clicked point |
+| `MouseDragPan(button) { RequiredKey = StandardKeys.Shift }` | pan with a modifier key (handy on touchpads) |
 
 ```csharp
 var responses = formsPlot.UserInputProcessor.UserActionResponses;
-responses.RemoveAll(r => r is MouseDragZoom);                          // remove a response
-responses.Add(new MouseDragRotate(StandardMouseButtons.Right));        // or map another button
-formsPlot.UserInputProcessor.RestoreDefaults();
+responses.Add(new SingleClickSelect(StandardMouseButtons.Left));      // click to select
+responses.RemoveAll(r => r is MouseDragRotate);                       // or remap: rotate with the left button
+responses.Add(new MouseDragRotate(StandardMouseButtons.Left));
+formsPlot.UserInputProcessor.RestoreDefaults();                       // back to the defaults
 ```
 
 ## Dragging data
 
 The same mechanism lets users edit the plot with the mouse: write a response that, on button-down, hit-tests the
 plot and returns `ResponseInfo.RefreshPrimary` when it hit something it owns. While primary, it receives every mouse
-action until the button is released, so rotation is suspended only during that drag; clicks elsewhere rotate as
-usual. On each move, change the data, call `Invalidate()` on the plottable, and return `RefreshPrimary` again.
+action until the button is released, so other responses (rotation, pan) are suspended only during that drag. Since
+the left button has no default action, it is the natural choice for dragging. On each move, change the data, call `Invalidate()` on the plottable, and return `RefreshPrimary` again.
 
 ```csharp
 public ResponseInfo Execute(Plot plot, IUserAction action, KeyboardState keys)
@@ -42,7 +53,7 @@ public ResponseInfo Execute(Plot plot, IUserAction action, KeyboardState keys)
         if (button.IsPressed)
         {
             HitTestResult hit = plot.HitTest(button.Pixel, 10);
-            if (hit == null || hit.Plottable != surface) return ResponseInfo.NoActionRequired;   // let rotation handle it
+            if (hit == null || hit.Plottable != surface) return ResponseInfo.NoActionRequired;   // not ours: let others respond
             // remember what was grabbed (hit.Index, hit.Coordinates)
             return ResponseInfo.RefreshPrimary;
         }
@@ -54,7 +65,7 @@ public ResponseInfo Execute(Plot plot, IUserAction action, KeyboardState keys)
     return ResponseInfo.RefreshPrimary;
 }
 
-formsPlot.UserInputProcessor.UserActionResponses.Insert(0, new MyDragResponse(surface));   // before rotation
+formsPlot.UserInputProcessor.UserActionResponses.Insert(0, new MyDragResponse(surface));   // first in line
 ```
 
 To keep the grabbed point under the cursor, solve for the new data position with `plot.TryGetPixel`: project the point
@@ -65,7 +76,7 @@ ready to copy from [`Dragging.cs`](../examples/Plot3D.Examples/Cookbook/Dragging
 
 ## Touch (Blazor)
 
-`<Plot3DView>` handles touch directly. One finger rotates. Two fingers zoom and pan at the same time: the zoom is
+`<Plot3DView>` handles touch directly. One finger rotates (it is sent as the right button). Two fingers zoom and pan at the same time: the zoom is
 centered between the fingers, and moving both fingers pans the plot.
 
 ## Exact pan and zoom
@@ -102,7 +113,7 @@ Hit testing a sphere, marking only the quad nearest the camera:
 
 ## Selection
 
-`plot.SelectAt(pixel, additive)` (or a click) calls `ISelectable.Select(hit, additive)` on the plottable that was hit
+`plot.SelectAt(pixel, additive)` (or a click, once you add `SingleClickSelect`) calls `ISelectable.Select(hit, additive)` on the plottable that was hit
 and raises `plot.SelectionChanged`. Built-in plottables draw the selected elements on top.
 
 ## Hover

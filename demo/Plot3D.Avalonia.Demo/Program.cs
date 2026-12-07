@@ -54,7 +54,7 @@ namespace Plot3D.AvaloniaDemo
             };
             plot.ActiveRendererChanged += (s, e) =>
                 status.Text = "Renderer: " + plot.ActiveRenderer + (plot.LastFallbackReason != null ? "  (fallback: " + plot.LastFallbackReason + ")" : "")
-                              + "   ·   left drag: rotate, middle drag: pan, wheel: zoom";
+                              + "   ·   right drag: rotate, middle drag: pan, wheel: zoom";
 
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("*,Auto") };
             Grid.SetColumn(list, 0);

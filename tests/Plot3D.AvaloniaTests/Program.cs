@@ -51,14 +51,14 @@ namespace Plot3D.AvaloniaTests
             Console.WriteLine("renderer: " + plotControl.ActiveRenderer);
             Check("Skia renderer active", plotControl.ActiveRenderer == "Skia");
 
-            // left drag rotates (azimuth changes), wheel zooms
+            // right drag rotates (azimuth changes), wheel zooms
             float azimuth = plotControl.Plot.Camera.Azimuth;
-            window.MouseDown(new Point(400, 300), MouseButton.Left);
+            window.MouseDown(new Point(400, 300), MouseButton.Right);
             window.MouseMove(new Point(460, 300));
-            window.MouseUp(new Point(460, 300), MouseButton.Left);
+            window.MouseUp(new Point(460, 300), MouseButton.Right);
             Pump();
             Console.WriteLine("azimuth {0} -> {1}", azimuth, plotControl.Plot.Camera.Azimuth);
-            Check("left drag rotates the camera", Math.Abs(plotControl.Plot.Camera.Azimuth - azimuth) > 1);
+            Check("right drag rotates the camera", Math.Abs(plotControl.Plot.Camera.Azimuth - azimuth) > 1);
 
             var frame2 = window.CaptureRenderedFrame();
             if (frame2 != null) frame2.Save(Path.Combine(outDir, "avaplot-skia-rotated.png"));

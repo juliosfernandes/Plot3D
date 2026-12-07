@@ -2,7 +2,7 @@
 
 # Avalonia (Windows, Linux, macOS)
 
-`Plot3D.Avalonia` provides `AvaPlot3D`, the Avalonia counterpart of `FormsPlot3D`. It has the same interactions (left
+`Plot3D.Avalonia` provides `AvaPlot3D`, the Avalonia counterpart of `FormsPlot3D`. It has the same interactions (right
 button rotates, middle button pans 1:1, wheel zooms at the cursor) and the same API (`Plot`, `Reset`, `Refresh`). It
 is an SDK-style project (Avalonia 11, netstandard2.0).
 

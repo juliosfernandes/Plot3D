@@ -110,16 +110,14 @@ Exporting does not touch the camera or the on-screen state, and none of it needs
 
 | Input | Action |
 |---|---|
-| Left drag | rotate |
-| Middle drag (or Shift + left drag) | 1:1 pan (the point you grab stays under the cursor) |
+| Right drag | rotate |
+| Middle drag | 1:1 pan (the point you grab stays under the cursor) |
 | Wheel | zoom, keeping the point under the cursor fixed |
-| Right drag | zoom around the clicked point |
-| Double-click / **A** | autoscale + autozoom |
-| **F** · **R** · **0–3** · **P** | autozoom · reset · views (iso, XY, XZ, YZ) · orthographic/perspective |
-| Click (Ctrl = add) · **Esc** | select · clear the selection |
+| Left button | nothing: it is yours (selection, dragging data...) |
+| **A** · **F** · **R** · **0–3** · **P** | autoscale · autozoom · reset · views (iso, XY, XZ, YZ) · orthographic/perspective |
 | One finger / two fingers (touch, Blazor) | rotate / zoom and pan between the fingers |
 
-More in [Interaction](interaction.md).
+More, including how to change these, in [Interaction](interaction.md).
 
 ## Running the demos and tests
 

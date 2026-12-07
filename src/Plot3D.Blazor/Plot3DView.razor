@@ -122,7 +122,7 @@
         }
     }
 
-    // ---- touch: one finger rotates (like the left button); two fingers pinch-zoom and pan at the same time ----
+    // ---- touch: one finger rotates (sent as the right button, which rotates by default); two fingers pinch-zoom and pan ----
     private readonly List<long> touchIds = new List<long>();
     private readonly Dictionary<long, Pixel> touches = new Dictionary<long, Pixel>();
     private bool touchRotating;
@@ -140,14 +140,14 @@
             if (touchIds.Count == 1 && !pinching)
             {
                 touchRotating = true;
-                input.ProcessMouseDown(ToPixel(e), StandardMouseButtons.Left);
+                input.ProcessMouseDown(ToPixel(e), StandardMouseButtons.Right);
             }
             else if (touchIds.Count >= 2)
             {
                 if (touchRotating)
                 {
                     // the second finger turns the rotation into a pinch
-                    input.ProcessMouseUp(touches[touchIds[0]], StandardMouseButtons.Left);
+                    input.ProcessMouseUp(touches[touchIds[0]], StandardMouseButtons.Right);
                     touchRotating = false;
                 }
                 pinching = true;
@@ -196,7 +196,7 @@
     private void EndTouch(PointerEventArgs e)
     {
         if (!touches.ContainsKey(e.PointerId)) return;
-        if (touchRotating && touchIds.Count == 1) input.ProcessMouseUp(ToPixel(e), StandardMouseButtons.Left);
+        if (touchRotating && touchIds.Count == 1) input.ProcessMouseUp(ToPixel(e), StandardMouseButtons.Right);
         touches.Remove(e.PointerId);
         touchIds.Remove(e.PointerId);
         if (touchIds.Count == 0)
