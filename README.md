@@ -39,7 +39,8 @@ property in the inspector.
   text on 3D planes. Vector SVG/PDF export handles transparency correctly, and surfaces that cross are split where
   they meet.
 - **Exact interaction.** 1:1 pan (the point you grab stays under the cursor), zoom at the cursor or between two
-  fingers, hit testing with occlusion, selection and hover, and custom responses to drag points or whole objects.
+  fingers, hit testing with occlusion, selection and hover. Every mouse and keyboard binding can be remapped, and your
+  own responses can drag points or whole objects.
 - **One plot, many targets.** The core has no dependencies and targets .NET Framework 4.6.1 and .NET Standard 2.0.
   GPU rendering uses OpenGL 3.3 / ES 3.0; vector and raster export use the software renderer.
 - **Easy to extend.** A new plottable is one class deriving from `Plottable3DBase`. It gets cached geometry, every
@@ -144,7 +145,7 @@ SDK-style and build with `dotnet build`.
 | | |
 |---|---|
 | [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
-| [**Cookbook**](docs/cookbook/README.md) | 76 recipes with code and figure, in 15 categories |
+| [**Cookbook**](docs/cookbook/README.md) | 80 recipes with code and figure, in 15 categories |
 | [Plottables](docs/plottables.md) | every built-in plottable and its properties |
 | [Colormaps and palettes](docs/colors.md) | 32 colormaps and 25 palettes (the same as ScottPlot), custom and reversed colormaps |
 | [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
@@ -160,7 +161,7 @@ SDK-style and build with `dotnet build`.
 ## Cookbook
 
 <!-- cookbook:begin -->
-76 recipes in 15 categories. Click a figure to see its code.
+80 recipes in 15 categories. Click a figure to see its code.
 
 **[Quickstart](docs/cookbook/quickstart.md)**
 
@@ -242,10 +243,11 @@ SDK-style and build with `dotnet build`.
 <tr><td align="center" valign="top"><a href="docs/cookbook/custom.md#custom-biot-savart-pixels-by-magnitude"><img src="docs/images/cookbook/custom-biot-savart-pixels-by-magnitude.png" width="200" alt="Biot–Savart vortex: pixels proportional to |u|"><br><sub>Biot–Savart vortex: pixels proportional to |u|</sub></a></td></tr>
 </table>
 
-**[Dragging data](docs/cookbook/dragging.md)**
+**[Mouse and keyboard](docs/cookbook/interaction.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/dragging.md#dragging-vertex-z"><img src="docs/images/cookbook/dragging-vertex-z.png" width="200" alt="Drag a vertex up and down"><br><sub>Drag a vertex up and down</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/dragging.md#dragging-move-objects"><img src="docs/images/cookbook/dragging-move-objects.png" width="200" alt="Move objects"><br><sub>Move objects</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-left-button-rotates"><img src="docs/images/cookbook/interaction-left-button-rotates.png" width="200" alt="Rotate with the left button"><br><sub>Rotate with the left button</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-click-to-select"><img src="docs/images/cookbook/interaction-click-to-select.png" width="200" alt="Click to select"><br><sub>Click to select</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-lock-rotation"><img src="docs/images/cookbook/interaction-lock-rotation.png" width="200" alt="Lock the rotation"><br><sub>Lock the rotation</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-click-to-mark"><img src="docs/images/cookbook/interaction-click-to-mark.png" width="200" alt="Your own response: click to mark a point"><br><sub>Your own response: click to mark a point</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-vertex-z"><img src="docs/images/cookbook/interaction-vertex-z.png" width="200" alt="Drag a vertex up and down"><br><sub>Drag a vertex up and down</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-move-objects"><img src="docs/images/cookbook/interaction-move-objects.png" width="200" alt="Move objects"><br><sub>Move objects</sub></a></td></tr>
 </table>
 
 **[CFD and geometry](docs/cookbook/cfd.md)**

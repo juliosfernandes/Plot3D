@@ -157,7 +157,7 @@ namespace Plot3D.Demo
             plot.Axes.SetLabels("X [m]", "Y [m]", "Z [-]");
             plot.Legend.IsVisible = true;
             // the left button has no default action: this demo uses it to select (Ctrl adds to the selection)
-            Plot3D.Examples.Recipes.RecipeInteractions.Add(plot, new Plot3D.Interactivity.SingleClickSelect(Plot3D.Interactivity.StandardMouseButtons.Left));
+            Plot3D.Examples.Recipes.RecipeInteractions.Add(plot, new Plot3D.Interactivity.UserActionResponses.SingleClickSelect(Plot3D.Interactivity.StandardMouseButtons.Left));
             return plot;
         }
 

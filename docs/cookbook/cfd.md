@@ -128,4 +128,4 @@ plot.Camera.Elevation = 25;
 
 ---
 
-← [Dragging data](dragging.md) · [Cookbook index](README.md) · [Typed functions](expression.md) →
+← [Mouse and keyboard](interaction.md) · [Cookbook index](README.md) · [Typed functions](expression.md) →

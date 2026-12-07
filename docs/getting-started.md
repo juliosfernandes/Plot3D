@@ -117,7 +117,8 @@ Exporting does not touch the camera or the on-screen state, and none of it needs
 | **A** · **F** · **R** · **0–3** · **P** | autoscale · autozoom · reset · views (iso, XY, XZ, YZ) · orthographic/perspective |
 | One finger / two fingers (touch, Blazor) | rotate / zoom and pan between the fingers |
 
-More, including how to change these, in [Interaction](interaction.md).
+These are only defaults: you can remap any of them, add selection, or write your own responses. See
+[Interaction](interaction.md#changing-the-interactions) and the [Mouse and keyboard recipes](cookbook/interaction.md).
 
 ## Running the demos and tests
 

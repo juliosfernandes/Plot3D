@@ -1,13 +1,83 @@
 using System;
 using System.Collections.Generic;
 using Plot3D.Interactivity;
+using Plot3D.Interactivity.UserActionResponses;
 using Plot3D.Plottables;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(13, "dragging", "Dragging data", "Custom mouse responses that edit the plot: drag a surface vertex up and down, or move whole objects. Try them in the demos; the response classes are in examples/Plot3D.Examples/Cookbook/Dragging.cs.")]
-    public static class Dragging
+    [CookbookCategory(13, "interaction", "Mouse and keyboard", "The default mouse bindings are only a starting list: remap buttons, add selection, lock rotation, or write your own responses, such as dragging data. Each recipe shows the code to run on your control's UserInputProcessor; try them in the demos.")]
+    public static class MouseAndKeyboard
     {
+        [Recipe("Rotate with the left button", "Remap the defaults (right drag rotates, middle drag pans) to left drag rotates, right drag zooms and double-click autoscales, as in ScottPlot and MATLAB.")]
+        public static void LeftButtonRotates(Plot plot)
+        {
+            var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
+            surface.ShowEdges = true;
+            plot.Axes.ApplyStyle(AxesStyle.Matlab);
+
+            // In an app: run the lambda's body on formsPlot.UserInputProcessor (or AvaPlot3D / Plot3DView's)
+            RecipeInteractions.Configure(plot, input =>
+            {
+                var responses = input.UserActionResponses;
+                responses.RemoveAll(r => r is MouseDragRotate);
+                responses.Add(new MouseDragRotate(StandardMouseButtons.Left));
+                responses.Add(new MouseDragZoom(StandardMouseButtons.Right));
+                responses.Add(new DoubleClickAutoScale(StandardMouseButtons.Left));
+            });
+        }
+
+        [Recipe("Click to select", "SingleClickSelect puts selection on the left button (Ctrl adds to it, Esc clears it); hover highlights what a click would pick.")]
+        public static void ClickToSelect(Plot plot)
+        {
+            var rand = new Random(3);
+            for (int k = 0; k < 3; k++)
+            {
+                int n = 40;
+                var xs = new double[n];
+                var ys = new double[n];
+                var zs = new double[n];
+                for (int i = 0; i < n; i++)
+                {
+                    xs[i] = 2 * k + rand.NextDouble();
+                    ys[i] = rand.NextDouble() * 3;
+                    zs[i] = rand.NextDouble() * 2;
+                }
+                var cloud = plot.Add.ScatterPoints(xs, ys, zs);
+                cloud.MarkerSize = 9;
+                cloud.IsHighlightEnabled = true;
+                cloud.LegendText = "group " + (k + 1);
+            }
+            plot.Legend.IsVisible = true;
+
+            RecipeInteractions.Configure(plot, input =>
+                input.UserActionResponses.Add(new SingleClickSelect(StandardMouseButtons.Left)));
+        }
+
+        [Recipe("Lock the rotation", "For a map seen from above, remove MouseDragRotate: pan and zoom still work, and the view never tilts.")]
+        public static void LockRotation(Plot plot)
+        {
+            var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 80, 80);
+            surface.IsLit = false;
+            plot.Add.Colorbar(surface, "z");
+            plot.SetView(ViewPreset.XY);
+
+            RecipeInteractions.Configure(plot, input =>
+            {
+                input.UserActionResponses.RemoveAll(r => r is MouseDragRotate);
+                input.UserActionResponses.Add(new MouseDragPan(StandardMouseButtons.Left));   // pan with either button
+            });
+        }
+
+        [Recipe("Your own response: click to mark a point", "A response is one class with Execute: here a left click on the surface adds a marker and its coordinates at the nearest node.")]
+        public static void ClickToMark(Plot plot)
+        {
+            var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 31, 31);
+            plot.Add.Annotation("Left-click the surface to mark points", Alignment.UpperLeft);
+
+            RecipeInteractions.Add(plot, new ClickToMarkPoint(surface));
+        }
+
         [Recipe("Drag a vertex up and down", "Press on a node with the left button and drag: its z follows the mouse, so the vertex stays under the cursor (along the screen direction of the Z axis). The right button still rotates.")]
         public static void VertexZ(Plot plot)
         {
@@ -37,6 +107,36 @@ namespace Plot3D.Examples.Recipes
             // In an app: formsPlot.UserInputProcessor.UserActionResponses.Insert(0, new DragObjects(cube, pyramid, new[] { sphere }));
             RecipeInteractions.Add(plot, new DragObjects(cube, pyramid, new[] { sphere }));
         }
+    }
+
+    /// <summary>A left click (press and release without moving) on the surface adds a marker and a coordinate label.</summary>
+    public class ClickToMarkPoint : IUserActionResponse
+    {
+        private readonly IPlottable3D target;
+        private Pixel down;
+        private bool pressed;
+
+        public ClickToMarkPoint(IPlottable3D target) { this.target = target; }
+
+        public ResponseInfo Execute(Plot plot, IUserAction action, KeyboardState keys)
+        {
+            var button = action as IMouseButtonAction;
+            if (button == null || button.Button != StandardMouseButtons.Left) return ResponseInfo.NoActionRequired;
+            if (button.IsPressed) { pressed = true; down = button.Pixel; return ResponseInfo.NoActionRequired; }
+            if (!pressed) return ResponseInfo.NoActionRequired;
+            pressed = false;
+            if (Math.Abs(button.Pixel.X - down.X) > 3 || Math.Abs(button.Pixel.Y - down.Y) > 3) return ResponseInfo.NoActionRequired;
+
+            HitTestResult hit = plot.HitTest(button.Pixel, 8);
+            if (hit == null || hit.Plottable != target) return ResponseInfo.NoActionRequired;
+            Coordinates3D p = hit.Coordinates;
+            var marker = plot.Add.ScatterPoints(new[] { p.X }, new[] { p.Y }, new[] { p.Z }, Colors.Red);
+            marker.MarkerSize = 10;
+            plot.Add.Text(string.Format("({0:0.00}, {1:0.00}, {2:0.00})", p.X, p.Y, p.Z), p.X, p.Y, p.Z);
+            return ResponseInfo.Refresh;
+        }
+
+        public void ResetState(Plot plot) { pressed = false; }
     }
 
     /// <summary>
@@ -257,15 +357,28 @@ namespace Plot3D.Examples.Recipes
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Plot, List<IUserActionResponse>> Table =
             new System.Runtime.CompilerServices.ConditionalWeakTable<Plot, List<IUserActionResponse>>();
 
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Plot, List<Action<UserInputProcessor>>> Setups =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Plot, List<Action<UserInputProcessor>>>();
+
+        /// <summary>Puts a response first in line (it sees every action before the defaults).</summary>
         public static void Add(Plot plot, IUserActionResponse response)
         {
             Table.GetOrCreateValue(plot).Add(response);
+        }
+
+        /// <summary>Any change to the control's responses, applied after the defaults are restored.</summary>
+        public static void Configure(Plot plot, Action<UserInputProcessor> setup)
+        {
+            Setups.GetOrCreateValue(plot).Add(setup);
         }
 
         /// <summary>Restores the default responses, then puts the plot's own responses first.</summary>
         public static void Apply(Plot plot, UserInputProcessor input)
         {
             input.RestoreDefaults();
+            List<Action<UserInputProcessor>> setups;
+            if (Setups.TryGetValue(plot, out setups))
+                foreach (Action<UserInputProcessor> setup in setups) setup(input);
             List<IUserActionResponse> responses;
             if (!Table.TryGetValue(plot, out responses)) return;
             for (int k = responses.Count - 1; k >= 0; k--) input.UserActionResponses.Insert(0, responses[k]);

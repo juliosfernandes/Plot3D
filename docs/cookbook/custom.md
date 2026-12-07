@@ -144,4 +144,4 @@ quiver.PixelLengthByMagnitude = true;
 
 ---
 
-← [Colormaps and palettes](colors.md) · [Cookbook index](README.md) · [Dragging data](dragging.md) →
+← [Colormaps and palettes](colors.md) · [Cookbook index](README.md) · [Mouse and keyboard](interaction.md) →

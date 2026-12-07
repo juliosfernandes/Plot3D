@@ -2,10 +2,8 @@
 
 # Interaction
 
-Every control (WinForms, Avalonia, Blazor) has the same default interactions. They are a list of responses in
-`UserInputProcessor.UserActionResponses` that you can remove, remap or extend, as in ScottPlot 5. The left button
-has no default action, so your application can use it (to select, to drag data, to pick points) without first
-removing anything.
+Every control (WinForms, Avalonia, Blazor) starts with the same mouse and keyboard bindings. They are not fixed: they
+are a plain list of *responses* that you can remap, extend, replace or switch off, as in ScottPlot 5.
 
 ## Defaults
 
@@ -14,28 +12,86 @@ removing anything.
 | Right drag | `MouseDragRotate` | rotate (azimuth/elevation) |
 | Middle drag | `MouseDragPan` | 1:1 pan |
 | Wheel | `MouseWheelZoom` | zoom, keeping the point under the cursor fixed |
+| Left button | | nothing: it is left free for your application |
 | Mouse move | `MouseMoveHover` | hover |
 | **A** | `KeyboardAutoscale` | autoscale + autozoom |
 | **F** | `KeyboardAutoZoom` | reframe the camera |
 | **R** / Home, **0–3**, **P** | `KeyboardViewPresets` | reset, views (iso, XY, XZ, YZ), orthographic ↔ perspective |
 | **Esc** | `KeyboardClearSelection` | clear the selection |
 
-Ready-made responses you can add:
+## Changing the interactions
+
+Each control has a `UserInputProcessor` (`formsPlot.UserInputProcessor`, `avaPlot.UserInputProcessor`, or
+`((IPlotControl3D)plotView).UserInputProcessor` in Blazor). Its `UserActionResponses` list holds the responses above;
+change it however you like, at any time.
+
+```csharp
+using Plot3D.Interactivity;
+using Plot3D.Interactivity.UserActionResponses;
+
+var responses = formsPlot.UserInputProcessor.UserActionResponses;
+
+// remap: rotate with the left button instead of the right one
+responses.RemoveAll(r => r is MouseDragRotate);
+responses.Add(new MouseDragRotate(StandardMouseButtons.Left));
+
+// add: click to select, double-click to autoscale, right drag to zoom
+responses.Add(new SingleClickSelect(StandardMouseButtons.Left));
+responses.Add(new DoubleClickAutoScale(StandardMouseButtons.Left));
+responses.Add(new MouseDragZoom(StandardMouseButtons.Right));
+
+// remove: a view that must never tilt
+responses.RemoveAll(r => r is MouseDragRotate);
+
+formsPlot.UserInputProcessor.RestoreDefaults();   // back to the defaults
+formsPlot.UserInputProcessor.Disable();           // no interaction at all (Enable() turns it back on)
+```
+
+**Order matters.** Every action goes through the list from the top. The first response that claims it (returns
+`ResponseInfo.RefreshPrimary`, as a drag does when it starts) receives every following action until the button is
+released, and the others wait. To give your own response priority over the built-in ones, `Insert(0, ...)` it.
+
+Ready-made responses:
 
 | Response | Action |
 |---|---|
+| `MouseDragRotate(button)` | drag rotates |
+| `MouseDragPan(button)` | drag pans 1:1 |
+| `MouseDragZoom(button)` | drag zooms around the clicked point |
+| `MouseWheelZoom()` | wheel zooms at the cursor (`ZoomFactor` per notch) |
 | `SingleClickSelect(button)` | click selects (Ctrl adds to the selection) |
 | `DoubleClickAutoScale(button)` | double-click autoscales and reframes |
-| `MouseDragZoom(button)` | drag zooms around the clicked point |
-| `MouseDragPan(button) { RequiredKey = StandardKeys.Shift }` | pan with a modifier key (handy on touchpads) |
+| `MouseMoveHover()` | hover (with an optional `Filter`) |
+| `KeyboardAutoscale`, `KeyboardAutoZoom`, `KeyboardViewPresets`, `KeyboardClearSelection` | the keys in the table above |
+
+Drag responses also take a modifier: `new MouseDragPan(StandardMouseButtons.Left) { RequiredKey = StandardKeys.Shift }`
+pans with Shift + left drag, which helps on touchpads.
+
+### Your own responses
+
+A response is one class implementing `IUserActionResponse`:
 
 ```csharp
-var responses = formsPlot.UserInputProcessor.UserActionResponses;
-responses.Add(new SingleClickSelect(StandardMouseButtons.Left));      // click to select
-responses.RemoveAll(r => r is MouseDragRotate);                       // or remap: rotate with the left button
-responses.Add(new MouseDragRotate(StandardMouseButtons.Left));
-formsPlot.UserInputProcessor.RestoreDefaults();                       // back to the defaults
+public class MyResponse : IUserActionResponse
+{
+    public ResponseInfo Execute(Plot plot, IUserAction action, KeyboardState keys)
+    {
+        var button = action as IMouseButtonAction;   // also IMouseAction (moves), key and wheel actions
+        if (button == null || button.Button != StandardMouseButtons.Left || button.IsPressed)
+            return ResponseInfo.NoActionRequired;    // not mine: the next response gets it
+        HitTestResult hit = plot.HitTest(button.Pixel, 8);
+        // ... act on hit.Plottable, hit.Coordinates ...
+        return ResponseInfo.Refresh;                 // redraw
+    }
+
+    public void ResetState(Plot plot) { }            // forget any half-finished gesture
+}
 ```
+
+`Execute` returns `NoActionRequired` (not handled, keep going), `Refresh` (handled, redraw) or `RefreshPrimary`
+(handled, and send me every action until I return something else). The
+[Mouse and keyboard recipes](cookbook/interaction.md) show complete examples: remapping, selection, locking the
+rotation, clicking to mark points, and dragging data.
 
 ## Dragging data
 
@@ -70,9 +126,9 @@ formsPlot.UserInputProcessor.UserActionResponses.Insert(0, new MyDragResponse(su
 
 To keep the grabbed point under the cursor, solve for the new data position with `plot.TryGetPixel`: project the point
 and a small step along each direction it may move, and solve the resulting linear system (exact in orthographic
-views). The [dragging recipes](cookbook/dragging.md) do this for a surface vertex moving along Z and for whole objects
+views). The [Mouse and keyboard recipes](cookbook/interaction.md) do this for a surface vertex moving along Z and for whole objects
 sliding on the floor (or lifted with Shift). Their response classes, `DragVertexZ` and `DragObjects`, are complete and
-ready to copy from [`Dragging.cs`](../examples/Plot3D.Examples/Cookbook/Dragging.cs).
+ready to copy from [`MouseAndKeyboard.cs`](../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs).
 
 ## Touch (Blazor)
 
