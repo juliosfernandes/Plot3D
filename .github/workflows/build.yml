@@ -30,9 +30,18 @@ jobs:
         shell: pwsh
         run: Get-ChildItem packages -Recurse -Include *.targets,libSkiaSharp.dll,SkiaSharp.dll | ForEach-Object { $_.FullName }
       - run: msbuild Plot3D.sln /p:Configuration=Release /m /v:minimal "/p:TargetFrameworkRootPath=${{ github.workspace }}\\refasm\\Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3\\build"
-      - name: Check demo output
+      # .NET Framework apps get libSkiaSharp.dll in x86\ x64\ arm64\ through their reference to Plot3D.Skia
+      # (the demo has no NativeAssets import of its own); NativeSkia loads the right one at run time.
+      - name: Check native Skia libraries in .NET Framework outputs
         shell: pwsh
-        run: Get-ChildItem demo/Plot3D.Demo/bin/Release -Recurse -Include *.dll,*.exe | ForEach-Object { $_.FullName }
+        run: |
+          foreach ($dir in 'demo/Plot3D.Demo/bin/Release', 'tests/Plot3D.RenderTests/bin/Release') {
+            foreach ($arch in 'x86', 'x64', 'arm64') {
+              if (-not (Test-Path "$dir/$arch/libSkiaSharp.dll")) { throw "missing $dir/$arch/libSkiaSharp.dll" }
+            }
+            if (Test-Path "$dir/libSkiaSharp.dll") { throw "$dir/libSkiaSharp.dll should not exist: the test must load it from x64\" }
+            Write-Host "$dir OK"
+          }
       - name: Render tests (SVG, no GPU)
         run: tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
       # compare every cookbook figure with the approved baseline (docs/images/cookbook);

@@ -24,25 +24,40 @@ def ref(name, version, path):
 OPENTK = ref('OpenTK', '3.3.3', 'OpenTK.3.3.3\\lib\\net20\\OpenTK.dll')
 GLCONTROL = ref('OpenTK.GLControl', '3.3.3', 'OpenTK.GLControl.3.3.3\\lib\\net20\\OpenTK.GLControl.dll')
 SKIA = '\n'.join([
+    # SkiaSharp 2.88 ships lib\net462 at the lowest for .NET Framework, so a net461 project uses its netstandard2.0 build
     ref('SkiaSharp', '2.88.9', 'SkiaSharp.2.88.9\\lib\\netstandard2.0\\SkiaSharp.dll'),
     ref('System.Memory', '4.5.5', 'System.Memory.4.5.5\\lib\\net461\\System.Memory.dll'),
     ref('System.Buffers', '4.5.1', 'System.Buffers.4.5.1\\lib\\net461\\System.Buffers.dll'),
     ref('System.Numerics.Vectors', '4.5.0', 'System.Numerics.Vectors.4.5.0\\lib\\net46\\System.Numerics.Vectors.dll'),
     ref('System.Runtime.CompilerServices.Unsafe', '4.5.3', 'System.Runtime.CompilerServices.Unsafe.4.5.3\\lib\\net461\\System.Runtime.CompilerServices.Unsafe.dll'),
+    # A netstandard2.0 assembly needs netstandard.dll. MSBuild's .NET Standard extension adds it (and copies the
+    # runtime facades) when DependsOnNETStandard is true; MSBuild installs without that extension (some VS2017
+    # setups) get an explicit compile-time reference instead. .NET Framework 4.7.1+ runtimes have netstandard.dll.
+    '    <Reference Include="netstandard" Condition="!Exists(\'$(MSBuildExtensionsPath)\\Microsoft\\Microsoft.NET.Build.Extensions\\Microsoft.NET.Build.Extensions.NETFramework.targets\')">\n'
+    '      <HintPath>..\\..\\packages\\NETStandard.Library.2.0.3\\build\\netstandard2.0\\ref\\netstandard.dll</HintPath>\n'
+    '      <Private>False</Private>\n'
+    '    </Reference>',
 ])
 
-# native libSkiaSharp.dll is copied by the targets shipped in the NativeAssets packages
-SKIA_IMPORTS = '\n'.join(
-    f'  <Import Project="..\\..\\packages\\SkiaSharp.NativeAssets.{p}.2.88.9\\{d}\\net462\\SkiaSharp.NativeAssets.{p}.targets" '
-    f'Condition="Exists(\'..\\..\\packages\\SkiaSharp.NativeAssets.{p}.2.88.9\\{d}\\net462\\SkiaSharp.NativeAssets.{p}.targets\')" />'
-    for p in ['Win32', 'macOS'] for d in ['build'])
+# The netstandard2.0 SkiaSharp.dll looks for libSkiaSharp.dll next to the executable, not in the x86\ / x64\
+# folders the NativeAssets targets use for .NET Framework. Plot3D.Skia copies the native libraries into
+# x86\, x64\ and arm64\ itself (these items flow to every project that references Plot3D.Skia) and
+# NativeSkia.cs loads the right one before SkiaSharp's first call.
+SKIA_NATIVE = '  <ItemGroup>\n' + ''.join(
+    f'    <None Include="..\\..\\packages\\SkiaSharp.NativeAssets.Win32.2.88.9\\runtimes\\win-{a}\\native\\libSkiaSharp.dll">\n'
+    f'      <Link>{a}\\libSkiaSharp.dll</Link>\n'
+    '      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>\n'
+    '      <Visible>false</Visible>\n'
+    '    </None>\n'
+    for a in ['x86', 'x64', 'arm64']) + '  </ItemGroup>'
 
 PK_OPENTK = '  <package id="OpenTK" version="3.3.3" targetFramework="net461" />'
 PK_GLCONTROL = '  <package id="OpenTK.GLControl" version="3.3.3" targetFramework="net461" />'
 PK_SKIA = '\n'.join([
     '  <package id="SkiaSharp" version="2.88.9" targetFramework="net461" />',
-    '  <package id="SkiaSharp.NativeAssets.macOS" version="2.88.9" targetFramework="net461" />',
     '  <package id="SkiaSharp.NativeAssets.Win32" version="2.88.9" targetFramework="net461" />',
+    '  <package id="NETStandard.Library" version="2.0.3" targetFramework="net461" />',
+    '  <package id="Microsoft.NETCore.Platforms" version="1.1.0" targetFramework="net461" />',
     '  <package id="System.Buffers" version="4.5.1" targetFramework="net461" />',
     '  <package id="System.Memory" version="4.5.5" targetFramework="net461" />',
     '  <package id="System.Numerics.Vectors" version="4.5.0" targetFramework="net461" />',
@@ -50,7 +65,7 @@ PK_SKIA = '\n'.join([
 ])
 
 
-def csproj(name, folder, output, refs, sysrefs, projrefs, imports=''):
+def csproj(name, folder, output, refs, sysrefs, projrefs, imports='', items='', netstandard=False):
     files = sorted(os.path.relpath(p, folder).replace('/', '\\')
                    for p in glob.glob(folder + '/**/*.cs', recursive=True))
     compile_items = '\n'.join(f'    <Compile Include="{f}" />' for f in files)
@@ -58,9 +73,9 @@ def csproj(name, folder, output, refs, sysrefs, projrefs, imports=''):
     proj_items = '\n'.join(
         f'    <ProjectReference Include="{path}">\n      <Project>{GUIDS[n]}</Project>\n      <Name>{n}</Name>\n    </ProjectReference>'
         for n, path in projrefs)
-    extra = ''
+    extra = '    <DependsOnNETStandard>true</DependsOnNETStandard>\n' if netstandard else ''
     if output in ('WinExe', 'Exe'):
-        extra = (f'    <StartupObject>{name}.Program</StartupObject>\n'
+        extra += (f'    <StartupObject>{name}.Program</StartupObject>\n'
                  '    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>\n')
     text = f'''<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
@@ -114,6 +129,8 @@ def csproj(name, folder, output, refs, sysrefs, projrefs, imports=''):
         text += '  <ItemGroup>\n' + ''.join(
             f'    <EmbeddedResource Include="{r}">\n      <LogicalName>{name}.{r}</LogicalName>\n    </EmbeddedResource>\n'
             for r in resources) + '  </ItemGroup>\n'
+    if items:
+        text += items + '\n'
     if projrefs:
         text += f'  <ItemGroup>\n{proj_items}\n  </ItemGroup>\n'
     text += '  <Import Project="$(MSBuildToolsPath)\\Microsoft.CSharp.targets" />\n'
@@ -144,13 +161,13 @@ csproj('Plot3D.WinForms', 'src/Plot3D.WinForms', 'Library', OPENTK + '\n' + GLCO
                                              ('Plot3D.OpenGL', '..\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj')])
 packages('src/Plot3D.WinForms', PK_OPENTK, PK_GLCONTROL)
 
-csproj('Plot3D.Skia', 'src/Plot3D.Skia', 'Library', OPENTK + '\n' + SKIA, core_sys,
-       [('Plot3D', '..\\Plot3D\\Plot3D.csproj')], SKIA_IMPORTS)
-packages('src/Plot3D.Skia', PK_OPENTK, PK_SKIA)
+csproj('Plot3D.Skia', 'src/Plot3D.Skia', 'Library', SKIA, core_sys,
+       [('Plot3D', '..\\Plot3D\\Plot3D.csproj')], items=SKIA_NATIVE, netstandard=True)
+packages('src/Plot3D.Skia', PK_SKIA)
 
-csproj('Plot3D.Examples', 'examples/Plot3D.Examples', 'Library', OPENTK, core_sys,
+csproj('Plot3D.Examples', 'examples/Plot3D.Examples', 'Library', '', core_sys,
        [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj')])
-packages('examples/Plot3D.Examples', PK_OPENTK)
+packages('examples/Plot3D.Examples')
 
 csproj('Plot3D.Demo', 'demo/Plot3D.Demo', 'WinExe', OPENTK + '\n' + GLCONTROL + '\n' + SKIA,
        core_sys + ['System.Windows.Forms'],
@@ -159,14 +176,14 @@ csproj('Plot3D.Demo', 'demo/Plot3D.Demo', 'WinExe', OPENTK + '\n' + GLCONTROL + 
         ('Plot3D.OpenGL', '..\\..\\src\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
         ('Plot3D.Skia', '..\\..\\src\\Plot3D.Skia\\Plot3D.Skia.csproj'),
         ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')],
-       SKIA_IMPORTS)
+       netstandard=True)
 packages('demo/Plot3D.Demo', PK_OPENTK, PK_GLCONTROL, PK_SKIA)
-csproj('Plot3D.RenderTests', 'tests/Plot3D.RenderTests', 'Exe', OPENTK + '\n' + SKIA, core_sys,
+csproj('Plot3D.RenderTests', 'tests/Plot3D.RenderTests', 'Exe', SKIA, core_sys,
        [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj'),
         ('Plot3D.Skia', '..\\..\\src\\Plot3D.Skia\\Plot3D.Skia.csproj'),
         ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')],
-       SKIA_IMPORTS)
-packages('tests/Plot3D.RenderTests', PK_OPENTK, PK_SKIA)
+       netstandard=True)
+packages('tests/Plot3D.RenderTests', PK_SKIA)
 csproj('Plot3D.GLTests', 'tests/Plot3D.GLTests', 'Exe', '', core_sys,
        [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj'),
         ('Plot3D.OpenGL', '..\\..\\src\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
