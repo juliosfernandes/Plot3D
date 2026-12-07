@@ -9,6 +9,7 @@ Recipes on this page:
 - [Rotate with the left button](#interaction-left-button-rotates)
 - [Click to select](#interaction-click-to-select)
 - [Lock the rotation](#interaction-lock-rotation)
+- [Probe the surface from the XY plane](#interaction-xyprobe)
 - [Your own response: click to mark a point](#interaction-click-to-mark)
 - [Drag a vertex up and down](#interaction-vertex-z)
 - [Move objects](#interaction-move-objects)
@@ -97,6 +98,29 @@ RecipeInteractions.Configure(plot, input =>
     input.UserActionResponses.RemoveAll(r => r is MouseDragRotate);
     input.UserActionResponses.Add(new MouseDragPan(StandardMouseButtons.Left));   // pan with either button
 });
+```
+
+<a id="interaction-xyprobe"></a>
+
+## Probe the surface from the XY plane
+
+While the mouse is over the XY panel and not over the surface (a hit test comes back empty), a cross follows it on that plane, a dashed line rises to the surface, and the cross is projected onto the surface as two profiles. Elsewhere, nothing is drawn.
+
+<img src="../images/cookbook/interaction-xyprobe.png" alt="Probe the surface from the XY plane">
+
+<sub>[PNG](../images/cookbook/interaction-xyprobe.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.XYProbe`</sub>
+
+```cs
+Func<double, double, double> f = SampleData.Peaks;
+var surface = plot.Add.Function(f, -3, 3, -3, 3, 49, 49);
+surface.Opacity = 0.75f;                    // the vertical line and the cross show through the surface
+
+var probe = new XYProbe(plot, f);           // adds its (hidden) lines to the plot
+plot.Axes.SetLimits(-3, 3, -3, 3, -8, 9);   // after adding everything: fixed limits, never rescaled
+probe.MoveTo(plot, 0.6, -1.2);              // initial position (for this figure); the mouse moves it
+
+// In an app: formsPlot.UserInputProcessor.UserActionResponses.Insert(0, probe);
+RecipeInteractions.Add(plot, probe);
 ```
 
 <a id="interaction-click-to-mark"></a>

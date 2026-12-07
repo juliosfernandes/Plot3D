@@ -145,7 +145,7 @@ SDK-style and build with `dotnet build`.
 | | |
 |---|---|
 | [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
-| [**Cookbook**](docs/cookbook/README.md) | 80 recipes with code and figure, in 15 categories |
+| [**Cookbook**](docs/cookbook/README.md) | 81 recipes with code and figure, in 15 categories |
 | [Plottables](docs/plottables.md) | every built-in plottable and its properties |
 | [Colormaps and palettes](docs/colors.md) | 32 colormaps and 25 palettes (the same as ScottPlot), custom and reversed colormaps |
 | [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
@@ -161,7 +161,7 @@ SDK-style and build with `dotnet build`.
 ## Cookbook
 
 <!-- cookbook:begin -->
-80 recipes in 15 categories. Click a figure to see its code.
+81 recipes in 15 categories. Click a figure to see its code.
 
 **[Quickstart](docs/cookbook/quickstart.md)**
 
@@ -246,8 +246,8 @@ SDK-style and build with `dotnet build`.
 **[Mouse and keyboard](docs/cookbook/interaction.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-left-button-rotates"><img src="docs/images/cookbook/interaction-left-button-rotates.png" width="200" alt="Rotate with the left button"><br><sub>Rotate with the left button</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-click-to-select"><img src="docs/images/cookbook/interaction-click-to-select.png" width="200" alt="Click to select"><br><sub>Click to select</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-lock-rotation"><img src="docs/images/cookbook/interaction-lock-rotation.png" width="200" alt="Lock the rotation"><br><sub>Lock the rotation</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-click-to-mark"><img src="docs/images/cookbook/interaction-click-to-mark.png" width="200" alt="Your own response: click to mark a point"><br><sub>Your own response: click to mark a point</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-vertex-z"><img src="docs/images/cookbook/interaction-vertex-z.png" width="200" alt="Drag a vertex up and down"><br><sub>Drag a vertex up and down</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-move-objects"><img src="docs/images/cookbook/interaction-move-objects.png" width="200" alt="Move objects"><br><sub>Move objects</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-left-button-rotates"><img src="docs/images/cookbook/interaction-left-button-rotates.png" width="200" alt="Rotate with the left button"><br><sub>Rotate with the left button</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-click-to-select"><img src="docs/images/cookbook/interaction-click-to-select.png" width="200" alt="Click to select"><br><sub>Click to select</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-lock-rotation"><img src="docs/images/cookbook/interaction-lock-rotation.png" width="200" alt="Lock the rotation"><br><sub>Lock the rotation</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-xyprobe"><img src="docs/images/cookbook/interaction-xyprobe.png" width="200" alt="Probe the surface from the XY plane"><br><sub>Probe the surface from the XY plane</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-click-to-mark"><img src="docs/images/cookbook/interaction-click-to-mark.png" width="200" alt="Your own response: click to mark a point"><br><sub>Your own response: click to mark a point</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-vertex-z"><img src="docs/images/cookbook/interaction-vertex-z.png" width="200" alt="Drag a vertex up and down"><br><sub>Drag a vertex up and down</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/interaction.md#interaction-move-objects"><img src="docs/images/cookbook/interaction-move-objects.png" width="200" alt="Move objects"><br><sub>Move objects</sub></a></td></tr>
 </table>
 
 **[CFD and geometry](docs/cookbook/cfd.md)**

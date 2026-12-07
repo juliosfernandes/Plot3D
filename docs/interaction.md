@@ -91,7 +91,7 @@ public class MyResponse : IUserActionResponse
 `Execute` returns `NoActionRequired` (not handled, keep going), `Refresh` (handled, redraw) or `RefreshPrimary`
 (handled, and send me every action until I return something else). The
 [Mouse and keyboard recipes](cookbook/interaction.md) show complete examples: remapping, selection, locking the
-rotation, clicking to mark points, and dragging data.
+rotation, clicking to mark points, probing the surface from the XY plane, and dragging data.
 
 ## Dragging data
 

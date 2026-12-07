@@ -2,7 +2,7 @@
 
 # Cookbook
 
-80 recipes in 15 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+81 recipes in 15 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
@@ -108,7 +108,8 @@
 
 <table>
 <tr><td align="center" valign="top"><a href="interaction.md#interaction-left-button-rotates"><img src="../images/cookbook/interaction-left-button-rotates.png" width="250" alt="Rotate with the left button"><br><sub>Rotate with the left button</sub></a></td><td align="center" valign="top"><a href="interaction.md#interaction-click-to-select"><img src="../images/cookbook/interaction-click-to-select.png" width="250" alt="Click to select"><br><sub>Click to select</sub></a></td><td align="center" valign="top"><a href="interaction.md#interaction-lock-rotation"><img src="../images/cookbook/interaction-lock-rotation.png" width="250" alt="Lock the rotation"><br><sub>Lock the rotation</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="interaction.md#interaction-click-to-mark"><img src="../images/cookbook/interaction-click-to-mark.png" width="250" alt="Your own response: click to mark a point"><br><sub>Your own response: click to mark a point</sub></a></td><td align="center" valign="top"><a href="interaction.md#interaction-vertex-z"><img src="../images/cookbook/interaction-vertex-z.png" width="250" alt="Drag a vertex up and down"><br><sub>Drag a vertex up and down</sub></a></td><td align="center" valign="top"><a href="interaction.md#interaction-move-objects"><img src="../images/cookbook/interaction-move-objects.png" width="250" alt="Move objects"><br><sub>Move objects</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="interaction.md#interaction-xyprobe"><img src="../images/cookbook/interaction-xyprobe.png" width="250" alt="Probe the surface from the XY plane"><br><sub>Probe the surface from the XY plane</sub></a></td><td align="center" valign="top"><a href="interaction.md#interaction-click-to-mark"><img src="../images/cookbook/interaction-click-to-mark.png" width="250" alt="Your own response: click to mark a point"><br><sub>Your own response: click to mark a point</sub></a></td><td align="center" valign="top"><a href="interaction.md#interaction-vertex-z"><img src="../images/cookbook/interaction-vertex-z.png" width="250" alt="Drag a vertex up and down"><br><sub>Drag a vertex up and down</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="interaction.md#interaction-move-objects"><img src="../images/cookbook/interaction-move-objects.png" width="250" alt="Move objects"><br><sub>Move objects</sub></a></td></tr>
 </table>
 
 ## [CFD and geometry](cfd.md)
