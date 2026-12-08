@@ -103,8 +103,12 @@ with sync_playwright() as p:
     boxes = m.query_selector_all('.p3i-row input[type=checkbox]')
     if boxes:
         boxes[0].click()
-        m.wait_for_timeout(800)
-        changed = m.query_selector('.plot-wrap').screenshot() != before
+        changed = False
+        for _ in range(10):   # the repaint can take a while on a slow runner
+            m.wait_for_timeout(400)
+            if m.query_selector('.plot-wrap').screenshot() != before:
+                changed = True
+                break
         print('inspector checkbox changed the view:', changed)
         if not changed:
             errors.append('inspector edit did not change the view')
