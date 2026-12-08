@@ -47,6 +47,7 @@ namespace Plot3D.RenderTests
             SkiaTextIsDrawn(outDir);
             ZoomAtKeepsThePixel();
             SeamNormalsAreShared();
+            BackPanesDependOnlyOnOctant();
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -966,6 +967,39 @@ namespace Plot3D.RenderTests
             public PixelSize MeasureText(string text, float fontSizePx) { return new PixelSize((int)(text.Length * fontSizePx * 0.5f), (int)fontSizePx); }
             public void DrawTextInFrame(string text, TextFrame frame, Color color, Alignment alignment, DepthMode depth) { }
             public void Dispose() { }
+        }
+
+        /// <summary>
+        /// The panes and grids drawn at the back of the box depend only on the camera's octant (azimuth and
+        /// elevation), not on where the eye is: a big pan or a close perspective eye must not swap them.
+        /// </summary>
+        private static void BackPanesDependOnlyOnOctant()
+        {
+            int changed = 0;
+            foreach (float az in new[] { -60f, 30f, 120f, 210f })
+                foreach (float el in new[] { 25f, -25f })
+                {
+                    var plot = new Plot();
+                    plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 20, 20);
+                    plot.Camera.Azimuth = az;
+                    plot.Camera.Elevation = el;
+                    plot.AutoZoom();
+                    string reference = BackPanes(plot);
+                    plot.PanBy(500, 350);
+                    string panned = BackPanes(plot);
+                    plot.Camera.Orthographic = false;
+                    plot.Camera.Distance = plot.Camera.MinDistance * 4;
+                    string close = BackPanes(plot);
+                    if (panned != reference || close != reference) changed++;
+                }
+            Check("back panes", "depend only on the camera octant (pan and a close perspective eye change nothing)", changed == 0);
+        }
+
+        private static string BackPanes(Plot plot)
+        {
+            plot.RenderScreen(new SvgBackend(), 800, 600);
+            AxesLayout layout = AxesLayout.Compute(plot.Axes.Primary);
+            return layout.BackX + "," + layout.BackY + "," + layout.BackZ;
         }
 
         /// <summary>
