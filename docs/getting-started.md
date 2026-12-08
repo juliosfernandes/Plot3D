@@ -66,6 +66,9 @@ public class MainForm : Form
 - `new FormsPlot3D(8)` sets the number of MSAA samples (default 8).
 - `formsPlot.Reset(newPlot)` replaces the whole plot (the old one releases its GPU resources).
 - After changing a plottable's data, call `Invalidate()` on it and then `formsPlot.Refresh()`.
+- The control survives having its handle recreated (moved to another parent, a splitter layout rebuilt): it starts a new
+  OpenGL backend for the new context and uploads everything again. A frame that fails does not disable the control;
+  its exception is in `formsPlot.LastRenderError`.
 
 <img src="images/cookbook/quickstart-surface-from-function.png" width="480" alt="Surface from a function">
 
