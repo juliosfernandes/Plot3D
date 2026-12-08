@@ -21,7 +21,7 @@ are a plain list of *responses* that you can remap, extend, replace or switch of
 
 ## Changing the interactions
 
-Each control has a `UserInputProcessor` (`formsPlot.UserInputProcessor`, `avaPlot.UserInputProcessor`, or
+Each control has a `UserInputProcessor` (`controlPlot.UserInputProcessor`, `avaPlot.UserInputProcessor`, or
 `((IPlotControl3D)plotView).UserInputProcessor` in Blazor). Its `UserActionResponses` list holds the responses above;
 change it however you like, at any time.
 
@@ -29,7 +29,7 @@ change it however you like, at any time.
 using Plot3D.Interactivity;
 using Plot3D.Interactivity.UserActionResponses;
 
-var responses = formsPlot.UserInputProcessor.UserActionResponses;
+var responses = controlPlot.UserInputProcessor.UserActionResponses;
 
 // remap: rotate with the left button instead of the right one
 responses.RemoveAll(r => r is MouseDragRotate);
@@ -43,8 +43,8 @@ responses.Add(new MouseDragZoom(StandardMouseButtons.Right));
 // remove: a view that must never tilt
 responses.RemoveAll(r => r is MouseDragRotate);
 
-formsPlot.UserInputProcessor.RestoreDefaults();   // back to the defaults
-formsPlot.UserInputProcessor.Disable();           // no interaction at all (Enable() turns it back on)
+controlPlot.UserInputProcessor.RestoreDefaults();   // back to the defaults
+controlPlot.UserInputProcessor.Disable();           // no interaction at all (Enable() turns it back on)
 ```
 
 **Order matters.** Every action goes through the list from the top. The first response that claims it (returns
@@ -134,7 +134,7 @@ public ResponseInfo Execute(Plot plot, IUserAction action, KeyboardState keys)
     return ResponseInfo.RefreshPrimary;
 }
 
-formsPlot.UserInputProcessor.UserActionResponses.Insert(0, new MyDragResponse(surface));   // first in line
+controlPlot.UserInputProcessor.UserActionResponses.Insert(0, new MyDragResponse(surface));   // first in line
 ```
 
 To keep the grabbed point under the cursor, solve for the new data position with `plot.TryGetPixel`: project the point
@@ -196,7 +196,7 @@ plottables can highlight what is under the mouse with `IsHighlightEnabled`, `Hig
 sphere.IsHighlightEnabled = true;                     // outlines the quad under the mouse
 helix.IsHighlightEnabled = true;
 helix.HighlightTarget = HighlightTarget.Plottable;    // highlights the whole line
-var hover = formsPlot.UserInputProcessor.UserActionResponses.OfType<MouseMoveHover>().First();
+var hover = controlPlot.UserInputProcessor.UserActionResponses.OfType<MouseMoveHover>().First();
 hover.Filter = p => p is ParametricSurface3D;         // only some plottables take part
 plot.HoverChanged += (s, e) => status.Text = e.Current?.ToString() ?? "";
 ```

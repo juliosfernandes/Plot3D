@@ -43,10 +43,10 @@ WinForms, Avalonia, the browser or a console app.
 ## Minimal example
 
 ```csharp
-var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };   // WinForms control (OpenGL)
-Controls.Add(formsPlot);
+var controlPlot = new ControlPlot3D { Dock = DockStyle.Fill };   // WinForms control (OpenGL)
+Controls.Add(controlPlot);
 
-Plot plot = formsPlot.Plot;
+Plot plot = controlPlot.Plot;
 var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3);
 plot.Add.Colorbar(surface, "z");
 plot.Axes.ApplyStyle(AxesStyle.Matlab);

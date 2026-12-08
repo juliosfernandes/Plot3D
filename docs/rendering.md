@@ -55,7 +55,7 @@ A surface that cuts through *itself* is not split, so its depth order can still 
 
 | | OpenGL | SVG / Skia |
 |---|---|---|
-| Faces and lines | MSAA (`new FormsPlot3D(samples)`, default 8; 4× in Avalonia) | the 2D engine's antialiasing |
+| Faces and lines | MSAA (`new ControlPlot3D(samples)`, default 8; 4× in Avalonia) | the 2D engine's antialiasing |
 | Translucent faces | MSAA | PNGs render at 2× and are downscaled |
 | Markers and text | smoothed in the shader | vector shapes and native text |
 
@@ -90,4 +90,4 @@ installed and falls back to the embedded Liberation Sans otherwise (containers, 
 
 - Vertices go to the GPU as `float` in data coordinates, so data with a large offset (1e6 ± 1) loses precision.
   Subtract the offset before plotting.
-- There is no native WPF control yet; use `FormsPlot3D` in a `WindowsFormsHost`.
+- There is no native WPF control yet; use `ControlPlot3D` in a `WindowsFormsHost`.

@@ -16,7 +16,7 @@ Plot3D builds two ways from the same source files:
 |---|---|
 | `Plot3D` (core) | none (`System.Numerics.Vectors` on .NET Framework) |
 | `Plot3D.OpenGL` | none: its own OpenGL bindings; needs an OpenGL 3.3 core or OpenGL ES 3.0 context from the host |
-| `Plot3D.WinForms` | OpenTK 3.3.3 and OpenTK.GLControl 3.3.3 (only to create the GL context) |
+| `Plot3D.WinForms` | OpenTK 3.3.3 and OpenTK.GLControl 3.3.3, used privately to create the GL context: your project does not reference them, their DLLs just have to be next to the executable (a project reference to `Plot3D.WinForms` copies them) |
 | `Plot3D.Skia` | SkiaSharp 2.88.9 (+ `SkiaSharp.NativeAssets.Linux` on Linux) |
 | `Plot3D.Avalonia` | Avalonia 11.2 |
 | `Plot3D.Blazor` | SkiaSharp.Views.Blazor 2.88.9 |
@@ -49,12 +49,12 @@ using Plot3D.WinForms;
 
 public class MainForm : Form
 {
-    private readonly FormsPlot3D formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
+    private readonly ControlPlot3D controlPlot = new ControlPlot3D { Dock = DockStyle.Fill };
 
     public MainForm()
     {
-        Controls.Add(formsPlot);
-        Plot plot = formsPlot.Plot;
+        Controls.Add(controlPlot);
+        Plot plot = controlPlot.Plot;
 
         var surface = plot.Add.Function((x, y) => Math.Exp(-(x * x + y * y)), -2, 2, -2, 2, 50, 50);
         surface.ShowEdges = true;
@@ -63,12 +63,12 @@ public class MainForm : Form
 }
 ```
 
-- `new FormsPlot3D(8)` sets the number of MSAA samples (default 8).
-- `formsPlot.Reset(newPlot)` replaces the whole plot (the old one releases its GPU resources).
-- After changing a plottable's data, call `Invalidate()` on it and then `formsPlot.Refresh()`.
+- `new ControlPlot3D(8)` sets the number of MSAA samples (default 8).
+- `controlPlot.Reset(newPlot)` replaces the whole plot (the old one releases its GPU resources).
+- After changing a plottable's data, call `Invalidate()` on it and then `controlPlot.Refresh()`.
 - The control survives having its handle recreated (moved to another parent, a splitter layout rebuilt): it starts a new
   OpenGL backend for the new context and uploads everything again. A frame that fails does not disable the control;
-  its exception is in `formsPlot.LastRenderError`.
+  its exception is in `controlPlot.LastRenderError`.
 
 <img src="images/cookbook/quickstart-surface-from-function.png" width="480" alt="Surface from a function">
 

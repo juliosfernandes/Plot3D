@@ -21,7 +21,7 @@ for new platforms). Plot3D's design follows ScottPlot 5, so most concepts carry 
 | `IHasLine`, `IHasMarker`, `IHasLegendText`, `IHasColormap` | the same + `IHasColorAxis` (colorbar source) |
 | `LineStyle`, `MarkerStyle`, `LegendItem`, `Legend` | the same (+ `LinePattern`) |
 | `IRenderAction`, `RenderPack`, `RenderManager` | the same |
-| `IPlotControl` | `IPlotControl3D` (`FormsPlot3D`, `AvaPlot3D`) |
+| `IPlotControl` | `IPlotControl3D` (`ControlPlot3D`, `AvaPlot3D`) |
 | `UserInputProcessor`, `IUserAction`, `IUserActionResponse`, `ResponseInfo` | the same |
 | `IGetNearest` | `IHitTestable` (+ `ISelectable`, `IOccluder`) |
 | `DataRect` (frame pixels) | `SceneTransform` (camera + frame viewport) |
@@ -36,7 +36,7 @@ the orientation gizmo.
 Plot3D            net461 + netstandard2.0   core + SVG, no platform dependencies
 Plot3D.Skia       net461 + netstandard2.0   PNG/JPEG/PDF and software drawing for interactive hosts
 Plot3D.OpenGL     net461 + netstandard2.0   window-independent GPU backend (GL 3.3 core / GLES 3 / WebGL2), own bindings
-Plot3D.WinForms   net461                    FormsPlot3D (OpenTK's GLControl only creates the context)
+Plot3D.WinForms   net461                    ControlPlot3D: a UserControl with a private OpenTK GLControl for the context
 Plot3D.Avalonia   netstandard2.0            AvaPlot3D: OpenGlControlBase (GPU) or Skia drawing
 Plot3D.Blazor     net8.0                    <Plot3DView>: Skia on WebGL or the CPU; <PlotInspector>
 ```

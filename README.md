@@ -73,9 +73,9 @@ plot.SavePdf("plot.pdf", 1000, 750);   // Plot3D.Skia, vector
 **WinForms** (`Plot3D.WinForms`, OpenGL):
 
 ```csharp
-var formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
-Controls.Add(formsPlot);
-formsPlot.Plot.Add.Function((x, y) => Math.Exp(-(x * x + y * y)), -2, 2, -2, 2, 50, 50);
+var controlPlot = new ControlPlot3D { Dock = DockStyle.Fill };
+Controls.Add(controlPlot);
+controlPlot.Plot.Add.Function((x, y) => Math.Exp(-(x * x + y * y)), -2, 2, -2, 2, 50, 50);
 ```
 
 **Avalonia** (`Plot3D.Avalonia`; OpenGL with automatic Skia fallback):
@@ -134,7 +134,7 @@ And as examples of custom plottables: `Quiver3D` (vector fields, with arrows siz
 | `Plot3D` | net461, netstandard2.0 | nothing | the plot model, every plottable, interaction, SVG export |
 | `Plot3D.Skia` | net461, netstandard2.0 | SkiaSharp 2.88 | PNG, JPEG, PDF |
 | `Plot3D.OpenGL` | net461, netstandard2.0 | nothing (own GL bindings) | GPU backend: OpenGL 3.3 core or ES 3.0 / WebGL2 |
-| `Plot3D.WinForms` | net461 | OpenTK.GLControl 3.3 | `FormsPlot3D` control |
+| `Plot3D.WinForms` | net461 | OpenTK.GLControl 3.3 (private) | `ControlPlot3D` control |
 | `Plot3D.Avalonia` | netstandard2.0 | Avalonia 11 | `AvaPlot3D` control (Windows, Linux, macOS) |
 | `Plot3D.Blazor` | net8.0 | SkiaSharp.Views.Blazor | `<Plot3DView>` component and `<PlotInspector>` |
 
@@ -279,7 +279,7 @@ SDK-style and build with `dotnet build`.
 src/Plot3D                core: Plot, plottables, axes, render actions, interaction, SVG (no dependencies)
 src/Plot3D.Skia           PNG / JPEG / PDF with SkiaSharp
 src/Plot3D.OpenGL         GPU backend (OpenGL 3.3 core / ES 3.0), window-independent
-src/Plot3D.WinForms       FormsPlot3D control
+src/Plot3D.WinForms       ControlPlot3D control
 src/Plot3D.Avalonia       AvaPlot3D control
 src/Plot3D.Blazor         <Plot3DView> and <PlotInspector> components
 examples/Plot3D.Examples  cookbook recipes, Quiver3D, Bubble3D, Utah teapot

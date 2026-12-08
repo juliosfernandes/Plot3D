@@ -10,7 +10,7 @@ namespace Plot3D.Demo
 {
     public class MainForm : Form
     {
-        private readonly FormsPlot3D formsPlot;
+        private readonly ControlPlot3D controlPlot;
         private readonly ToolStripStatusLabel statusLabel;
         private readonly TreeView recipes = new TreeView { Dock = DockStyle.Fill, HideSelection = false };
         private readonly PlotInspectorPanel inspector = new PlotInspectorPanel { Dock = DockStyle.Fill };
@@ -21,13 +21,13 @@ namespace Plot3D.Demo
             Width = 1500;
             Height = 900;
 
-            formsPlot = new FormsPlot3D { Dock = DockStyle.Fill };
+            controlPlot = new ControlPlot3D { Dock = DockStyle.Fill };
 
             var menu = new MenuStrip();
             var export = new ToolStripMenuItem("Export");
-            export.DropDownItems.Add("SVG (vector, no dependencies)...", null, (s, e) => Export("SVG|*.svg", p => formsPlot.Plot.SaveSvg(p, ClientSize.Width, ClientSize.Height)));
-            export.DropDownItems.Add("PNG (Skia)...", null, (s, e) => Export("PNG|*.png", p => formsPlot.Plot.SavePng(p, ClientSize.Width, ClientSize.Height)));
-            export.DropDownItems.Add("PDF (Skia)...", null, (s, e) => Export("PDF|*.pdf", p => formsPlot.Plot.SavePdf(p, ClientSize.Width, ClientSize.Height)));
+            export.DropDownItems.Add("SVG (vector, no dependencies)...", null, (s, e) => Export("SVG|*.svg", p => controlPlot.Plot.SaveSvg(p, ClientSize.Width, ClientSize.Height)));
+            export.DropDownItems.Add("PNG (Skia)...", null, (s, e) => Export("PNG|*.png", p => controlPlot.Plot.SavePng(p, ClientSize.Width, ClientSize.Height)));
+            export.DropDownItems.Add("PDF (Skia)...", null, (s, e) => Export("PDF|*.pdf", p => controlPlot.Plot.SavePdf(p, ClientSize.Width, ClientSize.Height)));
             menu.Items.Add(export);
 
             // every cookbook recipe (the same code shown in docs/cookbook), grouped by category
@@ -72,12 +72,12 @@ namespace Plot3D.Demo
             };
             inspector.Changed += (s, edited) =>
             {
-                if (edited is ExpressionSurface3D) formsPlot.Plot.Axes.AutoScale();   // a new function has another range
-                formsPlot.Refresh();
+                if (edited is ExpressionSurface3D) controlPlot.Plot.Axes.AutoScale();   // a new function has another range
+                controlPlot.Refresh();
             };
 
             var right = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel2 };
-            right.Panel1.Controls.Add(formsPlot);
+            right.Panel1.Controls.Add(controlPlot);
             right.Panel2.Controls.Add(inspector);
             var main = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 };
             main.Panel1.Controls.Add(recipes);
@@ -99,13 +99,13 @@ namespace Plot3D.Demo
         /// <summary>Shows a new plot in the control (input state is reset) and hooks the status bar to it.</summary>
         private void Load(Plot plot, string title)
         {
-            formsPlot.Reset(plot);
-            Plot3D.Examples.Recipes.RecipeInteractions.Apply(plot, formsPlot.UserInputProcessor);   // recipes that drag data
+            controlPlot.Reset(plot);
+            Plot3D.Examples.Recipes.RecipeInteractions.Apply(plot, controlPlot.UserInputProcessor);   // recipes that drag data
             inspector.Plot = plot;
             plot.SelectionChanged += OnSelectionChanged;
             plot.HoverChanged += (s, e) => statusLabel.Text = e.Current == null ? "" : "Under the mouse: " + e.Current;
             Text = "Plot3D demo — " + title;
-            formsPlot.Invalidate();
+            controlPlot.Invalidate();
         }
 
         private static Plot CreateInteractiveDemo()
@@ -176,7 +176,7 @@ namespace Plot3D.Demo
                     MessageBox.Show(this, ex.Message, "Export failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
-            formsPlot.Invalidate();
+            controlPlot.Invalidate();
         }
 
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
