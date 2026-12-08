@@ -50,6 +50,7 @@ namespace Plot3D.RenderTests
             BackPanesDependOnlyOnOctant();
             AutoPlotDetection();
             RotationSnaps();
+            TranslucentColorsAreTransparent();
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -1005,6 +1006,23 @@ namespace Plot3D.RenderTests
         }
 
         /// <summary>With Camera.Snap, a rotation drag lands on multiples of SnapAngle; without it, rotation is free.</summary>
+        private static void TranslucentColorsAreTransparent()
+        {
+            var plot = new Plot();
+            var surface = plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 20, 20);
+            var control = new TestControl { Plot = plot };
+            control.Refresh();
+            Check("translucent colors", "opaque colors and Opacity 1: opaque", !surface.IsTransparent);
+
+            surface.SolidColor = new Color(30, 120, 200, 128);
+            control.Refresh();
+            Check("translucent colors", "solid color with alpha: transparent (sorted, no depth writes)", surface.IsTransparent);
+
+            surface.SolidColor = new Color(30, 120, 200);
+            control.Refresh();
+            Check("translucent colors", "back to an opaque color: opaque", !surface.IsTransparent);
+        }
+
         private static void RotationSnaps()
         {
             var control = new TestControl { Plot = new Plot() };

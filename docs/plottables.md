@@ -26,7 +26,7 @@ A regular grid in X and Y (spacing can be non-uniform). NaN values leave holes.
 |---|---|
 | `Colormap`, `ColormapRange` | color by height through any [colormap](colors.md); optional fixed range |
 | `SolidColor` | a single color (ignores the colormap) |
-| `Opacity` | below 1 enables transparency sorting |
+| `Opacity` | below 1 makes the surface transparent. A color with alpha below 255 (`SolidColor`, a colormap or vertex colors) does too, with no extra setting |
 | `Ambient`, `IsLit` | ambient light (0–1) and lighting on/off (see [Lighting](lighting.md)) |
 | `ShowEdges`, `EdgeLineStyle` | quad edges (width in pixels) |
 | `ShowMarkers(shape, size)`, `MarkerEvery`, `MarkersUseColormap` | markers on the nodes (size in pixels) |

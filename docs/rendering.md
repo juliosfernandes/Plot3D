@@ -40,8 +40,9 @@ vector 3D output, and what Plot3D does about them:
   their real in-front/behind relation, so the cut is clean instead of jagged. Only scenes with more than one surface
   pay for this; for two 200×200 meshes it costs a few hundred milliseconds per export. Turn it off with
   `new SvgBackend { ResolveIntersections = false }` and `plot.Render(backend, w, h)` if you need speed over accuracy.
-- **Transparency.** Transparent surfaces are drawn after opaque ones and sorted back to front, so overlaps darken
-  consistently, as in MATLAB.
+- **Transparency.** A surface is transparent when its `Opacity` is below 1 or any of its colors has alpha below 255.
+  Transparent surfaces are drawn after opaque ones and sorted back to front, so they look the same from every side and
+  overlaps darken consistently, as in MATLAB.
 - **Seams.** Neighboring opaque triangles are drawn so that no hairline gaps show between them.
 
 <table><tr>
