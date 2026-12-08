@@ -88,4 +88,4 @@ plot.Legend.IsVisible = true;
 
 ---
 
-← [Triangle meshes](trisurface.md) · [Cookbook index](README.md) · [Axes, ticks and grids](axes.md) →
+← [Triangle meshes](trisurface.md) · [Cookbook index](README.md) · [Points: grid, Delaunay or line](auto.md) →

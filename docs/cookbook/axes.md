@@ -182,4 +182,4 @@ plot.Axes.Frameless();
 
 ---
 
-← [Points and lines](scatter.md) · [Cookbook index](README.md) · [Camera and views](camera.md) →
+← [Points: grid, Delaunay or line](auto.md) · [Cookbook index](README.md) · [Camera and views](camera.md) →

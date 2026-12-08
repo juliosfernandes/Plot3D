@@ -3,7 +3,7 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(11, "colors", "Colormaps and palettes", "The 32 colormaps and 25 palettes of ScottPlot 5, reversed and custom colormaps, and choosing the colors new plottables get.")]
+    [CookbookCategory(12, "colors", "Colormaps and palettes", "The 32 colormaps and 25 palettes of ScottPlot 5, reversed and custom colormaps, and choosing the colors new plottables get.")]
     public static class ColorsAndPalettes
     {
         [Recipe("Sequential colormaps", "Low to high in one direction: the right choice for most data. Viridis (the default), Plasma, Inferno and Magma are perceptually uniform; the others come from cmocean.")]

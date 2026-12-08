@@ -119,6 +119,7 @@ for (int frame = 0; frame < 72; frame++)
 | `ExpressionSurface3D` | `Add.Expression` | z = f(x, y) typed as text (`"sinc(sqrt(x^2 + y^2))"`), editable at run time |
 | `ParametricSurface3D` | `Add.ParametricSurface`, `Add.Sphere` | surfaces that fold and close: spheres, tori, wings, bodies, colored by any scalar |
 | `TriSurface3D` | `Add.TriSurface` | scattered points (Delaunay) or any triangle mesh |
+| `AutoPlot3D` | `Add.Auto` | plain (x, y, z) points: draws a grid surface, a Delaunay surface or a line, whichever fits |
 | `Scatter3D` | `Add.Scatter`, `ScatterLine`, `ScatterPoints` | lines and pixel-sized markers, colored by a colormap |
 | `Colorbar`, `Annotation`, `Text3D`, `PlaneText3D` | `Add.Colorbar`, `Add.Annotation`, `Add.Text`, `Add.PlaneText` | colorbars, titles, labels on points, text lying on planes |
 
@@ -145,7 +146,7 @@ SDK-style and build with `dotnet build`.
 | | |
 |---|---|
 | [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
-| [**Cookbook**](docs/cookbook/README.md) | 81 recipes with code and figure, in 15 categories |
+| [**Cookbook**](docs/cookbook/README.md) | 85 recipes with code and figure, in 16 categories |
 | [Plottables](docs/plottables.md) | every built-in plottable and its properties |
 | [Colormaps and palettes](docs/colors.md) | 32 colormaps and 25 palettes (the same as ScottPlot), custom and reversed colormaps |
 | [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
@@ -161,7 +162,7 @@ SDK-style and build with `dotnet build`.
 ## Cookbook
 
 <!-- cookbook:begin -->
-81 recipes in 15 categories. Click a figure to see its code.
+85 recipes in 16 categories. Click a figure to see its code.
 
 **[Quickstart](docs/cookbook/quickstart.md)**
 
@@ -193,6 +194,12 @@ SDK-style and build with `dotnet build`.
 
 <table>
 <tr><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-marker-shapes"><img src="docs/images/cookbook/scatter-marker-shapes.png" width="200" alt="Marker shapes"><br><sub>Marker shapes</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-lorenz"><img src="docs/images/cookbook/scatter-lorenz.png" width="200" alt="Line colored by time: the Lorenz attractor"><br><sub>Line colored by time: the Lorenz attractor</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/scatter.md#scatter-two-clusters"><img src="docs/images/cookbook/scatter-two-clusters.png" width="200" alt="Two clouds with a legend"><br><sub>Two clouds with a legend</sub></a></td></tr>
+</table>
+
+**[Points: grid, Delaunay or line](docs/cookbook/auto.md)**
+
+<table>
+<tr><td align="center" valign="top"><a href="docs/cookbook/auto.md#auto-grid"><img src="docs/images/cookbook/auto-grid.png" width="200" alt="Points that form a grid"><br><sub>Points that form a grid</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/auto.md#auto-scattered"><img src="docs/images/cookbook/auto-scattered.png" width="200" alt="Scattered measurements"><br><sub>Scattered measurements</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/auto.md#auto-incomplete-grid"><img src="docs/images/cookbook/auto-incomplete-grid.png" width="200" alt="A grid with missing points"><br><sub>A grid with missing points</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/auto.md#auto-trajectory"><img src="docs/images/cookbook/auto-trajectory.png" width="200" alt="A trajectory"><br><sub>A trajectory</sub></a></td></tr>
 </table>
 
 **[Axes, ticks and grids](docs/cookbook/axes.md)**

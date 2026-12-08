@@ -48,6 +48,7 @@ namespace Plot3D.RenderTests
             ZoomAtKeepsThePixel();
             SeamNormalsAreShared();
             BackPanesDependOnlyOnOctant();
+            AutoPlotDetection();
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -993,6 +994,49 @@ namespace Plot3D.RenderTests
                     if (panned != reference || close != reference) changed++;
                 }
             Check("back panes", "depend only on the camera octant (pan and a close perspective eye change nothing)", changed == 0);
+        }
+
+        /// <summary>AutoPlot3D picks grid, Delaunay or line from the layout of the points.</summary>
+        private static void AutoPlotDetection()
+        {
+            Func<double, double, double> f = Plot3D.Examples.SampleData.Peaks;
+            var rand = new Random(2);
+            var gx = new List<double>(); var gy = new List<double>(); var gz = new List<double>();
+            for (int i = 0; i < 30; i++)
+                for (int j = 0; j < 25; j++)
+                {
+                    double x = -3 + 6.0 * i / 29, y = -2 + 5.0 * j / 24;
+                    gx.Add(x); gy.Add(y); gz.Add(f(x, y));
+                }
+            int[] order = Enumerable.Range(0, gx.Count).OrderBy(_ => rand.Next()).ToArray();
+            Expect("shuffled grid", order.Select(k => gx[k]), order.Select(k => gy[k]), order.Select(k => gz[k]), AutoPlotKind.Grid);
+            Expect("grid missing a point (row order)", gx.Skip(1), gy.Skip(1), gz.Skip(1), AutoPlotKind.Delaunay);
+
+            var sx = Enumerable.Range(0, 500).Select(_ => -3 + 6 * rand.NextDouble()).ToArray();
+            var sy = Enumerable.Range(0, 500).Select(_ => -3 + 6 * rand.NextDouble()).ToArray();
+            Expect("scattered samples", sx, sy, sx.Select((x, k) => f(x, sy[k])), AutoPlotKind.Delaunay);
+
+            var t = Enumerable.Range(0, 400).Select(k => k * 0.1).ToArray();
+            Expect("helix", t.Select(Math.Cos), t.Select(Math.Sin), t.Select(v => v * 0.2), AutoPlotKind.ScatterLine);
+
+            var lx = new List<double>(); var ly = new List<double>(); var lz = new List<double>();
+            double a = 1, b = 1, c = 1;
+            for (int k = 0; k < 3000; k++)
+            {
+                double dx = 10 * (b - a), dy = a * (28 - c) - b, dz = a * b - 8.0 / 3 * c;
+                a += 0.005 * dx; b += 0.005 * dy; c += 0.005 * dz;
+                lx.Add(a); ly.Add(b); lz.Add(c);
+            }
+            Expect("Lorenz attractor", lx, ly, lz, AutoPlotKind.ScatterLine);
+        }
+
+        private static void Expect(string name, IEnumerable<double> xs, IEnumerable<double> ys, IEnumerable<double> zs, AutoPlotKind expected)
+        {
+            string reason;
+            AutoPlot3D.Grid grid;
+            AutoPlotKind kind = AutoPlot3D.Detect(xs.ToArray(), ys.ToArray(), zs.ToArray(), out reason, out grid);
+            Console.WriteLine("auto plot, {0}: {1} ({2})", name, kind, reason);
+            Check("auto plot", name + " is drawn as " + expected, kind == expected);
         }
 
         private static string BackPanes(Plot plot)

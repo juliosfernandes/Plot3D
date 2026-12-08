@@ -2,13 +2,14 @@
 
 # Cookbook
 
-81 recipes in 15 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+85 recipes in 16 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
 - [Parametric surfaces](parametric.md) — ParametricSurface3D: a (u, v) grid mapped to (x, y, z) that can fold and close. Spheres, tori, surfaces of revolution, and real-world objects.
 - [Triangle meshes](trisurface.md) — TriSurface3D: scattered points triangulated by Delaunay, or explicit triangles.
 - [Points and lines](scatter.md) — Scatter3D: screen-pixel markers (ScottPlot shapes), lines, and colormap colors.
+- [Points: grid, Delaunay or line](auto.md) — AutoPlot3D takes plain (x, y, z) points and decides how to draw them: a grid surface, a Delaunay surface or a line. Kind says which, Reason says why.
 - [Axes, ticks and grids](axes.md) — MATLAB and matplotlib styles, tick direction and length, minor ticks, major and minor grids, box, limits, equal scale, and hidden axes.
 - [Camera and views](camera.md) — Preset views, octants, orthographic (default) or perspective projection, fill the window or a cubic box.
 - [Lighting](lighting.md) — One directional light (plot.Lighting) attached to the camera or fixed in the scene, per-surface ambient light, and unlit surfaces.
@@ -52,6 +53,13 @@
 
 <table>
 <tr><td align="center" valign="top"><a href="scatter.md#scatter-marker-shapes"><img src="../images/cookbook/scatter-marker-shapes.png" width="250" alt="Marker shapes"><br><sub>Marker shapes</sub></a></td><td align="center" valign="top"><a href="scatter.md#scatter-lorenz"><img src="../images/cookbook/scatter-lorenz.png" width="250" alt="Line colored by time: the Lorenz attractor"><br><sub>Line colored by time: the Lorenz attractor</sub></a></td><td align="center" valign="top"><a href="scatter.md#scatter-two-clusters"><img src="../images/cookbook/scatter-two-clusters.png" width="250" alt="Two clouds with a legend"><br><sub>Two clouds with a legend</sub></a></td></tr>
+</table>
+
+## [Points: grid, Delaunay or line](auto.md)
+
+<table>
+<tr><td align="center" valign="top"><a href="auto.md#auto-grid"><img src="../images/cookbook/auto-grid.png" width="250" alt="Points that form a grid"><br><sub>Points that form a grid</sub></a></td><td align="center" valign="top"><a href="auto.md#auto-scattered"><img src="../images/cookbook/auto-scattered.png" width="250" alt="Scattered measurements"><br><sub>Scattered measurements</sub></a></td><td align="center" valign="top"><a href="auto.md#auto-incomplete-grid"><img src="../images/cookbook/auto-incomplete-grid.png" width="250" alt="A grid with missing points"><br><sub>A grid with missing points</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="auto.md#auto-trajectory"><img src="../images/cookbook/auto-trajectory.png" width="250" alt="A trajectory"><br><sub>A trajectory</sub></a></td></tr>
 </table>
 
 ## [Axes, ticks and grids](axes.md)

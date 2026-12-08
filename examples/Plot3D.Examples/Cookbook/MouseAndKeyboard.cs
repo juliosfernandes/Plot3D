@@ -8,7 +8,7 @@ using Plot3D.Plottables;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(13, "interaction", "Mouse and keyboard", "The default mouse bindings are only a starting list: remap buttons, add selection, lock rotation, or write your own responses, such as dragging data. Each recipe shows the code to run on your control's UserInputProcessor; try them in the demos.")]
+    [CookbookCategory(14, "interaction", "Mouse and keyboard", "The default mouse bindings are only a starting list: remap buttons, add selection, lock rotation, or write your own responses, such as dragging data. Each recipe shows the code to run on your control's UserInputProcessor; try them in the demos.")]
     public static class MouseAndKeyboard
     {
         [Recipe("Rotate with the left button", "Remap the defaults (right drag rotates, middle drag pans) to left drag rotates, right drag zooms and double-click autoscales, as in ScottPlot and MATLAB.")]

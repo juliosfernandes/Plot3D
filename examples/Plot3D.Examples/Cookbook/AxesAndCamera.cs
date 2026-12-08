@@ -2,7 +2,7 @@ using System;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(6, "axes", "Axes, ticks and grids", "MATLAB and matplotlib styles, tick direction and length, minor ticks, major and minor grids, box, limits, equal scale, and hidden axes.")]
+    [CookbookCategory(7, "axes", "Axes, ticks and grids", "MATLAB and matplotlib styles, tick direction and length, minor ticks, major and minor grids, box, limits, equal scale, and hidden axes.")]
     public static class AxesRecipes
     {
         [Recipe("MATLAB style", "ApplyStyle(Matlab): outward ticks, a box on the back planes, a light gray grid, no panes.")]
@@ -96,7 +96,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(7, "camera", "Camera and views", "Preset views, octants, orthographic (default) or perspective projection, fill the window or a cubic box.")]
+    [CookbookCategory(8, "camera", "Camera and views", "Preset views, octants, orthographic (default) or perspective projection, fill the window or a cubic box.")]
     public static class CameraRecipes
     {
         [Recipe("Top view (XY)", "SetView(ViewPreset.XY): looking along -Z.")]

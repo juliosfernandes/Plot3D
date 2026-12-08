@@ -11,6 +11,7 @@ built-in ones derive from `Plottable3DBase` and implement capability interfaces 
 | `ExpressionSurface3D` | `Add.Expression` | vertices | ✓ | ✓ | opaque | `Opacity` |
 | `ParametricSurface3D` | `Add.ParametricSurface`, `Add.Sphere` | faces (nearest quad) | ✓ | ✓ | opaque | `Opacity` |
 | `TriSurface3D` | `Add.TriSurface` | vertices | ✓ | ✓ | opaque | `Opacity` |
+| `AutoPlot3D` | `Add.Auto` | as drawn | ✓ (inner) | ✓ | as drawn | as drawn |
 | `Scatter3D` | `Add.Scatter`, `ScatterLine`, `ScatterPoints` | points | ✓ | ✓ (with a colormap) | | color alpha |
 | `Colorbar` | `Add.Colorbar` | | | | | |
 | `Annotation` | `Add.Annotation`, `plot.Title` | | | | | |
@@ -106,6 +107,38 @@ exact normals for imported or analytic meshes (the Utah teapot recipe uses it).
 </tr></table>
 
 Recipes: [Triangle meshes](cookbook/trisurface.md).
+
+## AutoPlot3D: let the data decide
+
+When you have plain (x, y, z) points and do not want to decide how to plot them, `plot.Add.Auto(xs, ys, zs)` looks at
+their layout:
+
+| The points... | Drawn as | Example |
+|---|---|---|
+| form a complete rectangular grid (every (x, y) of an nx × ny grid once, in any order) | `Surface3D` | data exported from a grid, shuffled or not |
+| are scattered samples of a surface z = f(x, y) | Delaunay `TriSurface3D` | measurements at irregular positions, an incomplete grid |
+| follow each other along a path, repeat an (x, y), lie on a line in XY, or are not a function of (x, y) | `Scatter3D` line, in the given order | trajectories, a helix, a survey track |
+
+```csharp
+var auto = plot.Add.Auto(xs, ys, zs);
+Console.WriteLine(auto.Kind + ": " + auto.Reason);   // e.g. "Grid: the points form a complete 30 × 25 grid"
+
+auto.RequestedKind = AutoPlotKind.Delaunay;          // force a kind (null = decide from the data)
+auto.Colormap = new Turbo();                         // surfaces; auto.LineColor and auto.LineWidth for lines
+if (auto.Surface != null) auto.Surface.ShowEdges = true;   // the drawing plottable: Surface, TriSurface or Line
+```
+
+The detection is also available on its own, without plotting: `AutoPlot3D.Detect(xs, ys, zs, out reason, out grid)`.
+A grid is recognized with a relative tolerance of 10⁻⁶ on x and y, so values written to text with rounding still
+count. The plottable that draws is `auto.Inner`; hit tests and hover report it, not the `AutoPlot3D`.
+
+<table><tr>
+<td><img src="images/cookbook/auto-grid.png" width="250" alt="grid"></td>
+<td><img src="images/cookbook/auto-scattered.png" width="250" alt="Delaunay"></td>
+<td><img src="images/cookbook/auto-trajectory.png" width="250" alt="line"></td>
+</tr></table>
+
+Recipes: [Points: grid, Delaunay or line](cookbook/auto.md).
 
 ## Scatter3D: points and lines
 

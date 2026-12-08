@@ -3,7 +3,7 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(8, "lighting", "Lighting", "One directional light (plot.Lighting) attached to the camera or fixed in the scene, per-surface ambient light, and unlit surfaces.")]
+    [CookbookCategory(9, "lighting", "Lighting", "One directional light (plot.Lighting) attached to the camera or fixed in the scene, per-surface ambient light, and unlit surfaces.")]
     public static class LightingRecipes
     {
         [Recipe("Default light (camlight right)", "The light follows the camera, 30° right of and 30° above the view direction, like MATLAB's camlight right.")]

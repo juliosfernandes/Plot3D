@@ -82,6 +82,7 @@ plot.Add.Surface(xs, ys, zs);                                     // Surface3D f
 plot.Add.ParametricSurface((u, v) => ..., u0, u1, v0, v1, nu, nv); // surfaces that fold or close
 plot.Add.Sphere(center, radius);
 plot.Add.TriSurface(xs, ys, zs);                                  // scattered points → Delaunay
+plot.Add.Auto(xs, ys, zs);                                        // grid, Delaunay or line: decided from the points
 plot.Add.Scatter(xs, ys, zs);                                     // line + markers
 plot.Add.ScatterLine(xs, ys, zs) / ScatterPoints(...)
 plot.Add.Colorbar(source, "title");

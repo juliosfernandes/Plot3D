@@ -4,7 +4,7 @@ using Plot3D.Colormaps;
 
 namespace Plot3D.Examples.Recipes
 {
-    [CookbookCategory(9, "text", "Text", "A title, annotations in screen coordinates, labels pinned to 3D points, and text lying on planes.")]
+    [CookbookCategory(10, "text", "Text", "A title, annotations in screen coordinates, labels pinned to 3D points, and text lying on planes.")]
     public static class TextRecipes
     {
         [Recipe("Title and corner annotations", "plot.Title and plot.Add.Annotation: positioned in pixels, aligned to a corner or an edge.")]
@@ -36,7 +36,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(10, "legend-colorbar", "Legend and colorbar", "A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.")]
+    [CookbookCategory(11, "legend-colorbar", "Legend and colorbar", "A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.")]
     public static class LegendAndColorbar
     {
         [Recipe("Legend", "Legend.IsVisible and Legend.Alignment; the entries come from LegendText.")]
@@ -73,7 +73,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(12, "custom", "Custom plottables", "How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.")]
+    [CookbookCategory(13, "custom", "Custom plottables", "How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.")]
     public static class CustomPlottables
     {
         [Recipe("Quiver3D: velocity field of a vortex", "A user plottable (arrows colored by |u|) with hit testing, hover and a colorbar, added with plot.Add.Plottable.")]
@@ -208,7 +208,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(14, "cfd", "CFD and geometry", "Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.")]
+    [CookbookCategory(15, "cfd", "CFD and geometry", "Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.")]
     public static class Cfd
     {
         [Recipe("NACA 0012 wing with Cp", "A chord × span grid (both half-wings) with ColorValues = Cp; the Cp is illustrative (thin airfoil × elliptic loading).")]
