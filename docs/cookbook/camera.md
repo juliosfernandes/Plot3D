@@ -10,6 +10,7 @@ Recipes on this page:
 - [Side view (XZ)](#camera-side-view)
 - [Octant (azimuth and elevation)](#camera-from-below)
 - [Perspective](#camera-perspective)
+- [Snap the rotation to 15° steps](#camera-snap-rotation)
 - [Cubic box](#camera-cube-box)
 
 Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
@@ -76,6 +77,24 @@ plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
 plot.Camera.Orthographic = false;
 plot.Camera.FieldOfView = 40;
 plot.Axes.FillMode = AxesFillMode.Cube;
+```
+
+<a id="camera-snap-rotation"></a>
+
+## Snap the rotation to 15° steps
+
+Camera.Snap makes mouse and touch rotation move in steps of Camera.SnapAngle, so the top view and the XZ and YZ planes are easy to land on. Try it in the demos with the right button.
+
+<img src="../images/cookbook/camera-snap-rotation.png" alt="Snap the rotation to 15° steps">
+
+<sub>[PNG](../images/cookbook/camera-snap-rotation.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.SnapRotation`</sub>
+
+```cs
+plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
+plot.Camera.Snap = true;
+plot.Camera.SnapAngle = 15;     // degrees; any step that divides 90 reaches the axis-aligned views
+plot.Camera.Azimuth = -45;      // the figure shows a snapped view
+plot.Camera.Elevation = 30;
 ```
 
 <a id="camera-cube-box"></a>

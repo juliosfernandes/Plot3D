@@ -146,7 +146,7 @@ SDK-style and build with `dotnet build`.
 | | |
 |---|---|
 | [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
-| [**Cookbook**](docs/cookbook/README.md) | 85 recipes with code and figure, in 16 categories |
+| [**Cookbook**](docs/cookbook/README.md) | 86 recipes with code and figure, in 16 categories |
 | [Plottables](docs/plottables.md) | every built-in plottable and its properties |
 | [Colormaps and palettes](docs/colors.md) | 32 colormaps and 25 palettes (the same as ScottPlot), custom and reversed colormaps |
 | [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
@@ -162,7 +162,7 @@ SDK-style and build with `dotnet build`.
 ## Cookbook
 
 <!-- cookbook:begin -->
-85 recipes in 16 categories. Click a figure to see its code.
+86 recipes in 16 categories. Click a figure to see its code.
 
 **[Quickstart](docs/cookbook/quickstart.md)**
 
@@ -214,7 +214,7 @@ SDK-style and build with `dotnet build`.
 
 <table>
 <tr><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-top-view"><img src="docs/images/cookbook/camera-top-view.png" width="200" alt="Top view (XY)"><br><sub>Top view (XY)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-side-view"><img src="docs/images/cookbook/camera-side-view.png" width="200" alt="Side view (XZ)"><br><sub>Side view (XZ)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-from-below"><img src="docs/images/cookbook/camera-from-below.png" width="200" alt="Octant (azimuth and elevation)"><br><sub>Octant (azimuth and elevation)</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-perspective"><img src="docs/images/cookbook/camera-perspective.png" width="200" alt="Perspective"><br><sub>Perspective</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-cube-box"><img src="docs/images/cookbook/camera-cube-box.png" width="200" alt="Cubic box"><br><sub>Cubic box</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-snap-rotation"><img src="docs/images/cookbook/camera-snap-rotation.png" width="200" alt="Snap the rotation to 15° steps"><br><sub>Snap the rotation to 15° steps</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/camera.md#camera-cube-box"><img src="docs/images/cookbook/camera-cube-box.png" width="200" alt="Cubic box"><br><sub>Cubic box</sub></a></td></tr>
 </table>
 
 **[Lighting](docs/cookbook/lighting.md)**

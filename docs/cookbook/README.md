@@ -2,7 +2,7 @@
 
 # Cookbook
 
-85 recipes in 16 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+86 recipes in 16 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
@@ -74,7 +74,7 @@
 
 <table>
 <tr><td align="center" valign="top"><a href="camera.md#camera-top-view"><img src="../images/cookbook/camera-top-view.png" width="250" alt="Top view (XY)"><br><sub>Top view (XY)</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-side-view"><img src="../images/cookbook/camera-side-view.png" width="250" alt="Side view (XZ)"><br><sub>Side view (XZ)</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-from-below"><img src="../images/cookbook/camera-from-below.png" width="250" alt="Octant (azimuth and elevation)"><br><sub>Octant (azimuth and elevation)</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="camera.md#camera-perspective"><img src="../images/cookbook/camera-perspective.png" width="250" alt="Perspective"><br><sub>Perspective</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-cube-box"><img src="../images/cookbook/camera-cube-box.png" width="250" alt="Cubic box"><br><sub>Cubic box</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="camera.md#camera-perspective"><img src="../images/cookbook/camera-perspective.png" width="250" alt="Perspective"><br><sub>Perspective</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-snap-rotation"><img src="../images/cookbook/camera-snap-rotation.png" width="250" alt="Snap the rotation to 15° steps"><br><sub>Snap the rotation to 15° steps</sub></a></td><td align="center" valign="top"><a href="camera.md#camera-cube-box"><img src="../images/cookbook/camera-cube-box.png" width="250" alt="Cubic box"><br><sub>Cubic box</sub></a></td></tr>
 </table>
 
 ## [Lighting](lighting.md)

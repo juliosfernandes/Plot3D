@@ -67,6 +67,19 @@ Ready-made responses:
 Drag responses also take a modifier: `new MouseDragPan(StandardMouseButtons.Left) { RequiredKey = StandardKeys.Shift }`
 pans with Shift + left drag, which helps on touchpads.
 
+### Snapping the rotation
+
+```csharp
+plot.Camera.Snap = true;        // off by default
+plot.Camera.SnapAngle = 15;     // degrees
+```
+
+With `Snap` on, rotating with the mouse or a finger moves azimuth and elevation in steps of `SnapAngle`, counted from
+zero. The axis-aligned views are multiples of 90°, so with any step that divides 90 (15, 30, 45, 90) they are easy to
+land on: looking down the Z axis (elevation 90°) or straight at the XZ and YZ planes (elevation 0°, azimuth a multiple
+of 90°). Small movements add up until they reach the next step. Setting `Azimuth` and `Elevation` from code is not
+snapped. Both properties also appear in the property inspectors of the demos.
+
 ### Your own responses
 
 A response is one class implementing `IUserActionResponse`:

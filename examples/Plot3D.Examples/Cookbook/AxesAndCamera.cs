@@ -131,6 +131,16 @@ namespace Plot3D.Examples.Recipes
             plot.Axes.FillMode = AxesFillMode.Cube;
         }
 
+        [Recipe("Snap the rotation to 15° steps", "Camera.Snap makes mouse and touch rotation move in steps of Camera.SnapAngle, so the top view and the XZ and YZ planes are easy to land on. Try it in the demos with the right button.")]
+        public static void SnapRotation(Plot plot)
+        {
+            plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
+            plot.Camera.Snap = true;
+            plot.Camera.SnapAngle = 15;     // degrees; any step that divides 90 reaches the axis-aligned views
+            plot.Camera.Azimuth = -45;      // the figure shows a snapped view
+            plot.Camera.Elevation = 30;
+        }
+
         [Recipe("Cubic box", "FillMode.Cube keeps the box proportions fixed instead of stretching it to fill the window.")]
         public static void CubeBox(Plot plot)
         {

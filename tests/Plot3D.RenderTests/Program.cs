@@ -49,6 +49,7 @@ namespace Plot3D.RenderTests
             SeamNormalsAreShared();
             BackPanesDependOnlyOnOctant();
             AutoPlotDetection();
+            RotationSnaps();
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -994,6 +995,46 @@ namespace Plot3D.RenderTests
                     if (panned != reference || close != reference) changed++;
                 }
             Check("back panes", "depend only on the camera octant (pan and a close perspective eye change nothing)", changed == 0);
+        }
+
+        private sealed class TestControl : IPlotControl3D
+        {
+            public Plot Plot { get; set; }
+            public Plot3D.Interactivity.UserInputProcessor UserInputProcessor { get; set; }
+            public void Refresh() { Plot.RenderScreen(new SvgBackend(), 800, 600); }
+        }
+
+        /// <summary>With Camera.Snap, a rotation drag lands on multiples of SnapAngle; without it, rotation is free.</summary>
+        private static void RotationSnaps()
+        {
+            var control = new TestControl { Plot = new Plot() };
+            control.Plot.Add.Function((x, y) => Math.Sin(x) * Math.Cos(y), -3, 3, -3, 3, 20, 20);
+            control.UserInputProcessor = new Plot3D.Interactivity.UserInputProcessor(control);
+            control.Refresh();
+            Camera camera = control.Plot.Camera;
+
+            Action<int, int> drag = (dx, dy) =>
+            {
+                var start = new Pixel(400, 300);
+                control.UserInputProcessor.ProcessMouseDown(start, Plot3D.Interactivity.StandardMouseButtons.Right);
+                for (int k = 1; k <= 10; k++)
+                    control.UserInputProcessor.ProcessMouseMove(new Pixel(400 + dx * k / 10f, 300 + dy * k / 10f));
+                control.UserInputProcessor.ProcessMouseUp(new Pixel(400 + dx, 300 + dy), Plot3D.Interactivity.StandardMouseButtons.Right);
+            };
+
+            drag(13, 0);
+            Check("rotation snap", "off by default: rotation is free", Math.Abs(camera.Azimuth % 15) > 0.1f);
+
+            camera.Azimuth = -60;
+            camera.Elevation = 30;
+            camera.Snap = true;
+            drag(13, 0);   // 5.2°: stays on the step
+            bool stays = Math.Abs(camera.Azimuth + 60) < 1e-3;
+            drag(20, 0);   // 8°: next step
+            bool steps = Math.Abs(camera.Azimuth + 75) < 1e-3;
+            drag(0, -300); // up to the top view
+            bool top = camera.Elevation > 89.8f;
+            Check("rotation snap", "15° steps: small drags stay, larger ones step, the top view is reachable", stays && steps && top);
         }
 
         /// <summary>AutoPlot3D picks grid, Delaunay or line from the layout of the points.</summary>
