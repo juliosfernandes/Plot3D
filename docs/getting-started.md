@@ -69,6 +69,10 @@ public class MainForm : Form
 - The control survives having its handle recreated (moved to another parent, a splitter layout rebuilt): it starts a new
   OpenGL backend for the new context and uploads everything again. A frame that fails does not disable the control;
   its exception is in `controlPlot.LastRenderError`.
+- It can share a form with other OpenGL controls (OpenTK, SharpGL...): after drawing, it makes the thread's previous
+  OpenGL context current again, so a control that does not call `MakeCurrent` before each frame keeps drawing in its own
+  context. `VSync` is off by default, because with several OpenGL windows on the UI thread each synchronized swap blocks
+  it.
 
 <img src="images/cookbook/quickstart-surface-from-function.png" width="480" alt="Surface from a function">
 
