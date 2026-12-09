@@ -80,6 +80,20 @@ land on: looking down the Z axis (elevation 90°) or straight at the XZ and YZ p
 of 90°). Small movements add up until they reach the next step. Setting `Azimuth` and `Elevation` from code is not
 snapped. Both properties also appear in the property inspectors of the demos.
 
+### Limiting the rotation
+
+```csharp
+plot.Camera.MinElevation = 0;     // never look from below the XY plane
+plot.Camera.MaxElevation = 60;    // nor straight down
+plot.Camera.MinAzimuth = -150;    // azimuth limits apply when both are set
+plot.Camera.MaxAzimuth = 30;
+plot.Camera.ClearRotationLimits();
+```
+
+The camera stays within the limits however it is moved: mouse, touch, keyboard, view presets or code. Elevation is
+always kept within ±89.9°. The azimuth is not wrapped, so give its limits around the angles you use (the default view is
+at −60°). To limit zoom, use `MinDistance` and `MaxDistance`.
+
 ### Your own responses
 
 A response is one class implementing `IUserActionResponse`:

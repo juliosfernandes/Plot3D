@@ -1110,6 +1110,24 @@ namespace Plot3D.RenderTests
             drag(0, -300); // up to the top view
             bool top = camera.Elevation > 89.8f;
             Check("rotation snap", "15° steps: small drags stay, larger ones step, the top view is reachable", stays && steps && top);
+
+            camera.Snap = false;
+            camera.MinElevation = 0;   // never from below
+            drag(0, 600);              // drag far down
+            bool floor = Math.Abs(camera.Elevation) < 1e-3;
+            camera.Elevation = -45;
+            bool code = Math.Abs(camera.Elevation) < 1e-3;
+            camera.MinAzimuth = -90;
+            camera.MaxAzimuth = -30;
+            drag(800, 0);
+            bool azMin = Math.Abs(camera.Azimuth + 90) < 1e-3;
+            drag(-1600, 0);
+            bool azMax = Math.Abs(camera.Azimuth + 30) < 1e-3;
+            camera.ClearRotationLimits();
+            camera.Elevation = -45;
+            bool cleared = Math.Abs(camera.Elevation + 45) < 1e-3;
+            Check("camera limits", "elevation and azimuth stay within the limits for drags and code; clearing removes them",
+                floor && code && azMin && azMax && cleared);
         }
 
         /// <summary>AutoPlot3D picks grid, Delaunay or line from the layout of the points.</summary>
