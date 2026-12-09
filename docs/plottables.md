@@ -219,6 +219,10 @@ shrinks to make space. Properties: `Label`, `TickLabelStyle`, `BarWidth`, `Gap`,
 | `Text3D` | a 3D point (follows it on screen; size in pixels) | point labels |
 | `PlaneText3D` | a 3D plane (`Right` and `Up` directions, height in data units) | text "painted" into the scene |
 
+Every text accepts line breaks (`\n`, `\r\n` or `\r`): the lines are measured as one block and aligned like it (left,
+centered or right), in every backend. `TextLayout.LineSpacing` sets the distance between lines (1.2 font sizes by
+default).
+
 <table><tr>
 <td><img src="images/cookbook/text-annotations.png" width="250" alt="annotations"></td>
 <td><img src="images/cookbook/text-point-labels.png" width="250" alt="point labels"></td>

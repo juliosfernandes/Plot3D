@@ -34,6 +34,18 @@ namespace Plot3D.Examples.Recipes
             plot.Add.PlaneText("XY plane (z = -7)", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
             plot.Add.PlaneText("YZ plane (x = -3)", new Coordinates3D(-3, -2.5, 3), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 1.2);
         }
+
+        [Recipe("Multi-line text", "Line breaks (\\n) work in every text: annotations, point labels and text on planes. Lines are aligned like the block (left, centered or right); TextLayout.LineSpacing sets the distance between them.")]
+        public static void MultiLine(Plot plot)
+        {
+            plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
+            plot.Title("MATLAB peaks\nz = 3(1 - x)² e^(-x² - (y+1)²) - ...");
+            plot.Add.Annotation("Grid: 40 × 40\nRange: x, y in [-3, 3]\nColormap: Viridis", Alignment.UpperLeft);
+            var stats = plot.Add.Annotation("max = 8.1\nmin = -6.5", Alignment.LowerRight);
+            stats.FontColor = new Color(214, 39, 40);
+            plot.Add.Text("Peak\n(0, 1.58, 8.1)", 0, 1.58, 8.1);
+            plot.Add.PlaneText("floor\nz = -7", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
+        }
     }
 
     [CookbookCategory(11, "legend-colorbar", "Legend and colorbar", "A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.")]
