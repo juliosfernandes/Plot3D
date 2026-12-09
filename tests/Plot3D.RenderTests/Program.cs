@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Xml.Linq;
 using Plot3D.Colormaps;
 using Plot3D.Plottables;
@@ -51,6 +52,7 @@ namespace Plot3D.RenderTests
             AutoPlotDetection();
             RotationSnaps();
             TranslucentColorsAreTransparent();
+            TransformPlacesTheData();
             CookbookFigures(outDir);
             BuiltInTextMetricsCheck();
             Headless(outDir);
@@ -1005,7 +1007,61 @@ namespace Plot3D.RenderTests
             public void Refresh() { Plot.RenderScreen(new SvgBackend(), 800, 600); }
         }
 
-        /// <summary>With Camera.Snap, a rotation drag lands on multiples of SnapAngle; without it, rotation is free.</summary>
+        private static bool Near(Coordinates3D c, double x, double y, double z)
+        {
+            return Math.Abs(c.X - x) < 1e-4 && Math.Abs(c.Y - y) < 1e-4 && Math.Abs(c.Z - z) < 1e-4;
+        }
+
+        /// <summary>Transform3D math, and a transformed plottable's limits, hit test and lighting.</summary>
+        private static void TransformPlacesTheData()
+        {
+            const string name = "transform";
+            var t = new Transform3D { Pivot = new Coordinates3D(1, 0, 0) };
+            Check(name, "a pivot alone moves nothing", t.IsIdentity && Near(t.Apply(new Coordinates3D(2, 0, 0)), 2, 0, 0));
+            t.SetRotation(0, 0, 90);
+            Check(name, "yaw 90 about the pivot: (2,0,0) -> (1,1,0)", Near(t.Apply(new Coordinates3D(2, 0, 0)), 1, 1, 0));
+            Check(name, "inverse round trip", Near(t.ApplyInverse(t.Apply(new Coordinates3D(0.3, -2, 5))), 0.3, -2, 5));
+
+            var pitch = new Transform3D();
+            pitch.SetRotation(0, 90, 0);
+            Check(name, "positive pitch lowers the nose (+X) to -Z", Near(pitch.Apply(new Coordinates3D(1, 0, 0)), 0, 0, -1));
+            var roll = new Transform3D();
+            roll.SetRotation(90, 0, 0);
+            Check(name, "positive roll turns +Y to +Z", Near(roll.Apply(new Coordinates3D(0, 1, 0)), 0, 0, 1));
+
+            var child = new Transform3D { Parent = t, Translation = new Coordinates3D(0, 0, 1) };
+            Check(name, "child moves with its parent", Near(child.Apply(new Coordinates3D(2, 0, 0)), 1, 1, 1));
+            bool refused = false;
+            try { t.Parent = child; } catch (ArgumentException) { refused = true; }
+            Check(name, "a cycle of parents is refused", refused);
+
+            var plot = new Plot();
+            var scatter = plot.Add.Scatter(new double[] { 0, 1 }, new double[] { 0, 0 }, new double[] { 0, 0 });
+            scatter.Transform.SetRotation(0, 0, 90);
+            scatter.Transform.Translation = new Coordinates3D(0, 0, 2);
+            AxisLimits3D limits = scatter.GetAxisLimits();
+            Check(name, "limits follow the transform", Math.Abs(limits.XMax) < 1e-4 && Math.Abs(limits.YMax - 1) < 1e-4 && Math.Abs(limits.ZMin - 2) < 1e-4);
+
+            plot.Axes.SetLimits(-3, 3, -3, 3, -3, 3);
+            var control = new TestControl { Plot = plot };
+            control.Refresh();
+            Pixel pixel;
+            bool projected = plot.TryGetPixel(new Coordinates3D(0, 1, 2), out pixel);
+            HitTestResult hit = projected ? scatter.HitTest(pixel, 6) : null;
+            Check(name, "hit test finds the moved point, with coordinates on the axes",
+                hit != null && hit.Index == 1 && Near(hit.Coordinates, 0, 1, 2));
+            Pixel original;
+            plot.TryGetPixel(new Coordinates3D(1, 0, 0), out original);
+            Check(name, "nothing is left where the data was", scatter.HitTest(original, 6) == null);
+
+            var lit = new Plot3D.Rendering.DrawStyle { Lit = true, LightDirection = Vector3.UnitZ, ViewDirection = Vector3.UnitZ, Ambient = 0.2f };
+            float plain = lit.Shade(Vector4.One, Vector3.UnitZ).X;
+            lit.NormalMatrix = Matrix4x4.CreateFromQuaternion(Transform3D.FromAxisAngle(Vector3.UnitX, 90));
+            float turned = lit.Shade(Vector4.One, Vector3.UnitZ).X;
+            Check(name, "normals turn with the body (lighting)", Math.Abs(plain - 1f) < 1e-4 && Math.Abs(turned - 0.2f) < 1e-4);
+        }
+
+        /// <summary>A color with alpha makes a surface transparent, not only Opacity below 1.</summary>
         private static void TranslucentColorsAreTransparent()
         {
             var plot = new Plot();
@@ -1023,6 +1079,7 @@ namespace Plot3D.RenderTests
             Check("translucent colors", "back to an opaque color: opaque", !surface.IsTransparent);
         }
 
+        /// <summary>With Camera.Snap, a rotation drag lands on multiples of SnapAngle; without it, rotation is free.</summary>
         private static void RotationSnaps()
         {
             var control = new TestControl { Plot = new Plot() };

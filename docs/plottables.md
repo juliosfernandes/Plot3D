@@ -156,6 +156,54 @@ Recipes: [Points: grid, Delaunay or line](cookbook/auto.md).
 
 Recipes: [Points and lines](cookbook/scatter.md).
 
+## Moving and rotating: Transform
+
+Every plottable built on `Plottable3DBase` (surfaces, meshes, scatters, `AutoPlot3D`) has a `Transform` that places
+its data on the axes without changing it. The data stays in its own coordinates (the body frame) and each point is
+drawn at `Pivot + Translation + Rotation · Scale · (point − Pivot)`:
+
+```csharp
+var aircraft = plot.Add.TriSurface(xs, ys, zs, triangles);   // built once, in body coordinates
+aircraft.Transform.Pivot = new Coordinates3D(cgX, cgY, cgZ);  // rotate about the center of gravity
+
+// each frame of an animation:
+aircraft.Transform.SetRotation(roll, pitch, yaw);             // degrees about X, Y, Z
+aircraft.Transform.Translation = new Coordinates3D(dx, dy, dz);
+controlPlot.Refresh();                                         // no Invalidate: nothing is rebuilt
+```
+
+| Member | Effect |
+|---|---|
+| `Translation` | displacement of the whole body (data units) |
+| `Rotation` | orientation as a `System.Numerics.Quaternion`; set it with `SetRotation(roll, pitch, yaw)` or `Transform3D.FromAxisAngle` |
+| `Pivot` | body-frame point that rotation and scale turn around; setting it alone moves nothing |
+| `Scale` | uniform scale about the pivot |
+| `Parent` | another transform this one is relative to: a control surface moves with the aircraft |
+| `Apply`, `ApplyInverse` | convert points between the body frame and the axes |
+| `Transform3D.Interpolate` | slerp between two orientations, for animations without gimbal lock |
+
+`SetRotation` applies roll about X, then pitch about Y, then yaw about Z, all about the fixed axes and right-handed:
+with the nose along +X, a positive pitch lowers it and a positive yaw turns it towards +Y.
+
+Changing a transform costs nothing per vertex: the OpenGL backend only receives a new matrix, so meshes of any size can
+move every frame. Several plottables can share one `Transform3D` instance to move as one body. Limits, hit tests
+(their coordinates are on the axes), selection, hover and lighting all follow the transform.
+
+Two things to keep in mind:
+
+- The transform works in data units, so rotations keep shapes undistorted only when X, Y and Z have the same scale:
+  set `plot.Axes.EqualScale = true` (and usually `FillMode = AxesFillMode.Cube`).
+- Autoscale follows the moving body, so fix the limits with `plot.Axes.SetLimits` to keep the axes still during an
+  animation.
+
+<table><tr>
+<td><img src="images/cookbook/transform-roll-pitch-yaw.png" width="250" alt="roll, pitch and yaw"></td>
+<td><img src="images/cookbook/transform-parts.png" width="250" alt="parts that move with the body"></td>
+<td><img src="images/cookbook/transform-trajectory.png" width="250" alt="poses along a trajectory"></td>
+</tr></table>
+
+Recipes: [Moving and rotating](cookbook/transform.md).
+
 ## Colorbar
 
 `plot.Add.Colorbar(source, "title")` works for any `IHasColorAxis` (surfaces, scatters with a colormap, or your own

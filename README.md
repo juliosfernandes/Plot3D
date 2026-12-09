@@ -126,6 +126,10 @@ for (int frame = 0; frame < 72; frame++)
 Every colormap and palette from ScottPlot 5 is included: 32 colormaps (Viridis, Turbo, the cmocean set, diverging and
 cyclic maps...) and 25 palettes, plus reversed and custom ones. See [Colormaps and palettes](docs/colors.md).
 
+Any of them can be moved, rotated and scaled with its `Transform` without rebuilding the data: only a matrix changes, so
+large meshes, such as an aircraft, can be animated every frame, and parts can follow a parent body. See
+[Moving and rotating](docs/plottables.md#moving-and-rotating-transform).
+
 And as examples of custom plottables: `Quiver3D` (vector fields, with arrows sized in pixels or in model units) and
 `Bubble3D` (position, color and size: five dimensions per sample).
 

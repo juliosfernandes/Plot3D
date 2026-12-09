@@ -79,6 +79,10 @@ public override void Render(RenderPack rp)
 }
 ```
 
+To support `Transform` (moving and rotating the plottable), draw with `ModelToClip` instead of `Axes.DataToClip`,
+return `ToAxes(limits)` from `GetAxisLimits`, and set `NormalMatrix = NormalMatrix` on lit draws. `HitTestElements`
+and the selection and hover overlays already handle it.
+
 `PrimitiveKind`: `Points` (pixel-sized markers, with `PointShape`/`PointSize`), `Lines`, `LineStrip`, `Triangles`
 (with `Lit = true` and normals for lighting).
 

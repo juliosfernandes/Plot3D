@@ -55,6 +55,7 @@
     <Compile Include="Cookbook\Quickstart.cs" />
     <Compile Include="Cookbook\Surfaces.cs" />
     <Compile Include="Cookbook\TextLegendCustomCfd.cs" />
+    <Compile Include="Cookbook\Transforms.cs" />
     <Compile Include="Cookbook\TriSurfacesAndScatter.cs" />
     <Compile Include="Quiver3D.cs" />
     <Compile Include="Recipe.cs" />
