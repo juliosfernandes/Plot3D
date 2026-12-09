@@ -223,6 +223,10 @@ Every text accepts line breaks (`\n`, `\r\n` or `\r`): the lines are measured as
 centered or right), in every backend. `TextLayout.LineSpacing` sets the distance between lines (1.2 font sizes by
 default).
 
+The plot title (`plot.Title`) pushes the axes down when it is taller than one line, instead of drawing over them. Any
+annotation at the top or bottom edge can do the same with `ReservesSpace = true`, and one at the middle of the left or
+right edge then pushes the axes sideways, like the colorbar.
+
 <table><tr>
 <td><img src="images/cookbook/text-annotations.png" width="250" alt="annotations"></td>
 <td><img src="images/cookbook/text-point-labels.png" width="250" alt="point labels"></td>
