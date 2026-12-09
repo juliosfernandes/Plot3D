@@ -150,7 +150,7 @@ SDK-style and build with `dotnet build`.
 | | |
 |---|---|
 | [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
-| [**Cookbook**](docs/cookbook/README.md) | 89 recipes with code and figure, in 17 categories |
+| [**Cookbook**](docs/cookbook/README.md) | 90 recipes with code and figure, in 17 categories |
 | [Plottables](docs/plottables.md) | every built-in plottable and its properties |
 | [Colormaps and palettes](docs/colors.md) | 32 colormaps and 25 palettes (the same as ScottPlot), custom and reversed colormaps |
 | [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
@@ -166,7 +166,7 @@ SDK-style and build with `dotnet build`.
 ## Cookbook
 
 <!-- cookbook:begin -->
-89 recipes in 17 categories. Click a figure to see its code.
+90 recipes in 17 categories. Click a figure to see its code.
 
 **[Quickstart](docs/cookbook/quickstart.md)**
 
@@ -231,7 +231,7 @@ SDK-style and build with `dotnet build`.
 **[Text](docs/cookbook/text.md)**
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/cookbook/text.md#text-annotations"><img src="docs/images/cookbook/text-annotations.png" width="200" alt="Title and corner annotations"><br><sub>Title and corner annotations</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-point-labels"><img src="docs/images/cookbook/text-point-labels.png" width="200" alt="Labels on 3D points"><br><sub>Labels on 3D points</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-plane-text"><img src="docs/images/cookbook/text-plane-text.png" width="200" alt="Text on 3D planes"><br><sub>Text on 3D planes</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="docs/cookbook/text.md#text-annotations"><img src="docs/images/cookbook/text-annotations.png" width="200" alt="Title and corner annotations"><br><sub>Title and corner annotations</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-point-labels"><img src="docs/images/cookbook/text-point-labels.png" width="200" alt="Labels on 3D points"><br><sub>Labels on 3D points</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-plane-text"><img src="docs/images/cookbook/text-plane-text.png" width="200" alt="Text on 3D planes"><br><sub>Text on 3D planes</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/text.md#text-multi-line"><img src="docs/images/cookbook/text-multi-line.png" width="200" alt="Multi-line text"><br><sub>Multi-line text</sub></a></td></tr>
 </table>
 
 **[Legend and colorbar](docs/cookbook/legend-colorbar.md)**

@@ -2,7 +2,7 @@
 
 # Cookbook
 
-89 recipes in 17 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+90 recipes in 17 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
@@ -90,6 +90,7 @@
 
 <table>
 <tr><td align="center" valign="top"><a href="text.md#text-annotations"><img src="../images/cookbook/text-annotations.png" width="250" alt="Title and corner annotations"><br><sub>Title and corner annotations</sub></a></td><td align="center" valign="top"><a href="text.md#text-point-labels"><img src="../images/cookbook/text-point-labels.png" width="250" alt="Labels on 3D points"><br><sub>Labels on 3D points</sub></a></td><td align="center" valign="top"><a href="text.md#text-plane-text"><img src="../images/cookbook/text-plane-text.png" width="250" alt="Text on 3D planes"><br><sub>Text on 3D planes</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="text.md#text-multi-line"><img src="../images/cookbook/text-multi-line.png" width="250" alt="Multi-line text"><br><sub>Multi-line text</sub></a></td></tr>
 </table>
 
 ## [Legend and colorbar](legend-colorbar.md)

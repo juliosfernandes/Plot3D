@@ -9,6 +9,7 @@ Recipes on this page:
 - [Title and corner annotations](#text-annotations)
 - [Labels on 3D points](#text-point-labels)
 - [Text on 3D planes](#text-plane-text)
+- [Multi-line text](#text-multi-line)
 
 Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
@@ -62,6 +63,26 @@ plot.Add.PlaneText: the text is drawn on the given plane (right and up direction
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
 plot.Add.PlaneText("XY plane (z = -7)", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
 plot.Add.PlaneText("YZ plane (x = -3)", new Coordinates3D(-3, -2.5, 3), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), 1.2);
+```
+
+<a id="text-multi-line"></a>
+
+## Multi-line text
+
+Line breaks (\\n) work in every text: annotations, point labels and text on planes. Lines are aligned like the block (left, centered or right); TextLayout.LineSpacing sets the distance between them.
+
+<img src="../images/cookbook/text-multi-line.png" alt="Multi-line text">
+
+<sub>[PNG](../images/cookbook/text-multi-line.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.MultiLine`</sub>
+
+```cs
+plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
+plot.Title("MATLAB peaks\nz = 3(1 - x)² e^(-x² - (y+1)²) - ...");
+plot.Add.Annotation("Grid: 40 × 40\nRange: x, y in [-3, 3]\nColormap: Viridis", Alignment.UpperLeft);
+var stats = plot.Add.Annotation("max = 8.1\nmin = -6.5", Alignment.LowerRight);
+stats.FontColor = new Color(214, 39, 40);
+plot.Add.Text("Peak\n(0, 1.58, 8.1)", 0, 1.58, 8.1);
+plot.Add.PlaneText("floor\nz = -7", new Coordinates3D(-2.8, -2.5, -7), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), 0.5);
 ```
 
 ---
