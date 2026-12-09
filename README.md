@@ -150,7 +150,7 @@ SDK-style and build with `dotnet build`.
 | | |
 |---|---|
 | [**Getting started**](docs/getting-started.md) | set up the projects, your first plot, save files, mouse and keyboard |
-| [**Cookbook**](docs/cookbook/README.md) | 86 recipes with code and figure, in 16 categories |
+| [**Cookbook**](docs/cookbook/README.md) | 89 recipes with code and figure, in 17 categories |
 | [Plottables](docs/plottables.md) | every built-in plottable and its properties |
 | [Colormaps and palettes](docs/colors.md) | 32 colormaps and 25 palettes (the same as ScottPlot), custom and reversed colormaps |
 | [Axes](docs/axes.md) | styles, ticks, grids, limits, aspect ratio, legend, colorbar |
@@ -166,7 +166,7 @@ SDK-style and build with `dotnet build`.
 ## Cookbook
 
 <!-- cookbook:begin -->
-86 recipes in 16 categories. Click a figure to see its code.
+89 recipes in 17 categories. Click a figure to see its code.
 
 **[Quickstart](docs/cookbook/quickstart.md)**
 
@@ -265,6 +265,12 @@ SDK-style and build with `dotnet build`.
 
 <table>
 <tr><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-wing-pressure"><img src="docs/images/cookbook/cfd-wing-pressure.png" width="200" alt="NACA 0012 wing with Cp"><br><sub>NACA 0012 wing with Cp</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-panel-body"><img src="docs/images/cookbook/cfd-panel-body.png" width="200" alt="Body with a panel mesh"><br><sub>Body with a panel mesh</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/cfd.md#cfd-transparent-layers"><img src="docs/images/cookbook/cfd-transparent-layers.png" width="200" alt="Transparent layers"><br><sub>Transparent layers</sub></a></td></tr>
+</table>
+
+**[Moving and rotating](docs/cookbook/transform.md)**
+
+<table>
+<tr><td align="center" valign="top"><a href="docs/cookbook/transform.md#transform-roll-pitch-yaw"><img src="docs/images/cookbook/transform-roll-pitch-yaw.png" width="200" alt="Roll, pitch and yaw"><br><sub>Roll, pitch and yaw</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/transform.md#transform-parts"><img src="docs/images/cookbook/transform-parts.png" width="200" alt="Parts that move with the body"><br><sub>Parts that move with the body</sub></a></td><td align="center" valign="top"><a href="docs/cookbook/transform.md#transform-trajectory"><img src="docs/images/cookbook/transform-trajectory.png" width="200" alt="Poses along a trajectory"><br><sub>Poses along a trajectory</sub></a></td></tr>
 </table>
 
 **[Typed functions](docs/cookbook/expression.md)**

@@ -2,7 +2,7 @@
 
 # Cookbook
 
-86 recipes in 16 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+89 recipes in 17 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
@@ -19,6 +19,7 @@
 - [Custom plottables](custom.md) — How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.
 - [Mouse and keyboard](interaction.md) — The default mouse bindings are only a starting list: remap buttons, add selection, lock rotation, or write your own responses, such as dragging data. Each recipe shows the code to run on your control's UserInputProcessor; try them in the demos.
 - [CFD and geometry](cfd.md) — Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.
+- [Moving and rotating](transform.md) — Transform places a plottable on the axes without touching its data: rotation, translation, scale and a pivot. Only a matrix changes, so large meshes can be moved every frame; parents make parts move with a body.
 - [Typed functions](expression.md) — ExpressionSurface3D: z = f(x, y) written as text ('sinc(sqrt(x^2 + y^2))') and compiled by AlgebraicParser; the expression, domain and resolution stay editable.
 
 ## [Quickstart](quickstart.md)
@@ -124,6 +125,12 @@
 
 <table>
 <tr><td align="center" valign="top"><a href="cfd.md#cfd-wing-pressure"><img src="../images/cookbook/cfd-wing-pressure.png" width="250" alt="NACA 0012 wing with Cp"><br><sub>NACA 0012 wing with Cp</sub></a></td><td align="center" valign="top"><a href="cfd.md#cfd-panel-body"><img src="../images/cookbook/cfd-panel-body.png" width="250" alt="Body with a panel mesh"><br><sub>Body with a panel mesh</sub></a></td><td align="center" valign="top"><a href="cfd.md#cfd-transparent-layers"><img src="../images/cookbook/cfd-transparent-layers.png" width="250" alt="Transparent layers"><br><sub>Transparent layers</sub></a></td></tr>
+</table>
+
+## [Moving and rotating](transform.md)
+
+<table>
+<tr><td align="center" valign="top"><a href="transform.md#transform-roll-pitch-yaw"><img src="../images/cookbook/transform-roll-pitch-yaw.png" width="250" alt="Roll, pitch and yaw"><br><sub>Roll, pitch and yaw</sub></a></td><td align="center" valign="top"><a href="transform.md#transform-parts"><img src="../images/cookbook/transform-parts.png" width="250" alt="Parts that move with the body"><br><sub>Parts that move with the body</sub></a></td><td align="center" valign="top"><a href="transform.md#transform-trajectory"><img src="../images/cookbook/transform-trajectory.png" width="250" alt="Poses along a trajectory"><br><sub>Poses along a trajectory</sub></a></td></tr>
 </table>
 
 ## [Typed functions](expression.md)
