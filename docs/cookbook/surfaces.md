@@ -25,7 +25,7 @@ Each node is colored by its height through the colormap (Viridis by default).
 
 <img src="../images/cookbook/surfaces-colormap.png" alt="Colormap">
 
-<sub>[PNG](../images/cookbook/surfaces-colormap.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Colormap`</sub>
+<sub>[PNG](../images/cookbook/surfaces-colormap.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Colormap`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -41,7 +41,7 @@ ShowEdges draws the quad edges; the width is in pixels.
 
 <img src="../images/cookbook/surfaces-jet-with-edges.png" alt="Jet with edges">
 
-<sub>[PNG](../images/cookbook/surfaces-jet-with-edges.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.JetWithEdges`</sub>
+<sub>[PNG](../images/cookbook/surfaces-jet-with-edges.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.JetWithEdges`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 30, 30);
@@ -58,7 +58,7 @@ SolidColor ignores the colormap; lighting reveals the shape.
 
 <img src="../images/cookbook/surfaces-solid-color.png" alt="Solid color">
 
-<sub>[PNG](../images/cookbook/surfaces-solid-color.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.SolidColor`</sub>
+<sub>[PNG](../images/cookbook/surfaces-solid-color.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.SolidColor`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -75,7 +75,7 @@ plot.Add.Surface takes the X and Y vectors and the Z[i, j] matrix (non-uniform s
 
 <img src="../images/cookbook/surfaces-explicit-grid.png" alt="Explicit grid">
 
-<sub>[PNG](../images/cookbook/surfaces-explicit-grid.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ExplicitGrid`</sub>
+<sub>[PNG](../images/cookbook/surfaces-explicit-grid.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ExplicitGrid`</sub>
 
 ```cs
 double[] xs = { 0, 0.1, 0.3, 0.6, 1.0, 1.5, 2.1, 2.8, 3.6, 4.5 };
@@ -98,7 +98,7 @@ Screen-pixel markers every MarkerEvery nodes, in the colormap color.
 
 <img src="../images/cookbook/surfaces-markers.png" alt="Markers on the nodes">
 
-<sub>[PNG](../images/cookbook/surfaces-markers.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Markers`</sub>
+<sub>[PNG](../images/cookbook/surfaces-markers.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Markers`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Sinc, -8, 8, -8, 8, 41, 41);
@@ -116,7 +116,7 @@ Opacity < 1: triangles are sorted back to front every frame.
 
 <img src="../images/cookbook/surfaces-transparency.png" alt="Transparency">
 
-<sub>[PNG](../images/cookbook/surfaces-transparency.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Transparency`</sub>
+<sub>[PNG](../images/cookbook/surfaces-transparency.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Transparency`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -133,7 +133,7 @@ ColormapRange pins the values of the end colors (handy for comparing figures).
 
 <img src="../images/cookbook/surfaces-colormap-range.png" alt="Fixed colormap range">
 
-<sub>[PNG](../images/cookbook/surfaces-colormap-range.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ColormapRange`</sub>
+<sub>[PNG](../images/cookbook/surfaces-colormap-range.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.ColormapRange`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -150,7 +150,7 @@ NaN nodes produce no faces: cut arbitrary holes in the grid.
 
 <img src="../images/cookbook/surfaces-holes.png" alt="Holes with NaN">
 
-<sub>[PNG](../images/cookbook/surfaces-holes.png) · source: [`Surfaces.cs`](../../examples/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Holes`</sub>
+<sub>[PNG](../images/cookbook/surfaces-holes.png) · source: [`Surfaces.cs`](../../src/tests/Plot3D.Examples/Cookbook/Surfaces.cs) → `Surfaces.Holes`</sub>
 
 ```cs
 var surface = plot.Add.Function((x, y) =>

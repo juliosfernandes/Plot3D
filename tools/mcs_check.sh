@@ -12,4 +12,4 @@ build() { name=$1; dir=$2; shift 2; fix $dir > /tmp/list_$name.txt; out=$(mcs -t
 build Plot3D src/Plot3D
 build Plot3D.OpenGL src/Plot3D.OpenGL -r:$O/Plot3D.dll -resource:src/Plot3D.OpenGL/FontAtlas.bin,Plot3D.OpenGL.FontAtlas.bin
 build Plot3D.WinForms src/Plot3D.WinForms -r:$O/Plot3D.dll -r:$O/Plot3D.OpenGL.dll -r:$R/OpenTK.dll -r:$R/OpenTK.GLControl.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll
-build Plot3D.Examples examples/Plot3D.Examples -r:$O/Plot3D.dll
+build Plot3D.Examples src/tests/Plot3D.Examples -r:$O/Plot3D.dll

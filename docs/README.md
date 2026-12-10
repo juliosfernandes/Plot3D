@@ -60,6 +60,6 @@ plot.SavePng("plot.png", 1000, 750);     // Plot3D.Skia
 ## How these docs are built
 
 The cookbook figures are not hand-made screenshots. Each recipe is a C# method in
-[`examples/Plot3D.Examples/Cookbook`](../examples/Plot3D.Examples/Cookbook). The render tests
-(`tests/Plot3D.RenderTests`) run them all on every commit, and `tools/make_docs.py` copies each method's code onto
+[`src/tests/Plot3D.Examples/Cookbook`](../src/tests/Plot3D.Examples/Cookbook). The render tests
+(`src/tests/Plot3D.RenderTests`) run them all on every commit, and `tools/make_docs.py` copies each method's code onto
 its page next to the figure. The demos (web, WinForms, Avalonia) list the same recipes.

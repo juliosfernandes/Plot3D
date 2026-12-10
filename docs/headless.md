@@ -17,7 +17,7 @@ You do not need `Plot3D.WinForms` or OpenTK. OpenGL only comes into play when th
 control.
 
 The examples below live in
-[`tests/Plot3D.RenderTests/HeadlessExamples.cs`](../tests/Plot3D.RenderTests/HeadlessExamples.cs). They run on
+[`src/tests/Plot3D.RenderTests/HeadlessExamples.cs`](../src/tests/Plot3D.RenderTests/HeadlessExamples.cs). They run on
 every commit in CI, which checks the files they produce.
 
 ## Console app: one figure, three formats
@@ -122,7 +122,7 @@ public ActionResult Surface(double k = 1)
 }
 ```
 
-## Linux and .NET 8: a ready-made web server (`examples/Plot3D.WebDemo`)
+## Linux and .NET 8: a ready-made web server (`src/tests/Plot3D.WebDemo`)
 
 The libraries also build for netstandard2.0 (`*.Standard.csproj`, from the same source files as the VS2017
 projects), so they run on .NET 8 on Linux, in a container. `Plot3D.WebDemo` is an ASP.NET Core minimal API that
@@ -146,7 +146,7 @@ app.MapGet("/peaks.png", (double k) =>
 With Docker, from the repository root:
 
 ```bash
-docker build -f examples/Plot3D.WebDemo/Dockerfile -t plot3d-web .
+docker build -f src/tests/Plot3D.WebDemo/Dockerfile -t plot3d-web .
 docker run -p 8080:8080 plot3d-web          # http://localhost:8080
 ```
 

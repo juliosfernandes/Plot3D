@@ -24,7 +24,7 @@ Remap the defaults (right drag rotates, middle drag pans) to left drag rotates, 
 
 <img src="../images/cookbook/interaction-left-button-rotates.png" alt="Rotate with the left button">
 
-<sub>[PNG](../images/cookbook/interaction-left-button-rotates.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.LeftButtonRotates`</sub>
+<sub>[PNG](../images/cookbook/interaction-left-button-rotates.png) · source: [`MouseAndKeyboard.cs`](../../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.LeftButtonRotates`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
@@ -50,7 +50,7 @@ SingleClickSelect puts selection on the left button (Ctrl adds to it, Esc clears
 
 <img src="../images/cookbook/interaction-click-to-select.png" alt="Click to select">
 
-<sub>[PNG](../images/cookbook/interaction-click-to-select.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.ClickToSelect`</sub>
+<sub>[PNG](../images/cookbook/interaction-click-to-select.png) · source: [`MouseAndKeyboard.cs`](../../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.ClickToSelect`</sub>
 
 ```cs
 var rand = new Random(3);
@@ -85,7 +85,7 @@ For a map seen from above, remove MouseDragRotate: pan and zoom still work, and 
 
 <img src="../images/cookbook/interaction-lock-rotation.png" alt="Lock the rotation">
 
-<sub>[PNG](../images/cookbook/interaction-lock-rotation.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.LockRotation`</sub>
+<sub>[PNG](../images/cookbook/interaction-lock-rotation.png) · source: [`MouseAndKeyboard.cs`](../../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.LockRotation`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 80, 80);
@@ -108,7 +108,7 @@ Over the XY panel, a cross follows the mouse on that plane, a dashed line rises 
 
 <img src="../images/cookbook/interaction-xyprobe.png" alt="Probe the surface from the XY plane">
 
-<sub>[PNG](../images/cookbook/interaction-xyprobe.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.XYProbe`</sub>
+<sub>[PNG](../images/cookbook/interaction-xyprobe.png) · source: [`MouseAndKeyboard.cs`](../../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.XYProbe`</sub>
 
 ```cs
 Func<double, double, double> f = SampleData.Peaks;
@@ -131,7 +131,7 @@ A response is one class with Execute: here a left click on the surface adds a ma
 
 <img src="../images/cookbook/interaction-click-to-mark.png" alt="Your own response: click to mark a point">
 
-<sub>[PNG](../images/cookbook/interaction-click-to-mark.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.ClickToMark`</sub>
+<sub>[PNG](../images/cookbook/interaction-click-to-mark.png) · source: [`MouseAndKeyboard.cs`](../../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.ClickToMark`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 31, 31);
@@ -148,7 +148,7 @@ Press on a node with the left button and drag: its z follows the mouse, so the v
 
 <img src="../images/cookbook/interaction-vertex-z.png" alt="Drag a vertex up and down">
 
-<sub>[PNG](../images/cookbook/interaction-vertex-z.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.VertexZ`</sub>
+<sub>[PNG](../images/cookbook/interaction-vertex-z.png) · source: [`MouseAndKeyboard.cs`](../../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.VertexZ`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 21, 21);
@@ -170,7 +170,7 @@ Press on the cube, the pyramid or the sphere with the left button and drag it ac
 
 <img src="../images/cookbook/interaction-move-objects.png" alt="Move objects">
 
-<sub>[PNG](../images/cookbook/interaction-move-objects.png) · source: [`MouseAndKeyboard.cs`](../../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.MoveObjects`</sub>
+<sub>[PNG](../images/cookbook/interaction-move-objects.png) · source: [`MouseAndKeyboard.cs`](../../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs) → `MouseAndKeyboard.MoveObjects`</sub>
 
 ```cs
 var cube = Shapes3D.Box(plot, new Coordinates3D(-2.2, -1.5, 0), new Coordinates3D(-0.8, -0.1, 1.4), new Color(31, 119, 180));

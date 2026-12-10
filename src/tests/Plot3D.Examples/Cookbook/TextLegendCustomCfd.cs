@@ -85,7 +85,7 @@ namespace Plot3D.Examples.Recipes
         }
     }
 
-    [CookbookCategory(13, "custom", "Custom plottables", "How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.")]
+    [CookbookCategory(13, "custom", "Custom plottables", "How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in src/tests/Plot3D.Examples/Quiver3D.cs.")]
     public static class CustomPlottables
     {
         [Recipe("Quiver3D: velocity field of a vortex", "A user plottable (arrows colored by |u|) with hit testing, hover and a colorbar, added with plot.Add.Plottable.")]

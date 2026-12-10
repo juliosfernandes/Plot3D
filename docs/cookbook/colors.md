@@ -24,7 +24,7 @@ Low to high in one direction: the right choice for most data. Viridis (the defau
 
 <img src="../images/cookbook/colors-sequential.png" alt="Sequential colormaps">
 
-<sub>[PNG](../images/cookbook/colors-sequential.png) · source: [`ColorsAndPalettes.cs`](../../examples/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.Sequential`</sub>
+<sub>[PNG](../images/cookbook/colors-sequential.png) · source: [`ColorsAndPalettes.cs`](../../src/tests/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.Sequential`</sub>
 
 ```cs
 IColormap[] colormaps =
@@ -44,7 +44,7 @@ Diverging maps (Balance, Curl, Delta, Diff, Tarn) for values around a center; Ph
 
 <img src="../images/cookbook/colors-diverging-and-others.png" alt="Diverging, cyclic and rainbow colormaps">
 
-<sub>[PNG](../images/cookbook/colors-diverging-and-others.png) · source: [`ColorsAndPalettes.cs`](../../examples/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.DivergingAndOthers`</sub>
+<sub>[PNG](../images/cookbook/colors-diverging-and-others.png) · source: [`ColorsAndPalettes.cs`](../../src/tests/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.DivergingAndOthers`</sub>
 
 ```cs
 IColormap[] colormaps =
@@ -63,7 +63,7 @@ A diverging colormap on a symmetric ColormapRange puts zero at the neutral middl
 
 <img src="../images/cookbook/colors-diverging.png" alt="Diverging colormap with a centered range">
 
-<sub>[PNG](../images/cookbook/colors-diverging.png) · source: [`ColorsAndPalettes.cs`](../../examples/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.Diverging`</sub>
+<sub>[PNG](../images/cookbook/colors-diverging.png) · source: [`ColorsAndPalettes.cs`](../../src/tests/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.Diverging`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
@@ -82,7 +82,7 @@ new Reversed(colormap) runs any colormap backwards; here Inferno with bright val
 
 <img src="../images/cookbook/colors-reversed-colormap.png" alt="Reversed colormap">
 
-<sub>[PNG](../images/cookbook/colors-reversed-colormap.png) · source: [`ColorsAndPalettes.cs`](../../examples/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.ReversedColormap`</sub>
+<sub>[PNG](../images/cookbook/colors-reversed-colormap.png) · source: [`ColorsAndPalettes.cs`](../../src/tests/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.ReversedColormap`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Sinc, -10, 10, -10, 10, 60, 60);
@@ -98,7 +98,7 @@ Colormap.FromColors(colors, smooth: false) makes one band per color, like filled
 
 <img src="../images/cookbook/colors-custom-stepped.png" alt="Custom colormap with hard steps">
 
-<sub>[PNG](../images/cookbook/colors-custom-stepped.png) · source: [`ColorsAndPalettes.cs`](../../examples/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.CustomStepped`</sub>
+<sub>[PNG](../images/cookbook/colors-custom-stepped.png) · source: [`ColorsAndPalettes.cs`](../../src/tests/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.CustomStepped`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 150, 150);
@@ -114,7 +114,7 @@ All 25 palettes. A palette is a list of distinct colors for categorical data: on
 
 <img src="../images/cookbook/colors-all-palettes.png" alt="Palettes">
 
-<sub>[PNG](../images/cookbook/colors-all-palettes.png) · source: [`ColorsAndPalettes.cs`](../../examples/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.AllPalettes`</sub>
+<sub>[PNG](../images/cookbook/colors-all-palettes.png) · source: [`ColorsAndPalettes.cs`](../../src/tests/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.AllPalettes`</sub>
 
 ```cs
 Swatches.Palettes(plot, Palette.GetPalettes());
@@ -128,7 +128,7 @@ plot.Add.Palette sets the colors new plottables get in turn; Palette.Default cha
 
 <img src="../images/cookbook/colors-using-apalette.png" alt="Choosing the palette of new plottables">
 
-<sub>[PNG](../images/cookbook/colors-using-apalette.png) · source: [`ColorsAndPalettes.cs`](../../examples/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.UsingAPalette`</sub>
+<sub>[PNG](../images/cookbook/colors-using-apalette.png) · source: [`ColorsAndPalettes.cs`](../../src/tests/Plot3D.Examples/Cookbook/ColorsAndPalettes.cs) → `ColorsAndPalettes.UsingAPalette`</sub>
 
 ```cs
 plot.Add.Palette = new Plot3D.Palettes.Dark();

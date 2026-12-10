@@ -24,7 +24,7 @@ The light follows the camera, 30° right of and 30° above the view direction, l
 
 <img src="../images/cookbook/lighting-default.png" alt="Default light (camlight right)">
 
-<sub>[PNG](../images/cookbook/lighting-default.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Default`</sub>
+<sub>[PNG](../images/cookbook/lighting-default.png) · source: [`Lighting.cs`](../../src/tests/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Default`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -40,7 +40,7 @@ AzimuthOffset = ElevationOffset = 0: the light shines from the camera; every fac
 
 <img src="../images/cookbook/lighting-headlight.png" alt="Headlight">
 
-<sub>[PNG](../images/cookbook/lighting-headlight.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Headlight`</sub>
+<sub>[PNG](../images/cookbook/lighting-headlight.png) · source: [`Lighting.cs`](../../src/tests/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Headlight`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -58,7 +58,7 @@ Large angles emphasize relief (useful for nearly flat surfaces).
 
 <img src="../images/cookbook/lighting-grazing.png" alt="Grazing light">
 
-<sub>[PNG](../images/cookbook/lighting-grazing.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Grazing`</sub>
+<sub>[PNG](../images/cookbook/lighting-grazing.png) · source: [`Lighting.cs`](../../src/tests/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Grazing`</sub>
 
 ```cs
 var surface = plot.Add.Function((x, y) => 0.12 * Math.Sin(2 * x) * Math.Cos(1.5 * y) + 0.04 * Math.Sin(3 * x + 2 * y), -3, 3, -3, 3, 90, 90);
@@ -77,7 +77,7 @@ Lighting.SetFixed(azimuth, elevation): the light does not follow the camera, so 
 
 <img src="../images/cookbook/lighting-fixed-in-scene.png" alt="Light fixed in the scene">
 
-<sub>[PNG](../images/cookbook/lighting-fixed-in-scene.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.FixedInScene`</sub>
+<sub>[PNG](../images/cookbook/lighting-fixed-in-scene.png) · source: [`Lighting.cs`](../../src/tests/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.FixedInScene`</sub>
 
 ```cs
 var sphere = plot.Add.Sphere(new Coordinates3D(-1.3, 0, 0), 1, 48, 32);
@@ -104,7 +104,7 @@ Per-surface Ambient: 0.1 (strong shadows, left) and 0.8 (almost no shading, righ
 
 <img src="../images/cookbook/lighting-ambient.png" alt="Ambient light">
 
-<sub>[PNG](../images/cookbook/lighting-ambient.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Ambient`</sub>
+<sub>[PNG](../images/cookbook/lighting-ambient.png) · source: [`Lighting.cs`](../../src/tests/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Ambient`</sub>
 
 ```cs
 var dark = plot.Add.Function((x, y) => SampleData.Peaks(x + 3.5, y), -6.5, -0.5, -3, 3, 50, 50);
@@ -126,7 +126,7 @@ IsLit = false draws the colormap colors without shading: every point matches the
 
 <img src="../images/cookbook/lighting-unlit.png" alt="Unlit">
 
-<sub>[PNG](../images/cookbook/lighting-unlit.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Unlit`</sub>
+<sub>[PNG](../images/cookbook/lighting-unlit.png) · source: [`Lighting.cs`](../../src/tests/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.Unlit`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 60, 60);
@@ -143,7 +143,7 @@ Lighting darkens tilted faces and changes how colors read; lit on the left, unli
 
 <img src="../images/cookbook/lighting-colormap-lit-vs-unlit.png" alt="Colormap with and without light">
 
-<sub>[PNG](../images/cookbook/lighting-colormap-lit-vs-unlit.png) · source: [`Lighting.cs`](../../examples/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.ColormapLitVsUnlit`</sub>
+<sub>[PNG](../images/cookbook/lighting-colormap-lit-vs-unlit.png) · source: [`Lighting.cs`](../../src/tests/Plot3D.Examples/Cookbook/Lighting.cs) → `LightingRecipes.ColormapLitVsUnlit`</sub>
 
 ```cs
 var lit = plot.Add.Function((x, y) => SampleData.Peaks(x + 3.5, y), -6.5, -0.5, -3, 3, 50, 50);

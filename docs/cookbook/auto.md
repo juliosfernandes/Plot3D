@@ -21,7 +21,7 @@ The points come in any order (here shuffled), but every (x, y) of a 30 × 25 gri
 
 <img src="../images/cookbook/auto-grid.png" alt="Points that form a grid">
 
-<sub>[PNG](../images/cookbook/auto-grid.png) · source: [`AutoPoints.cs`](../../examples/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.Grid`</sub>
+<sub>[PNG](../images/cookbook/auto-grid.png) · source: [`AutoPoints.cs`](../../src/tests/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.Grid`</sub>
 
 ```cs
 var points = new List<double[]>();
@@ -45,7 +45,7 @@ Random (x, y) positions of a surface z = f(x, y): AutoPlot3D triangulates them w
 
 <img src="../images/cookbook/auto-scattered.png" alt="Scattered measurements">
 
-<sub>[PNG](../images/cookbook/auto-scattered.png) · source: [`AutoPoints.cs`](../../examples/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.Scattered`</sub>
+<sub>[PNG](../images/cookbook/auto-scattered.png) · source: [`AutoPoints.cs`](../../src/tests/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.Scattered`</sub>
 
 ```cs
 var rand = new Random(4);
@@ -71,7 +71,7 @@ Remove some points from a grid (here a round patch) and it is no longer complete
 
 <img src="../images/cookbook/auto-incomplete-grid.png" alt="A grid with missing points">
 
-<sub>[PNG](../images/cookbook/auto-incomplete-grid.png) · source: [`AutoPoints.cs`](../../examples/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.IncompleteGrid`</sub>
+<sub>[PNG](../images/cookbook/auto-incomplete-grid.png) · source: [`AutoPoints.cs`](../../src/tests/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.IncompleteGrid`</sub>
 
 ```cs
 var xs = new List<double>();
@@ -98,7 +98,7 @@ Points that follow each other along a curve (here a conical spiral) are drawn as
 
 <img src="../images/cookbook/auto-trajectory.png" alt="A trajectory">
 
-<sub>[PNG](../images/cookbook/auto-trajectory.png) · source: [`AutoPoints.cs`](../../examples/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.Trajectory`</sub>
+<sub>[PNG](../images/cookbook/auto-trajectory.png) · source: [`AutoPoints.cs`](../../src/tests/Plot3D.Examples/Cookbook/AutoPoints.cs) → `AutoPoints.Trajectory`</sub>
 
 ```cs
 int n = 600;

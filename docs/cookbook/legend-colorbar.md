@@ -20,7 +20,7 @@ Legend.IsVisible and Legend.Alignment; the entries come from LegendText.
 
 <img src="../images/cookbook/legend-colorbar-legend.png" alt="Legend">
 
-<sub>[PNG](../images/cookbook/legend-colorbar-legend.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Legend`</sub>
+<sub>[PNG](../images/cookbook/legend-colorbar-legend.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Legend`</sub>
 
 ```cs
 var a = plot.Add.Function((x, y) => 0.1 * (x * x + y * y), -3, 3, -3, 3, 25, 25);
@@ -42,7 +42,7 @@ plot.Add.Colorbar(source, title): as tall as the plot area; reserves room on the
 
 <img src="../images/cookbook/legend-colorbar-colorbar.png" alt="Colorbar with a title">
 
-<sub>[PNG](../images/cookbook/legend-colorbar-colorbar.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Colorbar`</sub>
+<sub>[PNG](../images/cookbook/legend-colorbar-colorbar.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.Colorbar`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -59,7 +59,7 @@ A Scatter3D with a colormap can also feed a colorbar.
 
 <img src="../images/cookbook/legend-colorbar-colorbar-for-line.png" alt="Colorbar for a line">
 
-<sub>[PNG](../images/cookbook/legend-colorbar-colorbar-for-line.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.ColorbarForLine`</sub>
+<sub>[PNG](../images/cookbook/legend-colorbar-colorbar-for-line.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `LegendAndColorbar.ColorbarForLine`</sub>
 
 ```cs
 double[] xs, ys, zs;

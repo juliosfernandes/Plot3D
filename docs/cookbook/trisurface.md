@@ -19,7 +19,7 @@ Without triangles, the (x, y) points are triangulated by Delaunay; markers show 
 
 <img src="../images/cookbook/trisurface-scattered-measurements.png" alt="Scattered measurements + Delaunay">
 
-<sub>[PNG](../images/cookbook/trisurface-scattered-measurements.png) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ScatteredMeasurements`</sub>
+<sub>[PNG](../images/cookbook/trisurface-scattered-measurements.png) · source: [`TriSurfacesAndScatter.cs`](../../src/tests/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ScatteredMeasurements`</sub>
 
 ```cs
 var random = new Random(7);
@@ -53,7 +53,7 @@ Pass the indices (3 per triangle) for meshes that are not z = f(x, y): here an o
 
 <img src="../images/cookbook/trisurface-explicit-triangles.png" alt="Explicit triangles">
 
-<sub>[PNG](../images/cookbook/trisurface-explicit-triangles.png) · [SVG](../images/cookbook/trisurface-explicit-triangles.svg) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ExplicitTriangles`</sub>
+<sub>[PNG](../images/cookbook/trisurface-explicit-triangles.png) · [SVG](../images/cookbook/trisurface-explicit-triangles.svg) · source: [`TriSurfacesAndScatter.cs`](../../src/tests/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `TriSurfaces.ExplicitTriangles`</sub>
 
 ```cs
 double[] xs = { 1, -1, 0, 0, 0, 0 };

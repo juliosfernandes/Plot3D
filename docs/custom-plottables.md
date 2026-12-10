@@ -6,8 +6,8 @@ A plottable is any class that implements `IPlottable3D`. The recommended way is 
 which already handles visibility, axes, legend text, geometry caching, selection and hover. Your plottable then works
 in every backend (OpenGL, SVG, Skia, PDF) and every control.
 
-This guide builds [`Quiver3D`](../examples/Plot3D.Examples/Quiver3D.cs): 3D arrows colored by magnitude, with hit
-testing, hover, selection and a colorbar. A second complete example, [`Bubble3D`](../examples/Plot3D.Examples/Bubble3D.cs),
+This guide builds [`Quiver3D`](../src/tests/Plot3D.Examples/Quiver3D.cs): 3D arrows colored by magnitude, with hit
+testing, hover, selection and a colorbar. A second complete example, [`Bubble3D`](../src/tests/Plot3D.Examples/Bubble3D.cs),
 is described at the end.
 
 <img src="images/cookbook/custom-vortex-quiver.png" width="560" alt="Quiver3D">

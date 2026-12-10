@@ -23,7 +23,7 @@ SetView(ViewPreset.XY): looking along -Z.
 
 <img src="../images/cookbook/camera-top-view.png" alt="Top view (XY)">
 
-<sub>[PNG](../images/cookbook/camera-top-view.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.TopView`</sub>
+<sub>[PNG](../images/cookbook/camera-top-view.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.TopView`</sub>
 
 ```cs
 var surface = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -39,7 +39,7 @@ SetView(ViewPreset.XZ): the surface profile.
 
 <img src="../images/cookbook/camera-side-view.png" alt="Side view (XZ)">
 
-<sub>[PNG](../images/cookbook/camera-side-view.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.SideView`</sub>
+<sub>[PNG](../images/cookbook/camera-side-view.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.SideView`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -54,7 +54,7 @@ Camera.Azimuth/Elevation in degrees; a negative elevation looks from below.
 
 <img src="../images/cookbook/camera-from-below.png" alt="Octant (azimuth and elevation)">
 
-<sub>[PNG](../images/cookbook/camera-from-below.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.FromBelow`</sub>
+<sub>[PNG](../images/cookbook/camera-from-below.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.FromBelow`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -70,7 +70,7 @@ Camera.Orthographic = false (FieldOfView in degrees).
 
 <img src="../images/cookbook/camera-perspective.png" alt="Perspective">
 
-<sub>[PNG](../images/cookbook/camera-perspective.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.Perspective`</sub>
+<sub>[PNG](../images/cookbook/camera-perspective.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.Perspective`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -87,7 +87,7 @@ Camera.Snap makes mouse and touch rotation move in steps of Camera.SnapAngle, so
 
 <img src="../images/cookbook/camera-snap-rotation.png" alt="Snap the rotation to 15° steps">
 
-<sub>[PNG](../images/cookbook/camera-snap-rotation.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.SnapRotation`</sub>
+<sub>[PNG](../images/cookbook/camera-snap-rotation.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.SnapRotation`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);
@@ -105,7 +105,7 @@ FillMode.Cube keeps the box proportions fixed instead of stretching it to fill t
 
 <img src="../images/cookbook/camera-cube-box.png" alt="Cubic box">
 
-<sub>[PNG](../images/cookbook/camera-cube-box.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.CubeBox`</sub>
+<sub>[PNG](../images/cookbook/camera-cube-box.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `CameraRecipes.CubeBox`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);

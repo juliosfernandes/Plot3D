@@ -21,7 +21,7 @@ plot.Title and plot.Add.Annotation: positioned in pixels, aligned to a corner or
 
 <img src="../images/cookbook/text-annotations.png" alt="Title and corner annotations">
 
-<sub>[PNG](../images/cookbook/text-annotations.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.Annotations`</sub>
+<sub>[PNG](../images/cookbook/text-annotations.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.Annotations`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -39,7 +39,7 @@ plot.Add.Text: the text follows the point on screen, with an optional marker.
 
 <img src="../images/cookbook/text-point-labels.png" alt="Labels on 3D points">
 
-<sub>[PNG](../images/cookbook/text-point-labels.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PointLabels`</sub>
+<sub>[PNG](../images/cookbook/text-point-labels.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PointLabels`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -57,7 +57,7 @@ plot.Add.PlaneText: the text is drawn on the given plane (right and up direction
 
 <img src="../images/cookbook/text-plane-text.png" alt="Text on 3D planes">
 
-<sub>[PNG](../images/cookbook/text-plane-text.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PlaneText`</sub>
+<sub>[PNG](../images/cookbook/text-plane-text.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.PlaneText`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -73,7 +73,7 @@ Line breaks (\\n) work in every text: annotations, point labels and text on plan
 
 <img src="../images/cookbook/text-multi-line.png" alt="Multi-line text">
 
-<sub>[PNG](../images/cookbook/text-multi-line.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.MultiLine`</sub>
+<sub>[PNG](../images/cookbook/text-multi-line.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `TextRecipes.MultiLine`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);

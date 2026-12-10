@@ -14,8 +14,8 @@
     <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Plot3D.Blazor\Plot3D.Blazor.csproj" />
-    <ProjectReference Include="..\..\examples\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
+    <ProjectReference Include="..\..\Plot3D.Blazor\Plot3D.Blazor.csproj" />
+    <ProjectReference Include="..\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.11" PrivateAssets="all" />
     <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="2.88.9" />

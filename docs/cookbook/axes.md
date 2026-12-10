@@ -26,7 +26,7 @@ ApplyStyle(Matlab): outward ticks, a box on the back planes, a light gray grid, 
 
 <img src="../images/cookbook/axes-matlab-style.png" alt="MATLAB style">
 
-<sub>[PNG](../images/cookbook/axes-matlab-style.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatlabStyle`</sub>
+<sub>[PNG](../images/cookbook/axes-matlab-style.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatlabStyle`</sub>
 
 ```cs
 var s = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 49, 49);
@@ -48,7 +48,7 @@ ApplyStyle(Matplotlib): gray panes on the back planes.
 
 <img src="../images/cookbook/axes-matplotlib-style.png" alt="matplotlib style">
 
-<sub>[PNG](../images/cookbook/axes-matplotlib-style.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatplotlibStyle`</sub>
+<sub>[PNG](../images/cookbook/axes-matplotlib-style.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MatplotlibStyle`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -64,7 +64,7 @@ ShowMinorTicks on each axis and a dotted minor grid (MATLAB: XMinorTick, XMinorG
 
 <img src="../images/cookbook/axes-minor-ticks-and-grid.png" alt="Minor ticks and minor grid">
 
-<sub>[PNG](../images/cookbook/axes-minor-ticks-and-grid.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MinorTicksAndGrid`</sub>
+<sub>[PNG](../images/cookbook/axes-minor-ticks-and-grid.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.MinorTicksAndGrid`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -82,7 +82,7 @@ TickDirection.In, TickLength (a fraction of the longest on-screen axis) and Line
 
 <img src="../images/cookbook/axes-ticks-in-dashed-grid.png" alt="Long inward ticks, dashed grid">
 
-<sub>[PNG](../images/cookbook/axes-ticks-in-dashed-grid.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.TicksInDashedGrid`</sub>
+<sub>[PNG](../images/cookbook/axes-ticks-in-dashed-grid.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.TicksInDashedGrid`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -104,7 +104,7 @@ BoxStyle.Full closes the box; TickDirection.Both.
 
 <img src="../images/cookbook/axes-full-box.png" alt="Full box, ticks on both sides">
 
-<sub>[PNG](../images/cookbook/axes-full-box.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.FullBox`</sub>
+<sub>[PNG](../images/cookbook/axes-full-box.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.FullBox`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -122,7 +122,7 @@ Turn each grid on or off (XMajor, ZMajor, XMinor...).
 
 <img src="../images/cookbook/axes-selective-grid.png" alt="Grid on some axes only">
 
-<sub>[PNG](../images/cookbook/axes-selective-grid.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.SelectiveGrid`</sub>
+<sub>[PNG](../images/cookbook/axes-selective-grid.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.SelectiveGrid`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -140,7 +140,7 @@ SetLimits pins the box (autoscale no longer changes those axes).
 
 <img src="../images/cookbook/axes-limits-and-labels.png" alt="Limits and labels">
 
-<sub>[PNG](../images/cookbook/axes-limits-and-labels.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.LimitsAndLabels`</sub>
+<sub>[PNG](../images/cookbook/axes-limits-and-labels.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.LimitsAndLabels`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);
@@ -157,7 +157,7 @@ EqualScale: one data unit has the same length in X, Y and Z (MATLAB: axis equal)
 
 <img src="../images/cookbook/axes-equal-scale.png" alt="Equal scale">
 
-<sub>[PNG](../images/cookbook/axes-equal-scale.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.EqualScale`</sub>
+<sub>[PNG](../images/cookbook/axes-equal-scale.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.EqualScale`</sub>
 
 ```cs
 plot.Add.Function((x, y) => 0.3 * Math.Sin(x) * Math.Cos(y), 0, 12, 0, 4, 80, 30);
@@ -173,7 +173,7 @@ Frameless hides axes and grids and trims the margins: just the plottables.
 
 <img src="../images/cookbook/axes-frameless.png" alt="No axes">
 
-<sub>[PNG](../images/cookbook/axes-frameless.png) · source: [`AxesAndCamera.cs`](../../examples/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.Frameless`</sub>
+<sub>[PNG](../images/cookbook/axes-frameless.png) · source: [`AxesAndCamera.cs`](../../src/tests/Plot3D.Examples/Cookbook/AxesAndCamera.cs) → `AxesRecipes.Frameless`</sub>
 
 ```cs
 plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 50, 50);

@@ -1,6 +1,6 @@
 <!--
-  The OpenGL tests (same sources as Plot3D.GLTests.csproj) on .NET 8: OSMesa context, both profiles.
-  Not part of Plot3D.sln.
+  The render tests (same sources as Plot3D.RenderTests.csproj) on .NET 8, for Linux (CI job linux-net8):
+  Skia PNG/PDF and SVG without WinForms or System.Drawing. Not part of Plot3D.sln.
 -->
 <Project>
   <PropertyGroup>
@@ -12,8 +12,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <OutputType>Exe</OutputType>
-    <AssemblyName>Plot3D.GLTests</AssemblyName>
-    <RootNamespace>Plot3D.GLTests</RootNamespace>
+    <AssemblyName>Plot3D.RenderTests</AssemblyName>
+    <RootNamespace>Plot3D.RenderTests</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <OutputPath>bin.std\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -27,9 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Plot3D\Plot3D.Standard.csproj" />
-    <ProjectReference Include="..\..\src\Plot3D.OpenGL\Plot3D.OpenGL.Standard.csproj" />
-    <ProjectReference Include="..\..\examples\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
+    <ProjectReference Include="..\..\Plot3D\Plot3D.Standard.csproj" />
+    <ProjectReference Include="..\..\Plot3D.Skia\Plot3D.Skia.Standard.csproj" />
+    <ProjectReference Include="..\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.9" />
   </ItemGroup>
 
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

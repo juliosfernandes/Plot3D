@@ -21,7 +21,7 @@ The same aircraft twice: in gray as its data is, in color with one Transform sha
 
 <img src="../images/cookbook/transform-roll-pitch-yaw.png" alt="Roll, pitch and yaw">
 
-<sub>[PNG](../images/cookbook/transform-roll-pitch-yaw.png) · source: [`Transforms.cs`](../../examples/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.RollPitchYaw`</sub>
+<sub>[PNG](../images/cookbook/transform-roll-pitch-yaw.png) · source: [`Transforms.cs`](../../src/tests/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.RollPitchYaw`</sub>
 
 ```cs
 AddAircraft(plot, new Transform3D(), Colors.Gray, 0.25f);
@@ -41,7 +41,7 @@ The elevator has its own Transform, a rotation about its hinge, whose Parent is 
 
 <img src="../images/cookbook/transform-parts.png" alt="Parts that move with the body">
 
-<sub>[PNG](../images/cookbook/transform-parts.png) · source: [`Transforms.cs`](../../examples/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.Parts`</sub>
+<sub>[PNG](../images/cookbook/transform-parts.png) · source: [`Transforms.cs`](../../src/tests/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.Parts`</sub>
 
 ```cs
 var body = new Transform3D();
@@ -68,7 +68,7 @@ Six copies of the aircraft along a climbing turn: each Transform sets the positi
 
 <img src="../images/cookbook/transform-trajectory.png" alt="Poses along a trajectory">
 
-<sub>[PNG](../images/cookbook/transform-trajectory.png) · source: [`Transforms.cs`](../../examples/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.Trajectory`</sub>
+<sub>[PNG](../images/cookbook/transform-trajectory.png) · source: [`Transforms.cs`](../../src/tests/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.Trajectory`</sub>
 
 ```cs
 ClimbingTurn(plot, false);
@@ -83,7 +83,7 @@ AxisScale (1, 1, 3) stretches Z three times to show a gentle climb; with IgnoreA
 
 <img src="../images/cookbook/transform-exaggerated-height.png" alt="Exaggerated height, true-shaped aircraft">
 
-<sub>[PNG](../images/cookbook/transform-exaggerated-height.png) · source: [`Transforms.cs`](../../examples/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.ExaggeratedHeight`</sub>
+<sub>[PNG](../images/cookbook/transform-exaggerated-height.png) · source: [`Transforms.cs`](../../src/tests/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.ExaggeratedHeight`</sub>
 
 ```cs
 ClimbingTurn(plot, true);

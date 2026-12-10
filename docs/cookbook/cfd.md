@@ -20,7 +20,7 @@ A chord × span grid (both half-wings) with ColorValues = Cp; the Cp is illustra
 
 <img src="../images/cookbook/cfd-wing-pressure.png" alt="NACA 0012 wing with Cp">
 
-<sub>[PNG](../images/cookbook/cfd-wing-pressure.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.WingPressure`</sub>
+<sub>[PNG](../images/cookbook/cfd-wing-pressure.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.WingPressure`</sub>
 
 ```cs
 const double span = 3, alpha = 6 * Math.PI / 180;
@@ -73,7 +73,7 @@ A 4 × 1 × 0.5 ellipsoid with its panel edges and a reference sphere: scale is 
 
 <img src="../images/cookbook/cfd-panel-body.png" alt="Body with a panel mesh">
 
-<sub>[PNG](../images/cookbook/cfd-panel-body.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.PanelBody`</sub>
+<sub>[PNG](../images/cookbook/cfd-panel-body.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.PanelBody`</sub>
 
 ```cs
 var body = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -101,7 +101,7 @@ An opaque surface plus two translucent ones with edges, depth-sorted every frame
 
 <img src="../images/cookbook/cfd-transparent-layers.png" alt="Transparent layers">
 
-<sub>[PNG](../images/cookbook/cfd-transparent-layers.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.TransparentLayers`</sub>
+<sub>[PNG](../images/cookbook/cfd-transparent-layers.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `Cfd.TransparentLayers`</sub>
 
 ```cs
 var bottom = plot.Add.Function(SampleData.Peaks, -3, 3, -3, 3, 40, 40);

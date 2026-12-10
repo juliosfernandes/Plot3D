@@ -26,7 +26,7 @@ plot.Add.Expression('sinc(sqrt(x^2 + y^2))', -15, 15, -15, 15, 120): a central p
 
 <img src="../images/cookbook/expression-sombrero.png" alt="Sombrero">
 
-<sub>[PNG](../images/cookbook/expression-sombrero.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Sombrero`</sub>
+<sub>[PNG](../images/cookbook/expression-sombrero.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Sombrero`</sub>
 
 ```cs
 Show(plot, "Sombrero (water drop)", new Viridis());
@@ -40,7 +40,7 @@ The sum of two radial sincs: constructive ridges and destructive valleys between
 
 <img src="../images/cookbook/expression-interference.png" alt="Two-source interference">
 
-<sub>[PNG](../images/cookbook/expression-interference.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Interference`</sub>
+<sub>[PNG](../images/cookbook/expression-interference.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Interference`</sub>
 
 ```cs
 Show(plot, "Two-source interference", new Jet(), 40);
@@ -54,7 +54,7 @@ atan2(y, x) gives the angle around the origin; the exponential fades the arms ou
 
 <img src="../images/cookbook/expression-spiral.png" alt="Three-armed spiral">
 
-<sub>[PNG](../images/cookbook/expression-spiral.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Spiral`</sub>
+<sub>[PNG](../images/cookbook/expression-spiral.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Spiral`</sub>
 
 ```cs
 Show(plot, "Three-armed spiral", new Viridis(), 50);
@@ -68,7 +68,7 @@ An optimization benchmark: a rippled plane with a deep funnel at the global mini
 
 <img src="../images/cookbook/expression-ackley.png" alt="Ackley function">
 
-<sub>[PNG](../images/cookbook/expression-ackley.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Ackley`</sub>
+<sub>[PNG](../images/cookbook/expression-ackley.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Ackley`</sub>
 
 ```cs
 Show(plot, "Ackley", new Jet());
@@ -82,7 +82,7 @@ A parabolic bowl covered with a regular grid of local minima (an 'egg crate').
 
 <img src="../images/cookbook/expression-rastrigin.png" alt="Rastrigin function">
 
-<sub>[PNG](../images/cookbook/expression-rastrigin.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rastrigin`</sub>
+<sub>[PNG](../images/cookbook/expression-rastrigin.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rastrigin`</sub>
 
 ```cs
 Show(plot, "Rastrigin", new Viridis(), 45);
@@ -96,7 +96,7 @@ Four identical local minima; a clamped colormap range highlights the valleys.
 
 <img src="../images/cookbook/expression-himmelblau.png" alt="Himmelblau function">
 
-<sub>[PNG](../images/cookbook/expression-himmelblau.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Himmelblau`</sub>
+<sub>[PNG](../images/cookbook/expression-himmelblau.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Himmelblau`</sub>
 
 ```cs
 ExpressionSurface3D surface = Show(plot, "Himmelblau", new Viridis(), 35);
@@ -111,7 +111,7 @@ x^3 - 3xy^2: three alternating rises and dips.
 
 <img src="../images/cookbook/expression-monkey-saddle.png" alt="Monkey saddle">
 
-<sub>[PNG](../images/cookbook/expression-monkey-saddle.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.MonkeySaddle`</sub>
+<sub>[PNG](../images/cookbook/expression-monkey-saddle.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.MonkeySaddle`</sub>
 
 ```cs
 ExpressionSurface3D surface = Show(plot, "Monkey saddle", new Grayscale());
@@ -127,7 +127,7 @@ cos(5θ)·sin(r)·e^(-0.1r²): five petals growing from the center.
 
 <img src="../images/cookbook/expression-rose.png" alt="Polar rose">
 
-<sub>[PNG](../images/cookbook/expression-rose.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rose`</sub>
+<sub>[PNG](../images/cookbook/expression-rose.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Rose`</sub>
 
 ```cs
 Show(plot, "Polar rose", new Jet(), 45);
@@ -141,7 +141,7 @@ abs creates creases along x = 0 and y = 0; diamond-shaped waves.
 
 <img src="../images/cookbook/expression-dunes.png" alt="Dunes (creases with abs)">
 
-<sub>[PNG](../images/cookbook/expression-dunes.png) · source: [`Expressions.cs`](../../examples/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Dunes`</sub>
+<sub>[PNG](../images/cookbook/expression-dunes.png) · source: [`Expressions.cs`](../../src/tests/Plot3D.Examples/Cookbook/Expressions.cs) → `Expressions.Dunes`</sub>
 
 ```cs
 Show(plot, "Dunes (ridges with abs)", new Viridis(), 40);

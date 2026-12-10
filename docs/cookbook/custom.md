@@ -2,7 +2,7 @@
 
 # Custom plottables
 
-How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.
+How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in src/tests/Plot3D.Examples/Quiver3D.cs.
 
 Recipes on this page:
 
@@ -22,7 +22,7 @@ A user plottable (arrows colored by |u|) with hit testing, hover and a colorbar,
 
 <img src="../images/cookbook/custom-vortex-quiver.png" alt="Quiver3D: velocity field of a vortex">
 
-<sub>[PNG](../images/cookbook/custom-vortex-quiver.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.VortexQuiver`</sub>
+<sub>[PNG](../images/cookbook/custom-vortex-quiver.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.VortexQuiver`</sub>
 
 ```cs
 // straight vortex filament along z (regularized core) + uniform flow along x
@@ -63,7 +63,7 @@ Quiver3D with SizeMode = Pixels: every arrow is 18 px on screen at any zoom; col
 
 <img src="../images/cookbook/custom-biot-savart-pixels.png" alt="Biot–Savart vortex: arrows in pixels">
 
-<sub>[PNG](../images/cookbook/custom-biot-savart-pixels.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixels`</sub>
+<sub>[PNG](../images/cookbook/custom-biot-savart-pixels.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixels`</sub>
 
 ```cs
 Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -79,7 +79,7 @@ Quiver3D with SizeMode = Data: length = |u| × Scale in plot units (grows with z
 
 <img src="../images/cookbook/custom-biot-savart-data.png" alt="Biot–Savart vortex: arrows in model units">
 
-<sub>[PNG](../images/cookbook/custom-biot-savart-data.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartData`</sub>
+<sub>[PNG](../images/cookbook/custom-biot-savart-data.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartData`</sub>
 
 ```cs
 Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);
@@ -95,7 +95,7 @@ Bubble3D (a user plottable): one lit sphere per sample; color shows one value an
 
 <img src="../images/cookbook/custom-bubbles.png" alt="5D bubbles: x, y, z, color and size">
 
-<sub>[PNG](../images/cookbook/custom-bubbles.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.Bubbles`</sub>
+<sub>[PNG](../images/cookbook/custom-bubbles.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.Bubbles`</sub>
 
 ```cs
 // synthetic "cities": position (km, km, altitude m), temperature (color) and population (size)
@@ -133,7 +133,7 @@ Quiver3D with SizeMode = Pixels and PixelLengthByMagnitude: the fastest arrow is
 
 <img src="../images/cookbook/custom-biot-savart-pixels-by-magnitude.png" alt="Biot–Savart vortex: pixels proportional to |u|">
 
-<sub>[PNG](../images/cookbook/custom-biot-savart-pixels-by-magnitude.png) · source: [`TextLegendCustomCfd.cs`](../../examples/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixelsByMagnitude`</sub>
+<sub>[PNG](../images/cookbook/custom-biot-savart-pixels-by-magnitude.png) · source: [`TextLegendCustomCfd.cs`](../../src/tests/Plot3D.Examples/Cookbook/TextLegendCustomCfd.cs) → `CustomPlottables.BiotSavartPixelsByMagnitude`</sub>
 
 ```cs
 Quiver3D quiver = BiotSavartVortex(plot, gamma: 1.0, minRadius: 0.3);

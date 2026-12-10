@@ -1,5 +1,6 @@
 <!--
-  The cookbook recipes (same sources as Plot3D.Examples.csproj) as a netstandard2.0 library. Not part of Plot3D.sln.
+  The OpenGL tests (same sources as Plot3D.GLTests.csproj) on .NET 8: OSMesa context, both profiles.
+  Not part of Plot3D.sln.
 -->
 <Project>
   <PropertyGroup>
@@ -8,14 +9,16 @@
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <LangVersion>7.3</LangVersion>
-    <AssemblyName>Plot3D.Examples</AssemblyName>
-    <RootNamespace>Plot3D.Examples</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Plot3D.GLTests</AssemblyName>
+    <RootNamespace>Plot3D.GLTests</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <OutputPath>bin.std\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <RollForward>Major</RollForward>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,8 +27,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Plot3D\Plot3D.Standard.csproj" />
-    <PackageReference Include="System.Numerics.Vectors" Version="4.5.0" />
+    <ProjectReference Include="..\..\Plot3D\Plot3D.Standard.csproj" />
+    <ProjectReference Include="..\..\Plot3D.OpenGL\Plot3D.OpenGL.Standard.csproj" />
+    <ProjectReference Include="..\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
   </ItemGroup>
 
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

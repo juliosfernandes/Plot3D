@@ -23,7 +23,7 @@ plot.Add.Sphere builds a sphere of longitudes × latitudes quads.
 
 <img src="../images/cookbook/parametric-sphere.png" alt="Sphere">
 
-<sub>[PNG](../images/cookbook/parametric-sphere.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Sphere`</sub>
+<sub>[PNG](../images/cookbook/parametric-sphere.png) · source: [`Parametric.cs`](../../src/tests/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Sphere`</sub>
 
 ```cs
 var sphere = plot.Add.Sphere(new Coordinates3D(0, 0, 0), 1, 36, 24);
@@ -39,7 +39,7 @@ Any function (u, v) → Coordinates3D.
 
 <img src="../images/cookbook/parametric-torus.png" alt="Torus">
 
-<sub>[PNG](../images/cookbook/parametric-torus.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Torus`</sub>
+<sub>[PNG](../images/cookbook/parametric-torus.png) · source: [`Parametric.cs`](../../src/tests/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Torus`</sub>
 
 ```cs
 var torus = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -59,7 +59,7 @@ A non-orientable surface: lighting uses both sides.
 
 <img src="../images/cookbook/parametric-mobius.png" alt="Möbius strip">
 
-<sub>[PNG](../images/cookbook/parametric-mobius.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Mobius`</sub>
+<sub>[PNG](../images/cookbook/parametric-mobius.png) · source: [`Parametric.cs`](../../src/tests/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Mobius`</sub>
 
 ```cs
 var strip = plot.Add.ParametricSurface((u, v) => new Coordinates3D(
@@ -80,7 +80,7 @@ ColorValues colors by any per-node value (here a spherical harmonic) instead of 
 
 <img src="../images/cookbook/parametric-color-values.png" alt="Color by a scalar">
 
-<sub>[PNG](../images/cookbook/parametric-color-values.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.ColorValues`</sub>
+<sub>[PNG](../images/cookbook/parametric-color-values.png) · source: [`Parametric.cs`](../../src/tests/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.ColorValues`</sub>
 
 ```cs
 const int nu = 73, nv = 37;
@@ -114,7 +114,7 @@ The computer-graphics classic (Martin Newell, 1975): 32 bicubic Bézier patches 
 
 <img src="../images/cookbook/parametric-teapot.png" alt="Utah teapot">
 
-<sub>[PNG](../images/cookbook/parametric-teapot.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Teapot`</sub>
+<sub>[PNG](../images/cookbook/parametric-teapot.png) · source: [`Parametric.cs`](../../src/tests/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Teapot`</sub>
 
 ```cs
 TriSurface3D teapot = UtahTeapot.Add(plot, segments: 12);
@@ -136,7 +136,7 @@ A (radius, height) profile revolved around Z; the helper lives in Shapes.cs.
 
 <img src="../images/cookbook/parametric-vase.png" alt="Vase (surface of revolution with Shapes.Revolve)">
 
-<sub>[PNG](../images/cookbook/parametric-vase.png) · source: [`Parametric.cs`](../../examples/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Vase`</sub>
+<sub>[PNG](../images/cookbook/parametric-vase.png) · source: [`Parametric.cs`](../../src/tests/Plot3D.Examples/Cookbook/Parametric.cs) → `Parametric.Vase`</sub>
 
 ```cs
 var profile = new List<double[]>();

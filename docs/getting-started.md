@@ -10,7 +10,7 @@ Plot3D builds two ways from the same source files:
 |---|---|---|
 | Projects | `X.csproj` (classic format, `packages.config`) | `X.Standard.csproj`, Avalonia, Blazor, tests |
 | Targets | .NET Framework 4.6.1, C# 7.3 | .NET Standard 2.0 (libraries), .NET 8 (apps, Blazor) |
-| Solution | `Plot3D.sln` (opens in VS2017 Express) | `dotnet build <project>` |
+| Solution | `src/Plot3D.sln` (opens in VS2017 Express) | `dotnet build <project>` |
 
 | Package | Dependencies |
 |---|---|
@@ -130,13 +130,13 @@ These are only defaults: you can remap any of them, add selection, or write your
 
 ## Running the demos and tests
 
-- **WinForms**: open `Plot3D.sln`, set `Plot3D.Demo` as the startup project and run it. The tree on the left lists
+- **WinForms**: open `src/Plot3D.sln`, set `Plot3D.Demo` as the startup project and run it. The tree on the left lists
   every recipe, the inspector on the right edits any property, and **Export** saves SVG, PNG or PDF of what is on
   screen.
-- **Avalonia**: `dotnet run --project demo/Plot3D.Avalonia.Demo`.
-- **Blazor**: `dotnet run --project demo/Plot3D.Blazor.Demo` (needs `dotnet workload install wasm-tools`), or open
+- **Avalonia**: `dotnet run --project src/tests/Plot3D.Avalonia.Demo`.
+- **Blazor**: `dotnet run --project src/tests/Plot3D.Blazor.Demo` (needs `dotnet workload install wasm-tools`), or open
   the [live demo](https://juliosfernandes.github.io/Plot3D/).
-- **Render tests**: `tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output` renders every figure
+- **Render tests**: `src\tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output` renders every figure
   and runs the numerical checks (hit testing, exact pan/zoom, occlusion...). Then
   `python tools/make_docs.py render-output` updates the cookbook pages.
 - If you add `.cs` files, `python tools/gen_csproj.py` regenerates the VS2017 `.csproj` files.

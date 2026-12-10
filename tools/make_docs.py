@@ -3,10 +3,10 @@ Generates the cookbook pages of the documentation from the recipe source code.
 
     python tools/make_docs.py [render-output-dir]
 
-- Reads every [CookbookCategory]/[Recipe] in examples/Plot3D.Examples/Cookbook/*.cs and copies each recipe
+- Reads every [CookbookCategory]/[Recipe] in src/tests/Plot3D.Examples/Cookbook/*.cs and copies each recipe
   body verbatim into docs/cookbook/<category>.md, next to its figure.
 - Copies the figures rendered by the render tests (render-output/cookbook/*.png|svg, produced by
-  tests/Plot3D.RenderTests) to docs/images/cookbook/.
+  src/tests/Plot3D.RenderTests) to docs/images/cookbook/.
 - Writes docs/cookbook/README.md: gallery of all recipes, by category.
 
 Recipe slugs follow Recipe.cs: "<category>-<method name in kebab-case>".
@@ -19,7 +19,7 @@ import sys
 import textwrap
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCES = os.path.join(ROOT, 'examples', 'Plot3D.Examples', 'Cookbook')
+SOURCES = os.path.join(ROOT, 'src', 'tests', 'Plot3D.Examples', 'Cookbook')
 DOCS = os.path.join(ROOT, 'docs')
 COOKBOOK = os.path.join(DOCS, 'cookbook')
 IMAGES = os.path.join(DOCS, 'images', 'cookbook')

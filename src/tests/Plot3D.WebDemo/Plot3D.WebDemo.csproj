@@ -10,8 +10,8 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Plot3D\Plot3D.Standard.csproj" />
-    <ProjectReference Include="..\..\src\Plot3D.Skia\Plot3D.Skia.Standard.csproj" />
+    <ProjectReference Include="..\..\Plot3D\Plot3D.Standard.csproj" />
+    <ProjectReference Include="..\..\Plot3D.Skia\Plot3D.Skia.Standard.csproj" />
     <ProjectReference Include="..\Plot3D.Examples\Plot3D.Examples.Standard.csproj" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="2.88.9" />
   </ItemGroup>

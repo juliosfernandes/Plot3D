@@ -16,7 +16,7 @@
 - [Text](text.md) — A title, annotations in screen coordinates, labels pinned to 3D points, and text lying on planes.
 - [Legend and colorbar](legend-colorbar.md) — A legend of the plottables that have a LegendText; a MATLAB-style colorbar for any IHasColorAxis.
 - [Colormaps and palettes](colors.md) — The 32 colormaps and 25 palettes of ScottPlot 5, reversed and custom colormaps, and choosing the colors new plottables get.
-- [Custom plottables](custom.md) — How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in examples/Plot3D.Examples/Quiver3D.cs.
+- [Custom plottables](custom.md) — How to create a new plottable by deriving from Plottable3DBase. The full Quiver3D source is in src/tests/Plot3D.Examples/Quiver3D.cs.
 - [Mouse and keyboard](interaction.md) — The default mouse bindings are only a starting list: remap buttons, add selection, lock rotation, or write your own responses, such as dragging data. Each recipe shows the code to run on your control's UserInputProcessor; try them in the demos.
 - [CFD and geometry](cfd.md) — Geometry with preserved scale (EqualScale + Cube), without axes, colored by a scalar field.
 - [Moving and rotating](transform.md) — Transform places a plottable on the axes without touching its data: rotation, translation, scale and a pivot. Only a matrix changes, so large meshes can be moved every frame; parents make parts move with a body.

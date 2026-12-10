@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
       - uses: NuGet/setup-nuget@v2
-      - run: nuget restore Plot3D.sln
+      - run: nuget restore src/Plot3D.sln
       # the hosted runner has no .NET Framework 4.6.1 targeting pack; use the official reference assemblies package
       - run: nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory refasm
       # the core and the OpenGL backend must stay platform-neutral: same sources as SDK-style netstandard2.0
@@ -28,14 +28,14 @@ jobs:
           if ($errors) { exit 1 }
       - name: Show restored native assets
         shell: pwsh
-        run: Get-ChildItem packages -Recurse -Include *.targets,libSkiaSharp.dll,SkiaSharp.dll | ForEach-Object { $_.FullName }
-      - run: msbuild Plot3D.sln /p:Configuration=Release /m /v:minimal "/p:TargetFrameworkRootPath=${{ github.workspace }}\\refasm\\Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3\\build"
+        run: Get-ChildItem src/packages -Recurse -Include *.targets,libSkiaSharp.dll,SkiaSharp.dll | ForEach-Object { $_.FullName }
+      - run: msbuild src/Plot3D.sln /p:Configuration=Release /m /v:minimal "/p:TargetFrameworkRootPath=${{ github.workspace }}\\refasm\\Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3\\build"
       # .NET Framework apps get libSkiaSharp.dll in x86\ x64\ arm64\ through their reference to Plot3D.Skia
       # (the demo has no NativeAssets import of its own); NativeSkia loads the right one at run time.
       - name: Check native Skia libraries in .NET Framework outputs
         shell: pwsh
         run: |
-          foreach ($dir in 'demo/Plot3D.Demo/bin/Release', 'tests/Plot3D.RenderTests/bin/Release') {
+          foreach ($dir in 'src/tests/Plot3D.Demo/bin/Release', 'src/tests/Plot3D.RenderTests/bin/Release') {
             foreach ($arch in 'x86', 'x64', 'arm64') {
               if (-not (Test-Path "$dir/$arch/libSkiaSharp.dll")) { throw "missing $dir/$arch/libSkiaSharp.dll" }
             }
@@ -43,7 +43,7 @@ jobs:
             Write-Host "$dir OK"
           }
       - name: Render tests (SVG, no GPU)
-        run: tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
+        run: src\tests\Plot3D.RenderTests\bin\Release\Plot3D.RenderTests.exe render-output
       # compare every cookbook figure with the approved baseline (docs/images/cookbook);
       # diff images go to render-output/diff. Intentional visual changes: run tools/make_docs.py to approve.
       - name: Compare figures with the baseline
@@ -60,13 +60,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: gl-tests-bin
-          path: tests/Plot3D.GLTests/bin/Release
+          path: src/tests/Plot3D.GLTests/bin/Release
       - name: Dump reference assemblies to log (base64 zip)
         if: always()
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force refdlls | Out-Null
-          Copy-Item packages/OpenTK.3.3.3/lib/net20/OpenTK.dll, packages/OpenTK.GLControl.3.3.3/lib/net20/OpenTK.GLControl.dll, packages/SkiaSharp.2.88.9/lib/netstandard2.0/SkiaSharp.dll refdlls/
+          Copy-Item src/packages/OpenTK.3.3.3/lib/net20/OpenTK.dll, src/packages/OpenTK.GLControl.3.3.3/lib/net20/OpenTK.GLControl.dll, src/packages/SkiaSharp.2.88.9/lib/netstandard2.0/SkiaSharp.dll refdlls/
           Compress-Archive -Path refdlls/* -DestinationPath refdlls.zip -Force
           $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("refdlls.zip"))
           for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("RD:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
@@ -104,12 +104,12 @@ jobs:
         run: |
           mono gl-bin/Plot3D.GLTests.exe gl-output-es 800 600 es
           python3 tools/gl_frames_to_png.py gl-output-es gl-png-es
-          python3 tools/compare_images.py tests/baseline/gl gl-png-es --fail-above 0.01
+          python3 tools/compare_images.py src/tests/baseline/gl gl-png-es --fail-above 0.01
       - name: Compare with the OpenGL baseline (strict) and the Skia figures (loose)
         if: always()
         run: |
           python3 tools/gl_frames_to_png.py gl-output gl-png
-          if [ -d tests/baseline/gl ]; then python3 tools/compare_images.py tests/baseline/gl gl-png --diff-dir gl-png/diff-gl --fail-above 0.01; else echo "no OpenGL baseline yet"; fi
+          if [ -d src/tests/baseline/gl ]; then python3 tools/compare_images.py src/tests/baseline/gl gl-png --diff-dir gl-png/diff-gl --fail-above 0.01; else echo "no OpenGL baseline yet"; fi
           python3 tools/compare_images.py docs/images/cookbook gl-png --fail-above 0.15
       - name: Dump OpenGL renders to log (base64 zip)
         if: always()
@@ -130,7 +130,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libosmesa6 libfontconfig1 fonts-liberation python3-pil
       - name: Render tests on .NET 8 (Skia PNG/PDF, SVG)
-        run: dotnet run --project tests/Plot3D.RenderTests/Plot3D.RenderTests.Net8.csproj -c Release -- render-output
+        run: dotnet run --project src/tests/Plot3D.RenderTests/Plot3D.RenderTests.Net8.csproj -c Release -- render-output
       - name: Compare the Linux figures with the Windows baseline
         if: always()
         run: |
@@ -138,28 +138,28 @@ jobs:
           python3 tools/compare_images.py docs/images/cookbook render-output/cookbook --diff-dir render-output/diff --fail-above 0.03
       - name: OpenGL tests on .NET 8 (OSMesa; desktop and ES profiles)
         run: |
-          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release -- gl-output 800 600
-          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-es 800 600 es
+          dotnet run --project src/tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release -- gl-output 800 600
+          dotnet run --project src/tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-es 800 600 es
           python3 tools/gl_frames_to_png.py gl-output gl-png
           python3 tools/gl_frames_to_png.py gl-output-es gl-png-es
-          python3 tools/compare_images.py tests/baseline/gl gl-png --fail-above 0.01
-          python3 tools/compare_images.py tests/baseline/gl gl-png-es --fail-above 0.01
+          python3 tools/compare_images.py src/tests/baseline/gl gl-png --fail-above 0.01
+          python3 tools/compare_images.py src/tests/baseline/gl gl-png-es --fail-above 0.01
       - name: Avalonia control, headless (Skia frame, mouse rotation) and the Avalonia demo build
         run: |
-          dotnet run --project tests/Plot3D.AvaloniaTests/Plot3D.AvaloniaTests.csproj -c Release -- avalonia-output
-          dotnet build demo/Plot3D.Avalonia.Demo/Plot3D.Avalonia.Demo.csproj -c Release -v:minimal
+          dotnet run --project src/tests/Plot3D.AvaloniaTests/Plot3D.AvaloniaTests.csproj -c Release -- avalonia-output
+          dotnet build src/tests/Plot3D.Avalonia.Demo/Plot3D.Avalonia.Demo.csproj -c Release -v:minimal
       - name: OpenGL through the offscreen MSAA framebuffer (the path of the Avalonia control)
         run: |
-          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo 800 600 core fbo
-          dotnet run --project tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo-es 800 600 es fbo
+          dotnet run --project src/tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo 800 600 core fbo
+          dotnet run --project src/tests/Plot3D.GLTests/Plot3D.GLTests.Net8.csproj -c Release --no-build -- gl-output-fbo-es 800 600 es fbo
           python3 tools/gl_frames_to_png.py gl-output-fbo gl-png-fbo
           python3 tools/gl_frames_to_png.py gl-output-fbo-es gl-png-fbo-es
           # MSAA smooths edges: loose comparison with the (aliased) baseline
-          python3 tools/compare_images.py tests/baseline/gl gl-png-fbo --fail-above 0.03
-          python3 tools/compare_images.py tests/baseline/gl gl-png-fbo-es --fail-above 0.03
+          python3 tools/compare_images.py src/tests/baseline/gl gl-png-fbo --fail-above 0.03
+          python3 tools/compare_images.py src/tests/baseline/gl gl-png-fbo-es --fail-above 0.03
       - name: Web demo in Docker (build, run, request SVG/PNG/PDF)
         run: |
-          docker build -q -f examples/Plot3D.WebDemo/Dockerfile -t plot3d-web .
+          docker build -q -f src/tests/Plot3D.WebDemo/Dockerfile -t plot3d-web .
           docker run -d -p 8080:8080 --name web plot3d-web
           for i in $(seq 1 30); do curl -sf http://localhost:8080/health && break; sleep 1; done
           curl -sf http://localhost:8080/recipes | head -c 300; echo
@@ -192,7 +192,7 @@ jobs:
       - name: Install the wasm-tools workload (native SkiaSharp linking)
         run: dotnet workload install wasm-tools wasm-tools-net8
       - name: Publish the Blazor demo
-        run: dotnet publish demo/Plot3D.Blazor.Demo/Plot3D.Blazor.Demo.csproj -c Release -o blazor-publish
+        run: dotnet publish src/tests/Plot3D.Blazor.Demo/Plot3D.Blazor.Demo.csproj -c Release -o blazor-publish
       - name: Open it in headless Chromium (screenshots, frame times, mouse rotation)
         run: |
           pip install -q playwright && python3 -m playwright install --with-deps chromium > /dev/null

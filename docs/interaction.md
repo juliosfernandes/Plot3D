@@ -155,7 +155,7 @@ To keep the grabbed point under the cursor, solve for the new data position with
 and a small step along each direction it may move, and solve the resulting linear system (exact in orthographic
 views). The [Mouse and keyboard recipes](cookbook/interaction.md) do this for a surface vertex moving along Z and for whole objects
 sliding on the floor (or lifted with Shift). Their response classes, `DragVertexZ` and `DragObjects`, are complete and
-ready to copy from [`MouseAndKeyboard.cs`](../examples/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs).
+ready to copy from [`MouseAndKeyboard.cs`](../src/tests/Plot3D.Examples/Cookbook/MouseAndKeyboard.cs).
 
 ## Touch (Blazor)
 

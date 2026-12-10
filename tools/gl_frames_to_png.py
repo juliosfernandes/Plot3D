@@ -1,5 +1,5 @@
 """
-Converts the raw frames written by tests/Plot3D.GLTests (RGBA, bottom-up rows) into PNGs.
+Converts the raw frames written by src/tests/Plot3D.GLTests (RGBA, bottom-up rows) into PNGs.
 
     python tools/gl_frames_to_png.py <gl-output-dir> [png-dir]
 """

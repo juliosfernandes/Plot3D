@@ -20,7 +20,7 @@ Every MarkerShape; the size is always in pixels, whatever the zoom.
 
 <img src="../images/cookbook/scatter-marker-shapes.png" alt="Marker shapes">
 
-<sub>[PNG](../images/cookbook/scatter-marker-shapes.png) · [SVG](../images/cookbook/scatter-marker-shapes.svg) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.MarkerShapes`</sub>
+<sub>[PNG](../images/cookbook/scatter-marker-shapes.png) · [SVG](../images/cookbook/scatter-marker-shapes.svg) · source: [`TriSurfacesAndScatter.cs`](../../src/tests/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.MarkerShapes`</sub>
 
 ```cs
 MarkerShape[] shapes = (MarkerShape[])Enum.GetValues(typeof(MarkerShape));
@@ -48,7 +48,7 @@ A Colormap on a Scatter3D colors the vertices by their order (time).
 
 <img src="../images/cookbook/scatter-lorenz.png" alt="Line colored by time: the Lorenz attractor">
 
-<sub>[PNG](../images/cookbook/scatter-lorenz.png) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.Lorenz`</sub>
+<sub>[PNG](../images/cookbook/scatter-lorenz.png) · source: [`TriSurfacesAndScatter.cs`](../../src/tests/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.Lorenz`</sub>
 
 ```cs
 double[] xs, ys, zs;
@@ -71,7 +71,7 @@ One color per series (Category10 palette), open and filled markers.
 
 <img src="../images/cookbook/scatter-two-clusters.png" alt="Two clouds with a legend">
 
-<sub>[PNG](../images/cookbook/scatter-two-clusters.png) · [SVG](../images/cookbook/scatter-two-clusters.svg) · source: [`TriSurfacesAndScatter.cs`](../../examples/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.TwoClusters`</sub>
+<sub>[PNG](../images/cookbook/scatter-two-clusters.png) · [SVG](../images/cookbook/scatter-two-clusters.svg) · source: [`TriSurfacesAndScatter.cs`](../../src/tests/Plot3D.Examples/Cookbook/TriSurfacesAndScatter.cs) → `Scatter.TwoClusters`</sub>
 
 ```cs
 var random = new Random(3);

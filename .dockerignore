@@ -4,5 +4,12 @@
 **/obj.std/
 .git/
 docs/
-tests/
+src/tests/baseline/
+src/tests/Plot3D.Demo/
+src/tests/Plot3D.RenderTests/
+src/tests/Plot3D.GLTests/
+src/tests/Plot3D.AvaloniaTests/
+src/tests/Plot3D.Avalonia.Demo/
+src/tests/Plot3D.Blazor.Demo/
 packages/
+src/packages/

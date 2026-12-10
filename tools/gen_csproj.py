@@ -136,6 +136,9 @@ def csproj(name, folder, output, refs, sysrefs, projrefs, imports='', items='', 
     if imports:
         text += imports + '\n'
     text += '</Project>\n'
+    # the NuGet packages folder sits next to the solution (src/Plot3D.sln)
+    pkg = os.path.relpath('src/packages', folder).replace('/', '\\') + '\\'
+    text = text.replace('..\\..\\packages\\', pkg)
     open(f'{folder}/{name}.csproj', 'w').write(text)
 
 
@@ -164,28 +167,28 @@ csproj('Plot3D.Skia', 'src/Plot3D.Skia', 'Library', SKIA, core_sys,
        [('Plot3D', '..\\Plot3D\\Plot3D.csproj')], items=SKIA_NATIVE, netstandard=True)
 packages('src/Plot3D.Skia', PK_SKIA)
 
-csproj('Plot3D.Examples', 'examples/Plot3D.Examples', 'Library', '', core_sys,
-       [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj')])
-packages('examples/Plot3D.Examples')
+csproj('Plot3D.Examples', 'src/tests/Plot3D.Examples', 'Library', '', core_sys,
+       [('Plot3D', '..\\..\\Plot3D\\Plot3D.csproj')])
+packages('src/tests/Plot3D.Examples')
 
-csproj('Plot3D.Demo', 'demo/Plot3D.Demo', 'WinExe', OPENTK + '\n' + GLCONTROL + '\n' + SKIA,
+csproj('Plot3D.Demo', 'src/tests/Plot3D.Demo', 'WinExe', OPENTK + '\n' + GLCONTROL + '\n' + SKIA,
        core_sys + ['System.Windows.Forms'],
-       [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj'),
-        ('Plot3D.WinForms', '..\\..\\src\\Plot3D.WinForms\\Plot3D.WinForms.csproj'),
-        ('Plot3D.OpenGL', '..\\..\\src\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
-        ('Plot3D.Skia', '..\\..\\src\\Plot3D.Skia\\Plot3D.Skia.csproj'),
-        ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')],
+       [('Plot3D', '..\\..\\Plot3D\\Plot3D.csproj'),
+        ('Plot3D.WinForms', '..\\..\\Plot3D.WinForms\\Plot3D.WinForms.csproj'),
+        ('Plot3D.OpenGL', '..\\..\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
+        ('Plot3D.Skia', '..\\..\\Plot3D.Skia\\Plot3D.Skia.csproj'),
+        ('Plot3D.Examples', '..\\Plot3D.Examples\\Plot3D.Examples.csproj')],
        netstandard=True)
-packages('demo/Plot3D.Demo', PK_OPENTK, PK_GLCONTROL, PK_SKIA)
-csproj('Plot3D.RenderTests', 'tests/Plot3D.RenderTests', 'Exe', SKIA, core_sys,
-       [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj'),
-        ('Plot3D.Skia', '..\\..\\src\\Plot3D.Skia\\Plot3D.Skia.csproj'),
-        ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')],
+packages('src/tests/Plot3D.Demo', PK_OPENTK, PK_GLCONTROL, PK_SKIA)
+csproj('Plot3D.RenderTests', 'src/tests/Plot3D.RenderTests', 'Exe', SKIA, core_sys,
+       [('Plot3D', '..\\..\\Plot3D\\Plot3D.csproj'),
+        ('Plot3D.Skia', '..\\..\\Plot3D.Skia\\Plot3D.Skia.csproj'),
+        ('Plot3D.Examples', '..\\Plot3D.Examples\\Plot3D.Examples.csproj')],
        netstandard=True)
-packages('tests/Plot3D.RenderTests', PK_SKIA)
-csproj('Plot3D.GLTests', 'tests/Plot3D.GLTests', 'Exe', '', core_sys,
-       [('Plot3D', '..\\..\\src\\Plot3D\\Plot3D.csproj'),
-        ('Plot3D.OpenGL', '..\\..\\src\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
-        ('Plot3D.Examples', '..\\..\\examples\\Plot3D.Examples\\Plot3D.Examples.csproj')])
-packages('tests/Plot3D.GLTests')
+packages('src/tests/Plot3D.RenderTests', PK_SKIA)
+csproj('Plot3D.GLTests', 'src/tests/Plot3D.GLTests', 'Exe', '', core_sys,
+       [('Plot3D', '..\\..\\Plot3D\\Plot3D.csproj'),
+        ('Plot3D.OpenGL', '..\\..\\Plot3D.OpenGL\\Plot3D.OpenGL.csproj'),
+        ('Plot3D.Examples', '..\\Plot3D.Examples\\Plot3D.Examples.csproj')])
+packages('src/tests/Plot3D.GLTests')
 print('ok')

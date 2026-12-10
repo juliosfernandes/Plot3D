@@ -286,25 +286,27 @@ SDK-style and build with `dotnet build`.
 ## Repository layout
 
 ```
-src/Plot3D                core: Plot, plottables, axes, render actions, interaction, SVG (no dependencies)
-src/Plot3D.Skia           PNG / JPEG / PDF with SkiaSharp
-src/Plot3D.OpenGL         GPU backend (OpenGL 3.3 core / ES 3.0), window-independent
-src/Plot3D.WinForms       ControlPlot3D control
-src/Plot3D.Avalonia       AvaPlot3D control
-src/Plot3D.Blazor         <Plot3DView> and <PlotInspector> components
-examples/Plot3D.Examples  cookbook recipes, Quiver3D, Bubble3D, Utah teapot
-examples/Plot3D.WebDemo   ASP.NET Core server rendering any recipe as SVG/PNG/PDF (Dockerfile included)
-demo/                     WinForms, Avalonia and Blazor demos: every recipe plus a property inspector
-tests/                    render tests (they produce the docs figures), OpenGL tests, Avalonia headless tests
-tools/                    docs generator, project generator, image comparison, font atlas generator
+src/Plot3D.sln                   solution (VS2017+): the library, the WinForms demo, examples and tests
+src/Plot3D                       core: Plot, plottables, axes, render actions, interaction, SVG (no dependencies)
+src/Plot3D.Skia                  PNG / JPEG / PDF with SkiaSharp
+src/Plot3D.OpenGL                GPU backend (OpenGL 3.3 core / ES 3.0), window-independent
+src/Plot3D.WinForms              ControlPlot3D control
+src/Plot3D.Avalonia              AvaPlot3D control
+src/Plot3D.Blazor                <Plot3DView> and <PlotInspector> components
+src/tests/Plot3D.Examples        cookbook recipes, Quiver3D, Bubble3D, Utah teapot
+src/tests/Plot3D.Demo            WinForms demo; Plot3D.Avalonia.Demo and Plot3D.Blazor.Demo for the other UIs
+src/tests/Plot3D.WebDemo         ASP.NET Core server rendering any recipe as SVG/PNG/PDF (Dockerfile included)
+src/tests/Plot3D.RenderTests     render tests (they produce the docs figures); GLTests and AvaloniaTests likewise
+src/tests/baseline               reference images the tests compare against
+tools/                           docs generator, project generator, image comparison, font atlas generator
 ```
 
 ## Building and contributing
 
-- **Visual Studio 2017+**: open `Plot3D.sln` and run `Plot3D.Demo`.
-- **dotnet CLI** (any OS): `dotnet run --project demo/Plot3D.Avalonia.Demo` or
-  `dotnet run --project demo/Plot3D.Blazor.Demo`.
-- **Docs**: recipes live in [`examples/Plot3D.Examples/Cookbook`](examples/Plot3D.Examples/Cookbook). The render
+- **Visual Studio 2017+**: open `src/Plot3D.sln` and run `Plot3D.Demo`.
+- **dotnet CLI** (any OS): `dotnet run --project src/tests/Plot3D.Avalonia.Demo` or
+  `dotnet run --project src/tests/Plot3D.Blazor.Demo`.
+- **Docs**: recipes live in [`src/tests/Plot3D.Examples/Cookbook`](src/tests/Plot3D.Examples/Cookbook). The render
   tests save the figures and `python tools/make_docs.py render-output` rebuilds the cookbook pages and the gallery
   above.
 - If you add `.cs` files to a .NET Framework project, `python tools/gen_csproj.py` regenerates the VS2017 project

@@ -41,8 +41,8 @@ Pixels are physical (logical size × screen scaling), as in WinForms.
 
 ## Demo and tests
 
-- `demo/Plot3D.Avalonia.Demo`: the cookbook in a window, with the active renderer in the status bar
-  (`dotnet run --project demo/Plot3D.Avalonia.Demo`).
-- `tests/Plot3D.AvaloniaTests`: Avalonia headless in CI. It renders a frame, checks its content, and simulates a
+- `src/tests/Plot3D.Avalonia.Demo`: the cookbook in a window, with the active renderer in the status bar
+  (`dotnet run --project src/tests/Plot3D.Avalonia.Demo`).
+- `src/tests/Plot3D.AvaloniaTests`: Avalonia headless in CI. It renders a frame, checks its content, and simulates a
   mouse drag that must rotate the camera.
 - The control's OpenGL path (MSAA framebuffer + copy) is tested in CI with OSMesa, in both profiles.

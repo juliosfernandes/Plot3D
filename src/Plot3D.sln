@@ -3,19 +3,19 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 15
 VisualStudioVersion = 15.0.28307.1321
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D", "src\Plot3D\Plot3D.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E01}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D", "Plot3D\Plot3D.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E01}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.WinForms", "src\Plot3D.WinForms\Plot3D.WinForms.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E02}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.WinForms", "Plot3D.WinForms\Plot3D.WinForms.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E02}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Skia", "src\Plot3D.Skia\Plot3D.Skia.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E04}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Skia", "Plot3D.Skia\Plot3D.Skia.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E04}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Demo", "demo\Plot3D.Demo\Plot3D.Demo.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E03}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Demo", "tests\Plot3D.Demo\Plot3D.Demo.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E03}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.RenderTests", "tests\Plot3D.RenderTests\Plot3D.RenderTests.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E05}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Examples", "examples\Plot3D.Examples\Plot3D.Examples.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E06}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.Examples", "tests\Plot3D.Examples\Plot3D.Examples.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E06}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.OpenGL", "src\Plot3D.OpenGL\Plot3D.OpenGL.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E07}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.OpenGL", "Plot3D.OpenGL\Plot3D.OpenGL.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E07}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Plot3D.GLTests", "tests\Plot3D.GLTests\Plot3D.GLTests.csproj", "{6B1E2A4C-1F0A-4C3E-9B0E-1A2B3C4D5E08}"
 EndProject
