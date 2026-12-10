@@ -141,8 +141,12 @@ with sync_playwright() as p:
         errors.append('no error message for an invalid expression')
     # animation player on the phone: a tap on the play button plays (the picture keeps changing), a tap on the
     # progress bar seeks
+    m = phone.new_page()   # a new page: the demo reads the recipe from the URL when it starts
+    m.on('pageerror', lambda e: errors.append(str(e)))
+    m.on('console', lambda msg: print('console:', msg.text) if 'Plot3D' in msg.text else None)
     m.goto(url + '#transform-player')
-    m.wait_for_timeout(2500)
+    m.wait_for_function("document.querySelector('.stats') && document.querySelector('.stats').textContent.includes('ms')", timeout=120000)
+    m.wait_for_timeout(1500)
     view = m.query_selector('.plot3d-view').bounding_box()
     paused = m.query_selector('.plot3d-view').screenshot()
     m.touchscreen.tap(view['x'] + 26, view['y'] + view['height'] - 18)
