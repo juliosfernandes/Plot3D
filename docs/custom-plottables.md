@@ -123,7 +123,7 @@ public class Quiver3D : Plottable3DBase, IHitTestable, ISelectable, IHasColorAxi
 | `CreateLegendItem()` (override) / `LegendText` | a legend entry with a line, marker or fill |
 | `ITransparent` | join the transparent queue (drawn last, back to front) |
 | `IOccluder` | hide elements behind you from hit testing (opaque surfaces) |
-| `IRenderLast` | draw after everything else (pixel overlays, like colorbars and annotations) |
+| `IRenderLast` | draw after the scene (pixel overlays, like colorbars and annotations). An `IRenderLast` that is not data (a HUD, a watermark, a control) can go in `plot.Overlays` instead of `PlottableList`: it is drawn over everything and survives clearing the plottables |
 | `IReservesPlotArea` | reserve a margin in pixels (the axes box shrinks) |
 | `IManagesAxisLimits` | adjust axis limits every frame (for example, a sliding window) |
 

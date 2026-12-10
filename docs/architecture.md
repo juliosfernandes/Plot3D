@@ -89,6 +89,7 @@ flowchart TD
     L --> M[RenderLegends]
     M --> N["RenderPlottablesLast<br/>IRenderLast: colorbar, annotations"]
     N --> O[RenderOrientationGizmo]
+    O --> P["RenderOverlays<br/>plot.Overlays: title, player bar, HUD"]
 ```
 
 ## RenderPack

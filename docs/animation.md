@@ -53,8 +53,8 @@ player.Load(animation);
 player.Play();
 ```
 
-`PlayerPlot3D` is a `UserControl` with a `ControlPlot3D` inside (`PlotControl`). `Load` adds the control bar over the
-scene, puts its mouse and keyboard handling first in the `UserInputProcessor`, and starts a 15 ms clock that redraws
+`PlayerPlot3D` is a `UserControl` with a `ControlPlot3D` inside (`PlotControl`). `Load` adds the control bar to
+`plot.Overlays` (the screen layer over the scene, untouched when you clear or replace plottables), puts its mouse and keyboard handling first in the `UserInputProcessor`, and starts a 15 ms clock that redraws
 only when something changed.
 
 | Control | Action |
@@ -104,8 +104,8 @@ The pieces are in the core library and work with any host:
 
 - `AnimationPlayer`: the clock (`Play`, `Pause`, `Seek`, `StepFrame`, `Speed`, `Loop`). Call `Update()` every
   frame and redraw when it returns true. `ApplyAt(t)` sets the plot at any time without moving the player.
-- `PlayerOverlay`: the control bar, a plottable drawn last in screen pixels. Add it with
-  `plot.PlottableList.Add(overlay)` so the axes keep their limits. `NeedsRedraw()` tells the host when the bar
+- `PlayerOverlay`: the control bar, drawn in screen pixels. Add it to `plot.Overlays`, the screen layer drawn over
+  everything and kept apart from your plottables (clearing them does not remove it). `NeedsRedraw()` tells the host when the bar
   appears, hides or animates.
 - `PlayerInputResponse`: insert it at index 0 of `UserInputProcessor.UserActionResponses`.
 - `VideoWriter.Create(path, width, height, fps)`: `AddFrame(rgba)` for each frame, then `Dispose`. Frames come from

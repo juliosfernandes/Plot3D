@@ -95,7 +95,7 @@
     }
 
     /// <summary>
-    /// About 60 times a second: if the plot has a <see cref="PlayerOverlay"/>, advance its player and redraw when
+    /// About 60 times a second: if the plot's Overlays hold a <see cref="PlayerOverlay"/>, advance its player and redraw when
     /// the animation or the control bar changed. Also keeps the bar's input first in the responses.
     /// </summary>
     private async System.Threading.Tasks.Task PlayerLoop()
@@ -106,7 +106,7 @@
             if (disposed) break;
             try
             {
-                PlayerOverlay current = plot.PlottableList.OfType<PlayerOverlay>().LastOrDefault();
+                PlayerOverlay current = plot.Overlays.OfType<PlayerOverlay>().LastOrDefault();
                 if (!ReferenceEquals(current, overlay))
                 {
                     if (playerInput != null) input.UserActionResponses.Remove(playerInput);
