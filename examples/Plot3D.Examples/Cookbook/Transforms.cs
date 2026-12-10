@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Plot3D.Plottables;
 
 namespace Plot3D.Examples.Recipes
@@ -41,6 +42,20 @@ namespace Plot3D.Examples.Recipes
         [Recipe("Poses along a trajectory", "Six copies of the aircraft along a climbing turn: each Transform sets the position (Translation), the heading, the bank and the climb angle. In an animation, change one Transform and call Refresh on every frame.")]
         public static void Trajectory(Plot plot)
         {
+            ClimbingTurn(plot, false);
+            plot.Axes.SetLimits(-7, 7, -1.5, 12.5, -2, 6);
+        }
+
+        [Recipe("Exaggerated height, true-shaped aircraft", "AxisScale (1, 1, 3) stretches Z three times to show a gentle climb; with IgnoreAxisScale the aircraft keep their real proportions, whatever their attitude.")]
+        public static void ExaggeratedHeight(Plot plot)
+        {
+            ClimbingTurn(plot, true);
+            plot.Axes.AxisScale = new Vector3(1, 1, 3);   // one unit of Z is three times as long
+            plot.Axes.SetLimits(-7, 7, -1.5, 12.5, -0.5, 4.5);
+        }
+
+        private static void ClimbingTurn(Plot plot, bool trueShape)
+        {
             const double radius = 6, climb = 0.8;   // climb per radian of turn
             var xs = new List<double>();
             var ys = new List<double>();
@@ -62,15 +77,15 @@ namespace Plot3D.Examples.Recipes
                 var pose = new Transform3D
                 {
                     Translation = new Coordinates3D(radius * Math.Sin(a), radius - radius * Math.Cos(a), climb * a),
-                    Scale = 0.6f,
+                    Scale = new Vector3(0.6f),
                 };
                 pose.SetRotation(-35, -gamma, a * 180 / Math.PI);   // left turn: left wing (+Y) down, nose up
-                AddAircraft(plot, pose, palette.GetColor(k), 1f);
+                foreach (var part in AddAircraft(plot, pose, palette.GetColor(k), 1f))
+                    part.IgnoreAxisScale = trueShape;
             }
 
             plot.Axes.EqualScale = true;
             plot.Axes.FillMode = AxesFillMode.Cube;
-            plot.Axes.SetLimits(-7, 7, -1.5, 12.5, -2, 6);
             plot.Camera.Azimuth = -60;
             plot.Camera.Elevation = 25;
         }

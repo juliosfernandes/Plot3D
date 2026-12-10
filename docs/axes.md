@@ -71,6 +71,7 @@ Adding plottables that have no data limits (colorbars, annotations) does not res
 | `MaxStretch` (default 1.8) | caps how much StretchToFill may distort the box, so tall or wide windows (phones) keep sensible proportions |
 | `FillMode = Cube` | the box keeps its proportions (`BoxAspect`); the framing does not change as you rotate |
 | `EqualScale = true` | one data unit has the same length in X, Y and Z (MATLAB `axis equal`); works in both modes |
+| `AxisScale` (with EqualScale) | stretches each axis by a factor: `new Vector3(1, 1, 2)` makes a unit of Z twice as long as a unit of X or Y (vertical exaggeration) |
 | `PlotAreaPadding` | margins (pixels) around the plot area |
 | `Frameless()` | hides axes and grids and trims the margins |
 
@@ -79,6 +80,10 @@ Adding plottables that have no data limits (colorbars, annotations) does not res
 <td><img src="images/cookbook/axes-equal-scale.png" width="250" alt="equal scale"><br><sub>EqualScale</sub></td>
 <td><img src="images/cookbook/axes-frameless.png" width="250" alt="frameless"><br><sub>Frameless</sub></td>
 </tr></table>
+
+With `AxisScale`, a body placed in the scene (an aircraft on an exaggerated trajectory) would be stretched too. Set
+`IgnoreAxisScale = true` on its plottables to keep their true proportions; see
+[Moving and rotating](plottables.md#moving-and-rotating-transform).
 
 ## Legend
 

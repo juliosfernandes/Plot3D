@@ -1059,6 +1059,38 @@ namespace Plot3D.RenderTests
             lit.NormalMatrix = Matrix4x4.CreateFromQuaternion(Transform3D.FromAxisAngle(Vector3.UnitX, 90));
             float turned = lit.Shade(Vector4.One, Vector3.UnitZ).X;
             Check(name, "normals turn with the body (lighting)", Math.Abs(plain - 1f) < 1e-4 && Math.Abs(turned - 0.2f) < 1e-4);
+
+            // per-axis scale, with normals kept perpendicular (inverse transpose)
+            var stretched = new ProbeScatter();
+            stretched.Transform.Scale = new Vector3(1, 1, 2);
+            Check(name, "per-axis scale stretches the body", Near(stretched.Transform.Apply(new Coordinates3D(1, 1, 1)), 1, 1, 2));
+            Vector3 n = Vector3.Normalize(Vector3.TransformNormal(Vector3.Normalize(new Vector3(0, 1, 1)), stretched.Normals));
+            Vector3 expected = Vector3.Normalize(new Vector3(0, 2, 1));   // the plane y + z = 0 stretched to y + z/2 = 0
+            Check(name, "normals of a stretched body stay perpendicular", Vector3.Distance(n, expected) < 1e-4);
+
+            // axis stretch, and plottables that ignore it
+            var exaggerated = new Plot();
+            exaggerated.Axes.EqualScale = true;
+            exaggerated.Axes.AxisScale = new Vector3(1, 1, 2);
+            var body = new ProbeScatter();
+            body.Transform.Translation = new Coordinates3D(1, 0, 0);
+            exaggerated.Add.Plottable(body);
+            exaggerated.Axes.SetLimits(-2, 2, -2, 2, -2, 2);   // after adding: adding auto-scales
+            new TestControl { Plot = exaggerated }.Refresh();
+            Vector3 half = exaggerated.Axes.GetWorldHalfExtents();
+            Check(name, "AxisScale makes Z twice as long per unit", Math.Abs(half.Z / half.X - 2) < 1e-3);
+            bool stretchedByAxes = Near(body.Placed(new Coordinates3D(0, 0, 1)), 1, 0, 1);
+            body.IgnoreAxisScale = true;
+            bool trueShape = Near(body.Placed(new Coordinates3D(0, 0, 1)), 1, 0, 0.5) && Near(body.Placed(new Coordinates3D(1, 0, 0)), 2, 0, 0);
+            Check(name, "IgnoreAxisScale undoes the stretch around the placed pivot", stretchedByAxes && trueShape);
+        }
+
+        /// <summary>A scatter that shows what Plottable3DBase computes for its transform.</summary>
+        private sealed class ProbeScatter : Plot3D.Plottables.Scatter3D
+        {
+            public ProbeScatter() : base(new double[] { 0, 1 }, new double[] { 0, 0 }, new double[] { 0, 0 }) { }
+            public Matrix4x4 Normals { get { return NormalMatrix; } }
+            public Coordinates3D Placed(Coordinates3D bodyPoint) { return ToAxes(bodyPoint); }
         }
 
         /// <summary>A color with alpha makes a surface transparent, not only Opacity below 1.</summary>

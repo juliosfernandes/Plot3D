@@ -177,7 +177,7 @@ controlPlot.Refresh();                                         // no Invalidate:
 | `Translation` | displacement of the whole body (data units) |
 | `Rotation` | orientation as a `System.Numerics.Quaternion`; set it with `SetRotation(roll, pitch, yaw)` or `Transform3D.FromAxisAngle` |
 | `Pivot` | body-frame point that rotation and scale turn around; setting it alone moves nothing |
-| `Scale` | uniform scale about the pivot |
+| `Scale` | scale about the pivot along each body axis, before the rotation: `new Vector3(1, 1, 2)` stretches the body along its own Z, `new Vector3(0.5f)` halves it |
 | `Parent` | another transform this one is relative to: a control surface moves with the aircraft |
 | `Apply`, `ApplyInverse` | convert points between the body frame and the axes |
 | `Transform3D.Interpolate` | slerp between two orientations, for animations without gimbal lock |
@@ -193,6 +193,9 @@ Two things to keep in mind:
 
 - The transform works in data units, so rotations keep shapes undistorted only when X, Y and Z have the same scale:
   set `plot.Axes.EqualScale = true` (and usually `FillMode = AxesFillMode.Cube`).
+- When the axes are stretched with `plot.Axes.AxisScale` (to exaggerate a trajectory's height, say), set
+  `IgnoreAxisScale = true` on the body's plottables: the stretch is undone around the body's pivot, so it keeps its true
+  proportions whatever its rotation. A compensating `Transform.Scale` would only work while the body is level.
 - Autoscale follows the moving body, so fix the limits with `plot.Axes.SetLimits` to keep the axes still during an
   animation.
 
