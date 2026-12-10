@@ -9,6 +9,7 @@ Recipes on this page:
 - [Roll, pitch and yaw](#transform-roll-pitch-yaw)
 - [Parts that move with the body](#transform-parts)
 - [Poses along a trajectory](#transform-trajectory)
+- [Exaggerated height, true-shaped aircraft](#transform-exaggerated-height)
 
 Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
@@ -70,38 +71,24 @@ Six copies of the aircraft along a climbing turn: each Transform sets the positi
 <sub>[PNG](../images/cookbook/transform-trajectory.png) · source: [`Transforms.cs`](../../examples/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.Trajectory`</sub>
 
 ```cs
-const double radius = 6, climb = 0.8;   // climb per radian of turn
-var xs = new List<double>();
-var ys = new List<double>();
-var zs = new List<double>();
-for (int i = 0; i <= 100; i++)
-{
-    double a = 1.5 * Math.PI * i / 100;
-    xs.Add(radius * Math.Sin(a)); ys.Add(radius - radius * Math.Cos(a)); zs.Add(climb * a);
-}
-var path = plot.Add.Scatter(xs.ToArray(), ys.ToArray(), zs.ToArray(), Colors.Gray);
-path.MarkerSize = 0;
-path.LineWidth = 1.5f;
-
-double gamma = Math.Atan2(climb, radius) * 180 / Math.PI;   // climb angle
-var palette = new Plot3D.Palettes.Category10();
-for (int k = 0; k < 6; k++)
-{
-    double a = 1.5 * Math.PI * k / 5;
-    var pose = new Transform3D
-    {
-        Translation = new Coordinates3D(radius * Math.Sin(a), radius - radius * Math.Cos(a), climb * a),
-        Scale = 0.6f,
-    };
-    pose.SetRotation(-35, -gamma, a * 180 / Math.PI);   // left turn: left wing (+Y) down, nose up
-    AddAircraft(plot, pose, palette.GetColor(k), 1f);
-}
-
-plot.Axes.EqualScale = true;
-plot.Axes.FillMode = AxesFillMode.Cube;
+ClimbingTurn(plot, false);
 plot.Axes.SetLimits(-7, 7, -1.5, 12.5, -2, 6);
-plot.Camera.Azimuth = -60;
-plot.Camera.Elevation = 25;
+```
+
+<a id="transform-exaggerated-height"></a>
+
+## Exaggerated height, true-shaped aircraft
+
+AxisScale (1, 1, 3) stretches Z three times to show a gentle climb; with IgnoreAxisScale the aircraft keep their real proportions, whatever their attitude.
+
+<img src="../images/cookbook/transform-exaggerated-height.png" alt="Exaggerated height, true-shaped aircraft">
+
+<sub>[PNG](../images/cookbook/transform-exaggerated-height.png) · source: [`Transforms.cs`](../../examples/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.ExaggeratedHeight`</sub>
+
+```cs
+ClimbingTurn(plot, true);
+plot.Axes.AxisScale = new Vector3(1, 1, 3);   // one unit of Z is three times as long
+plot.Axes.SetLimits(-7, 7, -1.5, 12.5, -0.5, 4.5);
 ```
 
 ---
