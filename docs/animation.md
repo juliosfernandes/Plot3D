@@ -85,11 +85,13 @@ player.ExportWidth = 1280;                 // 0: the control's size
 player.ExportHeight = 720;
 player.FfmpegPath = @"C:\tools\ffmpeg.exe"; // MP4/MOV only; null: "ffmpeg" from the PATH
 player.ExportCompleted += (s, e) => MessageBox.Show(e.Error == null ? "Done" : e.Error.Message);
-player.Export("flight.mp4", fps: 30);
+player.Export("flight.mp4", fps: 30);   // at the player's speed
 ```
 
-Frames are rendered offscreen with the control's OpenGL context at the requested size, without the control bar, at
-`t = frame / fps`, whatever the speed of the machine. The export runs in steps on the UI thread and the bar shows the
+Frames are rendered offscreen with the control's OpenGL context at the requested size, without the control bar,
+whatever the speed of the machine. The export uses the speed selected in the player: at 4x, a 20 s animation becomes a
+5 s file with a quarter of the frames (`ExportAtPlaybackSpeed = false` always exports in real time). GIFs default to 15
+fps (`GifFrameRate`), videos to the player's `FrameRate` (30); `Export(path, fps)` overrides both. The export runs in steps on the UI thread and the bar shows the
 progress. The camera is the animation's plus the user's offset at the moment of the export.
 
 | Format | How | Notes |
