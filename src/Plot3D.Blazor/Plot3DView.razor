@@ -2,7 +2,9 @@
 @using SkiaSharp.Views.Blazor
 @using Plot3D.Interactivity
 @using Plot3D.Skia
+@using Plot3D.Animations
 @implements IPlotControl3D
+@implements IDisposable
 
 <div class="plot3d-view" style="touch-action:none;@Style"
      @onpointerdown="OnPointerDown" @onpointerup="OnPointerUp" @onpointermove="OnPointerMove" @onpointerleave="OnPointerLeave" @onpointercancel="OnPointerCancel"
@@ -78,6 +80,69 @@
         input = new UserInputProcessor(this);
     }
 
+    // ---- animation player: a plot holding a PlayerOverlay gets its clock and its input here ----
+    private PlayerOverlay overlay;
+    private PlayerInputResponse playerInput;
+    private bool disposed, playerLoopRunning;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!playerLoopRunning)
+        {
+            playerLoopRunning = true;
+            _ = PlayerLoop();
+        }
+    }
+
+    /// <summary>
+    /// About 60 times a second: if the plot has a <see cref="PlayerOverlay"/>, advance its player and redraw when
+    /// the animation or the control bar changed. Also keeps the bar's input first in the responses.
+    /// </summary>
+    private async System.Threading.Tasks.Task PlayerLoop()
+    {
+        while (!disposed)
+        {
+            await System.Threading.Tasks.Task.Delay(16);
+            if (disposed) break;
+            try
+            {
+                PlayerOverlay current = plot.PlottableList.OfType<PlayerOverlay>().LastOrDefault();
+                if (!ReferenceEquals(current, overlay))
+                {
+                    if (playerInput != null) input.UserActionResponses.Remove(playerInput);
+                    overlay = current;
+                    playerInput = current != null ? new PlayerInputResponse(current) : null;
+                }
+                if (overlay == null) continue;
+                if (!input.UserActionResponses.Contains(playerInput)) input.UserActionResponses.Insert(0, playerInput);
+                if (overlay.Player.Update() | overlay.NeedsRedraw()) await InvokeAsync(Refresh);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Plot3D player: " + ex.Message);
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+    }
+
+    /// <summary>
+    /// True when a finger at <paramref name="p"/> is on the player's control bar. The bar is shown first (a touch
+    /// counts as activity); a touch while it was hidden only reveals it, like on video sites.
+    /// </summary>
+    private bool TouchOnPlayerBar(Pixel p)
+    {
+        if (overlay == null || !overlay.IsVisible) return false;
+        bool wasShown = overlay.IsBarShown;
+        input.ProcessMouseMove(p);   // shows the bar and updates the hover state
+        if (!wasShown) { Refresh(); return false; }
+        PlayerElement element = overlay.ElementAt(p);
+        return element != PlayerElement.Scene && element != PlayerElement.None;
+    }
+
     /// <summary>Requests a repaint.</summary>
     public void Refresh()
     {
@@ -127,6 +192,9 @@
     private readonly Dictionary<long, Pixel> touches = new Dictionary<long, Pixel>();
     private bool touchRotating;
     private bool pinching;
+    private bool touchPending, touchOnBar;   // one finger down, not yet a rotation / on the player's bar
+    private Pixel touchStart;
+    private DateTime touchStartTime;
 
     private static bool IsTouch(PointerEventArgs e) { return e.PointerType == "touch"; }
 
@@ -139,11 +207,24 @@
             dragging = true;
             if (touchIds.Count == 1 && !pinching)
             {
-                touchRotating = true;
-                input.ProcessMouseDown(ToPixel(e), StandardMouseButtons.Right);
+                Pixel p = ToPixel(e);
+                if (TouchOnPlayerBar(p))
+                {
+                    touchOnBar = true;   // the finger works the bar like the left button (tap a button, drag to scrub)
+                    input.ProcessMouseDown(p, StandardMouseButtons.Left);
+                }
+                else
+                {
+                    // a tap is a left click (the player plays or pauses); moving the finger starts the rotation
+                    touchPending = true;
+                    touchStart = p;
+                    touchStartTime = DateTime.UtcNow;
+                }
             }
             else if (touchIds.Count >= 2)
             {
+                touchPending = false;
+                if (touchOnBar) { input.ProcessMouseUp(touches[touchIds[0]], StandardMouseButtons.Left); touchOnBar = false; }
                 if (touchRotating)
                 {
                     // the second finger turns the rotation into a pinch
@@ -175,7 +256,14 @@
                 return;
             }
             touches[e.PointerId] = ToPixel(e);
-            if (touchRotating) input.ProcessMouseMove(ToPixel(e));
+            Pixel now = ToPixel(e);
+            if (touchPending && Math.Abs(now.X - touchStart.X) + Math.Abs(now.Y - touchStart.Y) > 8)
+            {
+                touchPending = false;
+                touchRotating = true;
+                input.ProcessMouseDown(touchStart, StandardMouseButtons.Right);
+            }
+            if (touchRotating || touchOnBar) input.ProcessMouseMove(now);
             return;
         }
         input.ProcessMouseMove(ToPixel(e));
@@ -197,6 +285,15 @@
     {
         if (!touches.ContainsKey(e.PointerId)) return;
         if (touchRotating && touchIds.Count == 1) input.ProcessMouseUp(ToPixel(e), StandardMouseButtons.Right);
+        if (touchOnBar && touchIds.Count == 1) input.ProcessMouseUp(ToPixel(e), StandardMouseButtons.Left);
+        if (touchPending && touchIds.Count == 1 && (DateTime.UtcNow - touchStartTime).TotalSeconds < 0.5)
+        {
+            if (overlay != null) input.ProcessMouseMove(touchStart);   // shows the bar
+            input.ProcessMouseDown(touchStart, StandardMouseButtons.Left);
+            input.ProcessMouseUp(touchStart, StandardMouseButtons.Left);
+        }
+        touchPending = false;
+        touchOnBar = false;
         touches.Remove(e.PointerId);
         touchIds.Remove(e.PointerId);
         if (touchIds.Count == 0)

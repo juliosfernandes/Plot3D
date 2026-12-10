@@ -1,5 +1,5 @@
 <!--
-  Blazor component for Plot3D (roadmap phase 6): <Plot3DView> draws with SkiaBackend on a SkiaSharp canvas in
+  Blazor component for Plot3D: <Plot3DView> draws with SkiaBackend on a SkiaSharp canvas in
   WebAssembly, with pointer and wheel input. Needs the wasm-tools workload to publish. Not part of Plot3D.sln.
 -->
 <Project Sdk="Microsoft.NET.Sdk.Razor">

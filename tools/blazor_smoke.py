@@ -139,6 +139,21 @@ with sync_playwright() as p:
     print('invalid expression message:', err.inner_text() if err else None)
     if not err:
         errors.append('no error message for an invalid expression')
+    # animation player on the phone: a tap on the play button plays (the picture keeps changing), a tap on the
+    # progress bar seeks
+    m.goto(url + '#transform-player')
+    m.wait_for_timeout(2500)
+    view = m.query_selector('.plot3d-view').bounding_box()
+    paused = m.query_selector('.plot3d-view').screenshot()
+    m.touchscreen.tap(view['x'] + 26, view['y'] + view['height'] - 18)
+    m.wait_for_timeout(1200)
+    a = m.query_selector('.plot3d-view').screenshot()
+    m.wait_for_timeout(600)
+    b = m.query_selector('.plot3d-view').screenshot()
+    m.screenshot(path=out + '/mobile-player.png')
+    print('player plays after a tap:', a != b and a != paused)
+    if not (a != b and a != paused):
+        errors.append('the player did not play after a tap on the play button')
     phone.close()
     browser.close()
 
