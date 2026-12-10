@@ -33,6 +33,7 @@ namespace Plot3D.Demo
             // every cookbook recipe (the same code shown in docs/cookbook), grouped by category
             var examples = new ToolStripMenuItem("Examples");
             examples.DropDownItems.Add("Interactive demo (hover, selection, transparency)", null, (s, e) => Load(CreateInteractiveDemo(), "Interactive demo"));
+            examples.DropDownItems.Add("Animation player (aircraft flight)...", null, (s, e) => ShowPlayer());
             examples.DropDownItems.Add(new ToolStripSeparator());
             foreach (var category in Cookbook.Categories)
             {
@@ -159,6 +160,21 @@ namespace Plot3D.Demo
             // the left button has no default action: this demo uses it to select (Ctrl adds to the selection)
             Plot3D.Examples.Recipes.RecipeInteractions.Add(plot, new Plot3D.Interactivity.UserActionResponses.SingleClickSelect(Plot3D.Interactivity.StandardMouseButtons.Left));
             return plot;
+        }
+
+        /// <summary>A window with the video-like player: an aircraft flying a climbing turn.</summary>
+        private void ShowPlayer()
+        {
+            var form = new Form { Text = "Plot3D animation player", Width = 1100, Height = 750, StartPosition = FormStartPosition.CenterParent };
+            var player = new PlayerPlot3D { Dock = DockStyle.Fill };
+            form.Controls.Add(player);
+            form.Shown += (s, e) =>
+            {
+                Plot3D.Animations.Animation animation = Plot3D.Examples.SampleAnimations.AircraftFlight(player.Plot);
+                player.Load(animation);
+                player.Play();
+            };
+            form.Show(this);
         }
 
         private void Export(string filter, Action<string> save)

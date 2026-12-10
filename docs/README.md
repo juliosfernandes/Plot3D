@@ -1,4 +1,4 @@
-**Home** · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Colors](colors.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
+**Home** · [Getting started](getting-started.md) · [Cookbook](cookbook/README.md) · [Plottables](plottables.md) · [Colors](colors.md) · [Axes](axes.md) · [Lighting](lighting.md) · [Interaction](interaction.md) · [Animation](animation.md) · [Headless](headless.md) · [Avalonia](avalonia.md) · [Blazor](blazor.md) · [Rendering & export](rendering.md) · [Custom plottables](custom-plottables.md) · [CFD](cfd.md) · [Architecture](architecture.md)
 
 # Plot3D documentation
 
@@ -32,6 +32,7 @@ WinForms, Avalonia, the browser or a console app.
 | [Axes](axes.md) | MATLAB/matplotlib styles, ticks, grids, box, limits, autoscale, equal scale, fill modes, colorbar, legend |
 | [Lighting](lighting.md) | Camera-attached or fixed light, ambient light, unlit surfaces, how each backend shades |
 | [Interaction](interaction.md) | Mouse, keyboard and touch, exact pan and zoom, hit testing with occlusion, selection, hover, custom responses |
+| [Animation](animation.md) | Keyframes for bodies and camera, the WinForms video player (`PlayerPlot3D`), export to MP4 and GIF |
 | [Headless](headless.md) | Console apps, batch jobs, animation frames, web services and tests, with no window |
 | [Avalonia](avalonia.md) | The `AvaPlot3D` control for Windows, Linux and macOS |
 | [Blazor](blazor.md) | The `<Plot3DView>` component and the property inspector, in the browser |

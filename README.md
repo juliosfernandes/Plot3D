@@ -41,6 +41,9 @@ property in the inspector.
 - **Exact interaction.** 1:1 pan (the point you grab stays under the cursor), zoom at the cursor or between two
   fingers, hit testing with occlusion, selection and hover. Every mouse and keyboard binding can be remapped, and your
   own responses can drag points or whole objects.
+- **Animation with a video player.** Keyframes for bodies (`Transform`) and the camera, played in WinForms by
+  `PlayerPlot3D` with a YouTube-like control bar: scrub, loop, speed, fullscreen, export to MP4 or GIF, and the scene
+  still turns while it plays. See [Animation](docs/animation.md).
 - **One plot, many targets.** The core has no dependencies and targets .NET Framework 4.6.1 and .NET Standard 2.0.
   GPU rendering uses OpenGL 3.3 / ES 3.0; vector and raster export use the software renderer.
 - **Easy to extend.** A new plottable is one class deriving from `Plottable3DBase`. It gets cached geometry, every
