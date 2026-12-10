@@ -2,7 +2,7 @@
 
 # Cookbook
 
-91 recipes in 17 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
+92 recipes in 17 categories. Every figure is rendered by the exact code shown on its page: the render tests run every recipe on each commit and `tools/make_docs.py` builds these pages, so code and pictures never drift apart. Try them live in the [web demo](https://juliosfernandes.github.io/Plot3D/).
 
 - [Quickstart](quickstart.md) — The simplest plots: a surface, a line, a point cloud, and several things together.
 - [Surfaces z = f(x, y)](surfaces.md) — Surface3D: a regular grid in X and Y, with a colormap or a solid color, edges, markers, transparency and holes.
@@ -132,7 +132,7 @@
 
 <table>
 <tr><td align="center" valign="top"><a href="transform.md#transform-roll-pitch-yaw"><img src="../images/cookbook/transform-roll-pitch-yaw.png" width="250" alt="Roll, pitch and yaw"><br><sub>Roll, pitch and yaw</sub></a></td><td align="center" valign="top"><a href="transform.md#transform-parts"><img src="../images/cookbook/transform-parts.png" width="250" alt="Parts that move with the body"><br><sub>Parts that move with the body</sub></a></td><td align="center" valign="top"><a href="transform.md#transform-trajectory"><img src="../images/cookbook/transform-trajectory.png" width="250" alt="Poses along a trajectory"><br><sub>Poses along a trajectory</sub></a></td></tr>
-<tr><td align="center" valign="top"><a href="transform.md#transform-exaggerated-height"><img src="../images/cookbook/transform-exaggerated-height.png" width="250" alt="Exaggerated height, true-shaped aircraft"><br><sub>Exaggerated height, true-shaped aircraft</sub></a></td></tr>
+<tr><td align="center" valign="top"><a href="transform.md#transform-exaggerated-height"><img src="../images/cookbook/transform-exaggerated-height.png" width="250" alt="Exaggerated height, true-shaped aircraft"><br><sub>Exaggerated height, true-shaped aircraft</sub></a></td><td align="center" valign="top"><a href="transform.md#transform-player"><img src="../images/cookbook/transform-player.png" width="250" alt="Animation player"><br><sub>Animation player</sub></a></td></tr>
 </table>
 
 ## [Typed functions](expression.md)

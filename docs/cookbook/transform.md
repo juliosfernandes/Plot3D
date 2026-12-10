@@ -10,6 +10,7 @@ Recipes on this page:
 - [Parts that move with the body](#transform-parts)
 - [Poses along a trajectory](#transform-trajectory)
 - [Exaggerated height, true-shaped aircraft](#transform-exaggerated-height)
+- [Animation player](#transform-player)
 
 Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
@@ -89,6 +90,25 @@ AxisScale (1, 1, 3) stretches Z three times to show a gentle climb; with IgnoreA
 ClimbingTurn(plot, true);
 plot.Axes.AxisScale = new Vector3(1, 1, 3);   // one unit of Z is three times as long
 plot.Axes.SetLimits(-7, 7, -1.5, 12.5, -0.5, 4.5);
+```
+
+<a id="transform-player"></a>
+
+## Animation player
+
+Animation keyframes for the aircraft and the camera, played by AnimationPlayer with a YouTube-like control bar (PlayerOverlay). In WinForms, PlayerPlot3D does all of this: plays, scrubs, exports GIF/MP4 and goes fullscreen; pan, rotate and zoom keep working while it plays.
+
+<img src="../images/cookbook/transform-player.png" alt="Animation player">
+
+<sub>[PNG](../images/cookbook/transform-player.png) · source: [`Transforms.cs`](../../src/tests/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.Player`</sub>
+
+```cs
+Plot3D.Animations.Animation animation = Plot3D.Examples.SampleAnimations.AircraftFlight(plot);
+var player = new Plot3D.Animations.AnimationPlayer(plot, animation);
+plot.PlottableList.Add(new Plot3D.Animations.PlayerOverlay(player));   // drawn last, over the scene
+player.Seek(9);   // paused at 0:09: the bar stays visible
+
+// WinForms: playerPlot3D.Load(animation) instead (it adds the overlay, the input and the clock)
 ```
 
 ---
