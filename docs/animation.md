@@ -83,7 +83,7 @@ The export button asks for a file. From code:
 ```csharp
 player.ExportWidth = 1280;                 // 0: the control's size
 player.ExportHeight = 720;
-player.FfmpegPath = @"C:\tools\ffmpeg.exe"; // MP4/MOV only; null: "ffmpeg" from the PATH
+player.FfmpegPath = @"C:\tools\ffmpeg.exe"; // only for MOV/WebM (MP4 uses Windows' own encoder)
 player.ExportCompleted += (s, e) => MessageBox.Show(e.Error == null ? "Done" : e.Error.Message);
 player.Export("flight.mp4", fps: 30);   // at the player's speed
 ```
@@ -96,9 +96,14 @@ progress. The camera is the animation's plus the user's offset at the moment of 
 
 | Format | How | Notes |
 |---|---|---|
-| `.mp4`, `.mov`, `.mkv` | H.264 through ffmpeg | small and sharp; needs ffmpeg |
+| `.mp4` on Windows | H.264 through Media Foundation, built into Windows | nothing to install; small and sharp |
+| `.mp4` elsewhere, `.mov`, `.mkv` | H.264 through ffmpeg | needs ffmpeg |
 | `.webm` | VP9 through ffmpeg | for the web |
 | `.gif` | written by Plot3D | no dependencies; 252 colors with ordered dithering, larger files |
+
+`VideoEncoder` chooses who writes MP4: `Auto` (default) uses Media Foundation on Windows unless `FfmpegPath` is set,
+and falls back to ffmpeg if Media Foundation cannot start (Windows "N" editions without the Media Feature Pack, Windows
+Server without its Media Foundation feature). `MediaFoundation` and `Ffmpeg` force one.
 
 ## Without WinForms
 
@@ -110,6 +115,7 @@ The pieces are in the core library and work with any host:
   everything and kept apart from your plottables (clearing them does not remove it). `NeedsRedraw()` tells the host when the bar
   appears, hides or animates.
 - `PlayerInputResponse`: insert it at index 0 of `UserInputProcessor.UserActionResponses`.
-- `VideoWriter.Create(path, width, height, fps)`: `AddFrame(rgba)` for each frame, then `Dispose`. Frames come from
+- `VideoWriter.Create(path, width, height, fps)`: `AddFrame(rgba)` for each frame, then `Dispose`
+  (`GifWriter`, `MediaFoundationWriter` and `FfmpegWriter` can also be created directly). Frames come from
   `ControlPlot3D.CaptureFrame(w, h)`, `GlFrameCapture` with any OpenGL context, or a Skia render (see
   [Headless](headless.md)).
