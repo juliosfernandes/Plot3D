@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows.Forms;
 using Plot3D.Colormaps;
 using Plot3D.Examples;
@@ -172,6 +173,18 @@ namespace Plot3D.Demo
             {
                 Plot3D.Animations.Animation animation = Plot3D.Examples.SampleAnimations.AircraftFlight(player.Plot);
                 player.Load(animation);
+
+                // YouTube-like settings: the gear opens a menu configured here
+                var overlay = player.Overlay;
+                overlay.ShowSettings = true;
+                overlay.ShowSpeed = false;
+                overlay.SettingsMenu.Add(Plot3D.Animations.PlayerMenuItems.Speed(overlay, new double[] { 0.25, 0.5, 1, 2, 4, 8, 16 }));
+                overlay.SettingsMenu.Add(Plot3D.Animations.PlayerMenuItems.Loop(player.Player));
+                var path = player.Plot.PlottableList.OfType<Plot3D.Plottables.Scatter3D>().First();
+                overlay.SettingsMenu.Add(new Plot3D.Animations.MenuToggle("Show trajectory", () => path.IsVisible, v => path.IsVisible = v));
+                overlay.SettingsMenu.Add(new Plot3D.Animations.MenuSeparator());
+                overlay.SettingsMenu.Add(Plot3D.Animations.PlayerMenuItems.Export(overlay, "Export video…"));
+                overlay.SettingsMenu.Add(new Plot3D.Animations.MenuAction("Reset camera", player.Player.ResetCameraOffset));
                 player.Play();
             };
             form.Show(this);

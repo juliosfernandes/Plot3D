@@ -76,6 +76,46 @@ While playing, the bar hides after 2.5 s without mouse movement (`Overlay.AutoHi
 moves; while paused it stays. `Overlay.AccentColor`, `Overlay.Speeds`, `ShowExport` and `ShowFullscreen` adjust it,
 and `PlayerInputResponse.ClickToTogglePlay = false` frees the left click for selection or dragging data.
 
+## Settings menu
+
+Like YouTube's gear: `ShowSettings = true` adds the button, and `SettingsMenu` lists what it opens.
+
+<img src="images/cookbook/transform-player-menu.png" width="600" alt="Player settings menu">
+
+```csharp
+var overlay = player.Overlay;
+overlay.ShowSettings = true;
+overlay.ShowSpeed = false;   // speed and loop move from the bar into the menu
+overlay.ShowLoop = false;
+
+overlay.SettingsMenu.Add(PlayerMenuItems.Speed(overlay, new double[] { 0.5, 1, 2, 4, 8, 16 }));
+overlay.SettingsMenu.Add(PlayerMenuItems.Loop(player.Player));
+overlay.SettingsMenu.Add(new MenuToggle("Show trajectory", () => path.IsVisible, v => path.IsVisible = v));
+overlay.SettingsMenu.Add(new MenuChoice("Colormap", new[] { "Viridis", "Turbo", "Jet" }, 0,
+    i => surface.Colormap = maps[i]));
+overlay.SettingsMenu.Add(new MenuSubmenu("Camera", new PlayerMenuItem[] { /* more rows */ }));
+overlay.SettingsMenu.Add(new MenuSeparator());
+overlay.SettingsMenu.Add(PlayerMenuItems.Export(overlay, "Export video…"));
+overlay.SettingsMenu.Add(new MenuAction("Reset camera", player.Player.ResetCameraOffset) { IsEnabled = false });
+```
+
+| Row | Shows | A click |
+|---|---|---|
+| `MenuAction` | a label | runs the action and closes the menu (`CloseMenu = false` keeps it open) |
+| `MenuToggle` | a label and a switch | flips the value |
+| `MenuChoice` | a label, the current option and › | opens a page listing the options with a ✓; picking one returns |
+| `MenuSubmenu` | a label, an optional `Summary` and › | opens a page with its `Items` |
+| `MenuSeparator` | a thin line | — |
+
+Every row has `IsEnabled` (greyed out and not clickable) and `IsVisible`. Toggles and choices read their value with a
+function each time the menu draws, so they always show the current state. `MenuChoice` can also keep its own
+selection (`new MenuChoice(text, options, selected, onChange)`).
+
+The menu opens above the gear and stays inside the control (taller menus scroll with the wheel). A click outside closes
+it without reaching the scene; Escape or ← goes back a page or closes it; ↑ ↓ and Enter work the rows. The bar stays
+visible while it is open, and the menu is never in exported videos. `OpenSettings()` and `CloseSettings()` open and
+close it from code.
+
 ## Exporting
 
 The export button asks for a file. From code:
