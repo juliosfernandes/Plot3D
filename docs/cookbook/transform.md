@@ -11,6 +11,7 @@ Recipes on this page:
 - [Poses along a trajectory](#transform-trajectory)
 - [Exaggerated height, true-shaped aircraft](#transform-exaggerated-height)
 - [Animation player](#transform-player)
+- [Player settings menu](#transform-player-menu)
 
 Every recipe builds its plot the same way: `var plot = new Plot();`, then the code below, then `plot.AutoZoom();`. The demos ([web](https://juliosfernandes.github.io/Plot3D/), WinForms, Avalonia) run exactly this code.
 
@@ -109,6 +110,41 @@ plot.Overlays.Add(new Plot3D.Animations.PlayerOverlay(player));   // screen laye
 player.Seek(9);   // paused at 0:09: the bar stays visible
 
 // WinForms: playerPlot3D.Load(animation) instead (it adds the overlay, the input and the clock)
+```
+
+<a id="transform-player-menu"></a>
+
+## Player settings menu
+
+ShowSettings adds a gear to the control bar; SettingsMenu lists its rows: choices (pages of options, like a combo box), on/off switches, buttons, submenus and separators, each of which can be disabled or hidden. Here speed and loop moved from the bar into the menu.
+
+<img src="../images/cookbook/transform-player-menu.png" alt="Player settings menu">
+
+<sub>[PNG](../images/cookbook/transform-player-menu.png) · source: [`Transforms.cs`](../../src/tests/Plot3D.Examples/Cookbook/Transforms.cs) → `Transforms.PlayerMenu`</sub>
+
+```cs
+Plot3D.Animations.Animation animation = Plot3D.Examples.SampleAnimations.AircraftFlight(plot);
+var player = new Plot3D.Animations.AnimationPlayer(plot, animation);
+var overlay = new Plot3D.Animations.PlayerOverlay(player)
+{
+    ShowSettings = true,   // the gear
+    ShowSpeed = false,     // speed and loop are in the menu instead
+    ShowLoop = false,
+};
+Plottables.Scatter3D path = null;
+foreach (var p in plot.PlottableList) if (p is Plottables.Scatter3D) { path = (Plottables.Scatter3D)p; break; }
+
+overlay.SettingsMenu.Add(Plot3D.Animations.PlayerMenuItems.Speed(overlay, new double[] { 0.5, 1, 2, 4, 8, 16 }));
+overlay.SettingsMenu.Add(Plot3D.Animations.PlayerMenuItems.Loop(player));
+overlay.SettingsMenu.Add(new Plot3D.Animations.MenuToggle("Show trajectory", () => path.IsVisible, v => path.IsVisible = v));
+overlay.SettingsMenu.Add(new Plot3D.Animations.MenuChoice("Camera", new[] { "Animation", "Free" }, 0, i => { }));
+overlay.SettingsMenu.Add(new Plot3D.Animations.MenuSeparator());
+overlay.SettingsMenu.Add(Plot3D.Animations.PlayerMenuItems.Export(overlay, "Export video…"));
+overlay.SettingsMenu.Add(new Plot3D.Animations.MenuAction("Reset view", player.ResetCameraOffset) { IsEnabled = false });
+
+plot.Overlays.Add(overlay);
+player.Seek(9);
+overlay.OpenSettings();   // shown open for the picture; normally the gear opens it
 ```
 
 ---
