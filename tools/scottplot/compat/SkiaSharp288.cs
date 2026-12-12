@@ -61,6 +61,49 @@ namespace SkiaSharp
 
     public static class SkiaSharp3Compat
     {
+        // SkiaSharp 2.88 draws text with the font settings of an SKPaint
+        private static SKPaint TextPaint(SKPaint paint, SKFont font, SKTextAlign align)
+        {
+            SKPaint p = paint.Clone();
+            p.Typeface = font.Typeface;
+            p.TextSize = font.Size;
+            p.TextScaleX = font.ScaleX;
+            p.TextSkewX = font.SkewX;
+            p.SubpixelText = font.Subpixel;
+            p.FakeBoldText = font.Embolden;
+            p.TextAlign = align;
+            return p;
+        }
+
+        public static void DrawText(this SKCanvas canvas, string text, float x, float y, SKTextAlign align, SKFont font, SKPaint paint)
+        {
+            using (SKPaint p = TextPaint(paint, font, align))
+                canvas.DrawText(text, x, y, p);
+        }
+
+        public static void DrawTextOnPath(this SKCanvas canvas, string text, SKPath path, float hOffset, float vOffset, SKTextAlign align, SKFont font, SKPaint paint)
+        {
+            using (SKPaint p = TextPaint(paint, font, align))
+                canvas.DrawTextOnPath(text, path, hOffset, vOffset, p);
+        }
+
+        public static void DrawShapedText(this SKCanvas canvas, SkiaSharp.HarfBuzz.SKShaper shaper, string text, float x, float y, SKTextAlign align, SKFont font, SKPaint paint)
+        {
+            using (SKPaint p = TextPaint(paint, font, align))
+                SkiaSharp.HarfBuzz.CanvasExtensions.DrawShapedText(canvas, shaper, text, x, y, p);
+        }
+
+        public static SkiaSharp.HarfBuzz.SKShaper.Result Shape(this SkiaSharp.HarfBuzz.SKShaper shaper, string text, SKFont font)
+        {
+            using (var p = new SKPaint { Typeface = font.Typeface, TextSize = font.Size, TextScaleX = font.ScaleX })
+                return shaper.Shape(text, p);
+        }
+
+        public static float MeasureText(this SKFont font, string text, out SKRect bounds)
+        {
+            return font.MeasureText(System.MemoryExtensions.AsSpan(text), out bounds, null);
+        }
+
         public static void DrawImage(this SKCanvas canvas, SKImage image, SKRect dest, SKSamplingOptions sampling, SKPaint? paint)
         {
             using (var p = paint is null ? new SKPaint() : paint.Clone())
