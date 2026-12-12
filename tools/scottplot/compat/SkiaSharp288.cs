@@ -101,7 +101,9 @@ namespace SkiaSharp
 
         public static float MeasureText(this SKFont font, string text, out SKRect bounds)
         {
-            return font.MeasureText(System.MemoryExtensions.AsSpan(text), out bounds, null);
+            bounds = SKRect.Empty;
+            using (var p = new SKPaint { Typeface = font.Typeface, TextSize = font.Size, TextScaleX = font.ScaleX, TextSkewX = font.SkewX, SubpixelText = font.Subpixel, FakeBoldText = font.Embolden })
+                return p.MeasureText(text, ref bounds);
         }
 
         public static void DrawImage(this SKCanvas canvas, SKImage image, SKRect dest, SKSamplingOptions sampling, SKPaint? paint)
