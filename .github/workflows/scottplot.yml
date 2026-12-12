@@ -1,0 +1,82 @@
+name: scottplot
+
+# Builds the ScottPlot 5 core for .NET Framework 4.6.1 (ScottPlot is C# 12; VS2017 only compiles C# 7.3),
+# tests the binaries from a C# 7.3 / net461 program and commits them to lib/ScottPlot.
+# Two SkiaSharp lines are tried: 2.88.9 (the version Plot3D.Skia uses, so both can share one SkiaSharp in the same
+# application) and 3.119.0 (the version upstream ScottPlot uses). The 2.88.9 build is committed when it works.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scottplot:
+        description: ScottPlot tag
+        default: "5.1.59"
+  push:
+    branches: [scottplot-net461]
+    paths:
+      - tools/scottplot/**
+      - .github/workflows/scottplot.yml
+
+env:
+  SCOTTPLOT_TAG: ${{ github.event.inputs.scottplot || '5.1.59' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        skia: ["2.88.9", "3.119.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build ScottPlot ${{ env.SCOTTPLOT_TAG }} for net461 (SkiaSharp ${{ matrix.skia }})
+        shell: pwsh
+        run: ./tools/scottplot/build.ps1 -ScottPlotTag $env:SCOTTPLOT_TAG -SkiaSharpVersion ${{ matrix.skia }} -Output out/ScottPlot
+      - name: Smoke test (net461, C# 7.3), x64 and x86
+        shell: pwsh
+        run: |
+          $lib = (Resolve-Path out/ScottPlot).Path
+          foreach ($arch in "x64", "x86") {
+            dotnet build tools/scottplot/smoke/ScottPlotSmoke.csproj -c Release -o "smoke-$arch" "-p:PlatformTarget=$arch" "-p:LibDir=$lib" "-p:BaseIntermediateOutputPath=$PWD/smoke-obj-$arch/" -v:minimal -clp:NoSummary
+            if ($LASTEXITCODE) { throw "smoke build failed ($arch)" }
+            New-Item -ItemType Directory -Force out/smoke | Out-Null
+            & "smoke-$arch/ScottPlotSmoke.exe" "out/smoke/smoke-$arch.png"
+            if ($LASTEXITCODE) { throw "smoke test failed ($arch)" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scottplot-net461-skia-${{ matrix.skia }}
+          path: out
+
+  commit:
+    needs: build
+    # only on the test branch for now
+    if: always() && github.ref == 'refs/heads/scottplot-net461'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Commit lib/ScottPlot (SkiaSharp 2.88.9 if it built, otherwise 3.119.0)
+        run: |
+          ls artifacts
+          pick=""
+          for s in 2.88.9 3.119.0; do
+            if [ -f "artifacts/scottplot-net461-skia-$s/ScottPlot/ScottPlot.dll" ]; then pick=$s; break; fi
+          done
+          if [ -z "$pick" ]; then echo "no build succeeded"; exit 1; fi
+          echo "using the SkiaSharp $pick build"
+          rm -rf lib/ScottPlot && mkdir -p lib
+          cp -r "artifacts/scottplot-net461-skia-$pick/ScottPlot" lib/ScottPlot
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add lib/ScottPlot
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "lib/ScottPlot: ScottPlot ${SCOTTPLOT_TAG} for net461 (SkiaSharp $pick)"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}"
