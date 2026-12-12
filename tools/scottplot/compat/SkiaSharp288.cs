@@ -1,14 +1,15 @@
 // Stand-ins for SkiaSharp 3 APIs that ScottPlot uses, so its sources compile against SkiaSharp 2.88
 // (the SkiaSharp version of Plot3D.Skia). Compiled only into the SkiaSharp 2.88 build of tools/scottplot.
+// The types are public because ScottPlot exposes Paint.SKSamplingOptions.
 // Image sampling maps onto SKPaint.FilterQuality, which is what SkiaSharp 2.88 offers.
 
 namespace SkiaSharp
 {
-    internal enum SKFilterMode { Nearest = 0, Linear = 1 }
+    public enum SKFilterMode { Nearest = 0, Linear = 1 }
 
-    internal enum SKMipmapMode { None = 0, Nearest = 1, Linear = 2 }
+    public enum SKMipmapMode { None = 0, Nearest = 1, Linear = 2 }
 
-    internal readonly struct SKCubicResampler
+    public readonly struct SKCubicResampler
     {
         public readonly float B;
         public readonly float C;
@@ -23,7 +24,7 @@ namespace SkiaSharp
         public static SKCubicResampler CatmullRom => new SKCubicResampler(0, 0.5f);
     }
 
-    internal readonly struct SKSamplingOptions
+    public readonly struct SKSamplingOptions
     {
         public readonly SKFilterMode Filter;
         public readonly SKMipmapMode Mipmap;
@@ -58,7 +59,7 @@ namespace SkiaSharp
         }
     }
 
-    internal static class SkiaSharp3Compat
+    public static class SkiaSharp3Compat
     {
         public static void DrawImage(this SKCanvas canvas, SKImage image, SKRect dest, SKSamplingOptions sampling, SKPaint? paint)
         {
