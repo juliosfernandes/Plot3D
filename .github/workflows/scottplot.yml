@@ -46,6 +46,9 @@ jobs:
             & "smoke-$arch/ScottPlotSmoke.exe" "out/smoke/smoke-$arch.png"
             if ($LASTEXITCODE) { throw "smoke test failed ($arch)" }
           }
+          # the x64 figure in the log (base64), to look at it without downloading the artifact
+          $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("out/smoke/smoke-x64.png"))
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { Write-Output ("SM:" + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i))) }
       - uses: actions/upload-artifact@v4
         with:
           name: scottplot-net461-skia-${{ matrix.skia }}
