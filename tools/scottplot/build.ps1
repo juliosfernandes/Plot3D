@@ -15,9 +15,9 @@ $WorkDir = (Resolve-Path $WorkDir).Path
 $src = Join-Path $WorkDir "ScottPlot"
 
 if (-not (Test-Path $src)) {
-    git clone -q --depth 1 --branch $ScottPlotTag --filter=blob:none --sparse https://github.com/ScottPlot/ScottPlot.git $src
+    git -c advice.detachedHead=false clone -q --depth 1 --branch $ScottPlotTag --filter=blob:none --sparse https://github.com/ScottPlot/ScottPlot.git $src
     if ($LASTEXITCODE) { throw "git clone failed" }
-    git -C $src sparse-checkout set src/ScottPlot5/ScottPlot5 LICENSE
+    git -C $src sparse-checkout set src/ScottPlot5/ScottPlot5  # cone mode: root files such as LICENSE come along
     if ($LASTEXITCODE) { throw "sparse checkout failed" }
 }
 $core = Join-Path $src "src/ScottPlot5/ScottPlot5"
