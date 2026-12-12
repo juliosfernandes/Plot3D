@@ -16,7 +16,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Deterministic>true</Deterministic>
     <DebugType>portable</DebugType>
-    <NoWarn>$(NoWarn);NU1701;CS1591;CS1587;CS1573;CS1572;CS1570;CS1574;CS1584;CS8981</NoWarn>
+    <NoWarn>$(NoWarn);NU1701;CS1591;CS1587;CS1573;CS1572;CS1570;CS1574;CS1584;CS8981;CS0436</NoWarn>
     <ScottPlotVersion Condition="'$(ScottPlotVersion)' == ''">5.0.0</ScottPlotVersion>
     <Version>$(ScottPlotVersion)</Version>
     <SkiaSharpVersion Condition="'$(SkiaSharpVersion)' == ''">3.119.0</SkiaSharpVersion>
@@ -25,6 +25,11 @@
 
   <ItemGroup>
     <Compile Include="$(ScottPlotSrc)/**/*.cs" Exclude="$(ScottPlotSrc)/bin/**;$(ScottPlotSrc)/obj/**" />
+  </ItemGroup>
+
+  <!-- SkiaSharp 2.88 lacks a few SkiaSharp 3 APIs that ScottPlot uses: small stand-ins -->
+  <ItemGroup Condition="$(SkiaSharpVersion.StartsWith('2.'))">
+    <Compile Include="compat/SkiaSharp288.cs" />
   </ItemGroup>
 
   <ItemGroup>

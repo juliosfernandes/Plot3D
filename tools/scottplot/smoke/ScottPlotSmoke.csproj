@@ -16,13 +16,19 @@
 
   <ItemGroup>
     <LibAssembly Include="$(LibDir)\*.dll" />
-    <Reference Include="@(LibAssembly->'%(Filename)')">
-      <HintPath>%(LibAssembly.FullPath)</HintPath>
-      <Private>true</Private>
-    </Reference>
     <None Include="$(LibDir)\x86\*.dll;$(LibDir)\x64\*.dll;$(LibDir)\arm64\*.dll">
       <Link>$([MSBuild]::MakeRelative($(LibDir)\, %(FullPath)))</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <!-- one Reference (with HintPath) per DLL in LibDir, the way VS2017's Add Reference > Browse writes them -->
+  <Target Name="AddLibReferences" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Include="%(LibAssembly.Filename)">
+        <HintPath>%(LibAssembly.FullPath)</HintPath>
+        <Private>true</Private>
+      </Reference>
+    </ItemGroup>
+  </Target>
 </Project>
